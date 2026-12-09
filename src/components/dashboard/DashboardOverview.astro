@@ -1,0 +1,113 @@
+---
+import AppointmentCard from './AppointmentCard.astro';
+import AppointmentListItem from './AppointmentListItem.astro';
+import Icon from './Icon.astro';
+import MetricCard from './MetricCard.astro';
+
+const metrics = [
+	{ label: "Today's bookings", value: '08', icon: 'bookings' },
+	{ label: 'Upcoming', value: '24', icon: 'calendar' },
+	{ label: 'Open slots today', value: '06', icon: 'clock' },
+	{ label: 'Completed this week', value: '32', icon: 'bookings' },
+];
+
+const appointments = [
+	{ time: '9:00 AM', status: 'confirmed', title: 'Jessica M.', service: 'Haircut & styling', duration: '45 min' },
+	{ time: '10:30 AM', status: 'available', title: 'Available slot', service: 'Open for booking', duration: 'Open' },
+	{ time: '12:00 PM', status: 'confirmed', title: 'Amanda R.', service: 'Hair treatment', duration: '60 min' },
+	{ time: '1:00 PM', status: 'blocked', title: 'Lunch break', service: 'Blocked time', duration: 'Break' },
+	{ time: '2:00 PM', status: 'confirmed', title: 'Sarah L.', service: 'Haircut & styling', duration: '45 min' },
+] as const;
+---
+
+<section class="overview">
+	<div class="overview__heading">
+		<div><h1>Overview</h1><p>Here’s what your schedule looks like today.</p></div>
+		<button class="availability-button" type="button">Manage availability</button>
+	</div>
+	<div class="metrics-grid">
+		{metrics.map((metric) => <MetricCard {...metric} />)}
+	</div>
+	<div class="schedule-heading">
+		<h2>Today’s schedule</h2>
+		<a href="#">View calendar <span>→</span></a>
+	</div>
+	<div class="schedule-toolbar">
+		<div class="filters" role="group" aria-label="Filter appointments">
+			<button class="is-active" type="button" data-filter="all">All appointments</button>
+			<button type="button" data-filter="confirmed">Confirmed</button>
+			<button type="button" data-filter="available">Available</button>
+			<button type="button" data-filter="blocked">Blocked</button>
+		</div>
+		<div class="view-toggle" aria-label="View options">
+			<button class="is-active" type="button" data-view="list" aria-pressed="true"><Icon name="list" size={13} /> List</button>
+			<button type="button" data-view="grid" aria-pressed="false"><Icon name="grid" size={13} /> Grid</button>
+		</div>
+	</div>
+	<div class="appointments-list" data-view-panel="list">
+		{appointments.map(({ time, status, title, service }) => <AppointmentListItem time={time} status={status} title={title} service={service} />)}
+	</div>
+	<div class="appointments-grid" data-view-panel="grid" hidden>
+		{appointments.map((appointment) => <AppointmentCard {...appointment} />)}
+	</div>
+</section>
+
+<script>
+	const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+	filterButtons.forEach((button) => button.addEventListener('click', () => {
+		filterButtons.forEach((item) => item.classList.toggle('is-active', item === button));
+		const filter = button.dataset.filter;
+		document.querySelectorAll<HTMLElement>('[data-appointment]').forEach((appointment) => {
+			appointment.hidden = filter !== 'all' && appointment.dataset.status !== filter;
+		});
+	}));
+
+	const viewButtons = document.querySelectorAll<HTMLButtonElement>('[data-view]');
+	const viewPanels = document.querySelectorAll<HTMLElement>('[data-view-panel]');
+	viewButtons.forEach((button) => button.addEventListener('click', () => {
+		const selectedView = button.dataset.view;
+		viewButtons.forEach((item) => {
+			const active = item === button;
+			item.classList.toggle('is-active', active);
+			item.setAttribute('aria-pressed', String(active));
+		});
+		viewPanels.forEach((panel) => {
+			panel.hidden = panel.dataset.viewPanel !== selectedView;
+		});
+	}));
+</script>
+
+<style>
+	.overview { min-height: calc(100vh - 98px); margin-top: 12px; padding: 20px; border: 1px solid var(--dash-border); border-radius: 16px; color: var(--dash-text); background: var(--dash-panel); }
+	.overview__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+	h1, h2, p { margin: 0; }
+	h1 { font-size: 42px; font-weight: 500; letter-spacing: -.8px; }
+	.overview__heading p { margin-top: 5px; color: var(--dash-muted); font-size: 16px; }
+	.availability-button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; color: #fff; background: #2852ff; font-size: 15px; cursor: pointer; box-shadow: 0 7px 15px rgb(40 82 255 / 18%); }
+	.availability-button:hover { background: #173ff0; }
+	.metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 17px; }
+	.schedule-heading { display: flex; align-items: center; justify-content: space-between; margin-top: 17px; }
+	.schedule-heading h2 { font-size: 27px; font-weight: 500; }
+	.schedule-heading a { color: #2852ff; font-size: 15px; text-decoration: none; }
+	.schedule-heading a span { margin-left: 6px; }
+	.schedule-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 10px 0 13px; }
+	.filters { display: flex; gap: 5px; overflow-x: auto; }
+	.filters button, .view-toggle button { border: 0; color: var(--dash-muted); background: transparent; font-size: 15px; cursor: pointer; white-space: nowrap; }
+	.filters button { min-height: 30px; padding: 0 17px; border-radius: 999px; }
+	.filters button.is-active { color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
+	.view-toggle { display: flex; padding: 3px; border-radius: 8px; background: var(--dash-surface); }
+	.view-toggle button { display: flex; min-height: 34px; align-items: center; gap: 7px; padding: 4px 14px; border-radius: 8px; }
+	.view-toggle button.is-active { color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
+	.appointments-list { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--dash-border); }
+	.appointments-list[hidden], .appointments-grid[hidden] { display: none; }
+	.appointments-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 14px; }
+	@media (max-width: 720px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } .appointments-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 620px) {
+		.overview { padding: 16px; }
+		.overview__heading { align-items: center; }
+		.availability-button { padding: 0 12px; }
+		.metrics-grid, .appointments-grid { grid-template-columns: 1fr; }
+		.schedule-toolbar { align-items: flex-start; flex-direction: column; }
+		.view-toggle { display: none; }
+	}
+</style>

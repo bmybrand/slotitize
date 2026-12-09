@@ -1,0 +1,16 @@
+---
+import PromoPanel from './PromoPanel.astro';
+---
+
+<main class="auth-page">
+	<div class="auth-page__form">
+		<slot />
+	</div>
+	<PromoPanel />
+</main>
+
+<style>
+	.auth-page__form {
+		min-width: 0;
+	}
+</style>

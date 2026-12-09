@@ -1,0 +1,12 @@
+<div class="account-toggle" role="group" aria-label="Account type">
+	<button class="account-toggle__option is-active" type="button" data-account-type="customer" aria-pressed="true">Customer</button>
+	<button class="account-toggle__option" type="button" data-account-type="business" aria-pressed="false">Business</button>
+</div>
+
+<style>
+	.account-toggle { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--toggle-border); border-radius: 22px; background: var(--toggle-bg); }
+	.account-toggle__option { min-height: clamp(46px, 3.8vw, 64px); border: 0; border-radius: 18px; color: var(--toggle-text); background: transparent; font-size: clamp(15px, 1.1vw, 18px); font-weight: 600; cursor: pointer; transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease; }
+	.account-toggle__option:hover { color: var(--toggle-active-text); }
+	.account-toggle__option.is-active { color: var(--toggle-active-text); background: var(--toggle-active-bg); box-shadow: 0 1px 3px rgb(33 77 255 / 8%); }
+	.account-toggle__option:focus-visible { outline: 3px solid rgb(36 80 255 / 22%); outline-offset: 2px; }
+</style>

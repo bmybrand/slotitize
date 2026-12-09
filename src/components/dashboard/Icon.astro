@@ -1,0 +1,35 @@
+---
+interface Props {
+	name: string;
+	size?: number;
+}
+
+const { name, size = 18 } = Astro.props;
+
+const paths: Record<string, string[]> = {
+	grid: ['M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
+	calendar: ['M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z', 'M8 2v4M16 2v4M3 9h18'],
+	bookings: ['M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z', 'M8 2v4M16 2v4M3 9h18', 'm8 14 2 2 5-5'],
+	briefcase: ['M3 8h18v12H3z', 'M8 8V5h8v3M3 13h18'],
+	clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z', 'M12 7v5l3 2'],
+	building: ['M4 21V4h10v17M14 9h6v12M8 8h2M8 12h2M8 16h2M17 13h1M17 17h1M2 21h20'],
+	plug: ['M9 3v5M15 3v5M7 8h10v2a5 5 0 0 1-10 0V8ZM12 15v6'],
+	settings: ['M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.86 2.86-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1.08 1.56V21H10v-.08A1.7 1.7 0 0 0 8.94 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.8-2.86.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.08H3V10h.08A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.88L4.2 7l2.86-2.8.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.08-1.56V3H14v.08A1.7 1.7 0 0 0 15.06 4.6a1.7 1.7 0 0 0 1.88-.34L17 4.2 19.8 7l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.08H21V14h-.08A1.7 1.7 0 0 0 19.4 15Z'],
+	logout: ['M10 5H4v14h6M14 8l4 4-4 4M8 12h10'],
+	search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.4-4.4'],
+	chat: ['M4 4h16v12H9l-5 4z'],
+	bell: ['M6 17h12l-1.5-2v-4a4.5 4.5 0 0 0-9 0v4ZM10 20h4'],
+	arrow: ['M7 17 17 7M9 7h8v8'],
+	chevron: ['m8 10 4 4 4-4'],
+	menu: ['M4 7h16M4 12h16M4 17h16'],
+	list: ['M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1'],
+};
+---
+
+<svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+	{(paths[name] ?? paths.grid).map((path) => <path d={path} />)}
+</svg>
+
+<style>
+	svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+</style>

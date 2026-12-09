@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+
+const navItems = [
+	['Overview', 'grid'], ['Calendar', 'calendar'], ['Bookings', 'bookings'], ['Services', 'briefcase'],
+	['Availability', 'clock'], ['Business Profile', 'building'], ['Integrations', 'plug'], ['Settings', 'settings'],
+];
+---
+
+<aside class="sidebar">
+	<div class="sidebar__brand-row">
+		<a class="sidebar__brand" href="/dashboard"><span class="brand-mark">S</span><span>Slot<span class="brand-accent">itize.</span></span></a>
+		<button class="sidebar__collapse" type="button" aria-label="Collapse sidebar"><Icon name="menu" size={17} /></button>
+	</div>
+	<p class="sidebar__eyebrow">Business workspace</p>
+	<nav aria-label="Dashboard navigation">
+		{navItems.map(([label, icon], index) => (
+			<a class:list={['nav-item', { 'is-active': index === 0 }]} href={index === 0 ? '/dashboard' : '#'}>
+				<Icon name={icon} size={18} /><span>{label}</span>
+			</a>
+		))}
+	</nav>
+	<div class="sidebar__bottom">
+		<a class="nav-item" href="/"><Icon name="logout" size={18} /><span>Logout</span></a>
+		<div class="sidebar__account">
+			<span class="account-avatar">SS</span>
+			<span><strong>The Sunday Studio</strong><small>Business account</small></span>
+		</div>
+	</div>
+</aside>
+
+<style>
+	.sidebar { position: sticky; top: 10px; display: flex; width: clamp(174px, 20vw, 250px); height: calc(100vh - 20px); flex-direction: column; flex: none; padding: 18px 12px 12px; border-radius: 17px; color: #d8e0f2; background: #111d3a; }
+	.sidebar__brand-row { display: flex; align-items: center; justify-content: space-between; padding: 0 5px; }
+	.sidebar__brand { display: flex; align-items: center; gap: 9px; color: #fff; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; text-decoration: none; }
+	.brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; color: #14203a; background: #d3ff3f; font-size: 15px; font-weight: 700; }
+	.brand-accent { color: #d3ff3f; }
+	.sidebar__collapse { padding: 5px; border: 0; color: #cbd5e9; background: transparent; cursor: pointer; }
+	.sidebar__eyebrow { margin: 22px 7px 10px; color: #7f8ba6; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+	nav { display: grid; gap: 5px; }
+	.nav-item { display: flex; min-height: 48px; align-items: center; gap: 13px; padding: 4px 14px; border-radius: 10px; color: #cad3e5; font-size: 17px; text-decoration: none; transition: color .15s ease, background .15s ease; }
+	.nav-item:hover { color: #fff; background: rgb(255 255 255 / 7%); }
+	.nav-item.is-active { color: #fff; background: #2852ff; }
+	.sidebar__bottom { display: grid; gap: 10px; margin-top: auto; }
+	.sidebar__account { display: flex; align-items: center; gap: 10px; padding: 12px 7px 2px; border-top: 1px solid #2a3652; }
+	.account-avatar { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 7px; color: #14203a; background: #d3ff3f; font-size: 10px; font-weight: 700; }
+	.sidebar__account strong, .sidebar__account small { display: block; }
+	.sidebar__account strong { overflow: hidden; max-width: 150px; color: #fff; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+	.sidebar__account small { margin-top: 2px; color: #7f8ba6; font-size: 11px; }
+	@media (prefers-color-scheme: dark) {
+		.sidebar { background: #111c38; }
+	}
+	@media (max-width: 680px) {
+		.sidebar { position: static; width: 74px; height: calc(100vh - 20px); align-items: center; }
+		.sidebar__brand-row { padding: 0; }
+		.sidebar__brand > span:last-child, .sidebar__collapse, .sidebar__eyebrow, .nav-item span, .sidebar__account > span:last-child { display: none; }
+		.sidebar nav { width: 100%; }
+		.nav-item { justify-content: center; padding: 0; }
+		.sidebar__account { justify-content: center; padding-inline: 0; }
+	}
+	@media (max-width: 560px) {
+		.sidebar { position: fixed; right: 10px; bottom: 10px; left: 10px; top: auto; z-index: 20; width: auto; height: 62px; flex-direction: row; padding: 8px 10px; border-radius: 16px; box-shadow: 0 12px 30px rgb(9 18 43 / 30%); }
+		.sidebar__brand-row, .sidebar__eyebrow, .sidebar__bottom { display: none; }
+		.sidebar nav { display: flex; justify-content: space-around; }
+		.sidebar .nav-item { width: 42px; min-height: 42px; }
+		.sidebar .nav-item:nth-child(n+6) { display: none; }
+	}
+</style>

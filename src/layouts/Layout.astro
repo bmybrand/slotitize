@@ -1,23 +1,131 @@
+---
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = 'Slotitize — Register your business',
+	description = 'Create your Slotitize account and start filling your open slots.',
+} = Astro.props;
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<link rel="icon" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<title>{title}</title>
 	</head>
 	<body>
 		<slot />
 	</body>
 </html>
 
-<style>
+<style is:global>
+	@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&display=swap');
+
+	:root {
+		color-scheme: light;
+		--page-bg: #ffffff;
+		--text-primary: #111d3b;
+		--text-label: #1a2540;
+		--text-secondary: #70809c;
+		--text-muted: #72809a;
+		--text-subtle: #8490a5;
+		--text-control-muted: #8894aa;
+		--text-control-icon: #71809e;
+		--surface: #ffffff;
+		--surface-secondary: #f7f8fb;
+		--surface-secondary-hover: #f0f2f7;
+		--border: #d5dce9;
+		--toggle-bg: #f6f7fb;
+		--toggle-border: #d7ddea;
+		--toggle-text: #596681;
+		--toggle-active-bg: #e7ecff;
+		--toggle-active-text: #214DFF;
+		font-family: 'Google Sans Flex', system-ui, sans-serif;
+		color: var(--text-primary);
+		background: var(--page-bg);
+		font-synthesis: none;
+	}
+
+	@media (prefers-color-scheme: dark) {
+		:root {
+			color-scheme: dark;
+			--page-bg: #0b1220;
+			--text-primary: #eef2ff;
+			--text-label: #e1e8f7;
+			--text-secondary: #9aa8c2;
+			--text-muted: #a4b0c7;
+			--text-subtle: #7786a2;
+			--text-control-muted: #8492ac;
+			--text-control-icon: #91a0ba;
+			--surface: #141e31;
+			--surface-secondary: #151f33;
+			--surface-secondary-hover: #1c2940;
+			--border: #2b3850;
+			--toggle-bg: #111a2b;
+			--toggle-border: #2b3850;
+			--toggle-text: #a7b3ca;
+			--toggle-active-bg: #233665;
+			--toggle-active-text: #dce5ff;
+		}
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
 	html,
 	body {
 		margin: 0;
+		min-width: 320px;
+		min-height: 100%;
+	}
+
+	html {
+		scrollbar-gutter: stable;
+	}
+
+	body {
+		color: var(--text-primary);
+		background: var(--page-bg);
+	}
+
+	.auth-page {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: stretch;
+		gap: 32px;
 		width: 100%;
-		height: 100%;
+		min-height: 100vh;
+		margin: 0 auto;
+		padding: 12px 24px;
+	}
+
+	@media (max-width: 1120px) {
+		.auth-page { gap: 28px; padding-inline: 16px; }
+	}
+
+	@media (max-width: 960px) {
+		.auth-page { grid-template-columns: 1fr; gap: 52px; width: min(100% - 40px, 620px); padding: 28px 0; }
+	}
+
+	@media (max-width: 560px) {
+		.auth-page { width: min(100% - 28px, 620px); gap: 42px; padding: 18px 0 22px; }
+	}
+
+	button,
+	input {
+		font: inherit;
+	}
+
+	button,
+	a {
+		-webkit-tap-highlight-color: transparent;
 	}
 </style>

@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+interface Props { label: string; value: string; icon?: string; }
+const { label, value, icon = 'calendar' } = Astro.props;
+---
+
+<article class="metric-card">
+	<span class="metric-card__icon"><Icon name={icon} size={18} /></span>
+	<div><p>{label}</p><strong>{value}</strong></div>
+</article>
+
+<style>
+	.metric-card { display: flex; min-height: 85px; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--dash-border); border-radius: 11px; background: var(--dash-surface); }
+	.metric-card__icon { display: grid; width: 27px; height: 27px; flex: none; place-items: center; border-radius: 7px; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
+	p { margin: 1px 0 8px; color: var(--dash-muted); font-size: 18px; }
+	strong { color: var(--dash-heading); font-size: 41px; font-weight: 500; line-height: 1; }
+	@media (max-width: 600px) { .metric-card { min-height: 76px; padding: 13px; } }
+</style>

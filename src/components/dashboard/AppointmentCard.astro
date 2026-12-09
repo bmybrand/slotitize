@@ -1,0 +1,38 @@
+---
+import Icon from './Icon.astro';
+interface Props { time: string; status: 'confirmed' | 'available' | 'blocked'; title: string; service: string; duration: string; }
+const { time, status, title, service, duration } = Astro.props;
+const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+---
+
+<article class:list={['appointment', `appointment--${status}`]} data-appointment data-status={status}>
+	<div class="appointment__time-card">
+		<span class="appointment__clock"><Icon name="clock" size={28} /></span>
+		<strong>{time}</strong>
+		<small>{statusLabel}</small>
+	</div>
+	<div class="appointment__details">
+		<div><h3>{title}</h3><p>{service}</p><small>{duration}</small></div>
+		<button type="button" aria-label={`Open ${title}`}><Icon name="arrow" size={17} /></button>
+	</div>
+</article>
+
+<style>
+	.appointment { min-width: 0; }
+	.appointment__time-card { position: relative; display: grid; min-height: 145px; align-content: center; gap: 10px; padding: 24px 22px; border-radius: 14px; }
+	.appointment--confirmed .appointment__time-card { color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
+	.appointment--available .appointment__time-card { color: var(--dash-available-text); background: var(--dash-available-bg); }
+	.appointment--blocked .appointment__time-card { color: var(--dash-blocked-text); background: var(--dash-blocked-bg); }
+	.appointment__clock { position: absolute; top: 20px; left: 22px; }
+	.appointment__time-card strong { margin-top: 26px; font-size: 40px; font-weight: 500; line-height: 1; letter-spacing: -1.4px; white-space: nowrap; }
+	.appointment__time-card small { font-size: 19px; }
+	.appointment__details { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; }
+	h3, p { margin: 0; }
+	h3 { color: var(--dash-text); font-size: 23px; font-weight: 500; }
+	p { margin: 4px 0; color: var(--dash-muted); font-size: 19px; }
+	.appointment__details small { color: var(--dash-text); font-size: 18px; }
+	button { display: grid; width: 36px; height: 36px; flex: none; border: 0; place-items: center; border-radius: 50%; color: var(--dash-text); background: var(--dash-surface); cursor: pointer; }
+	button:hover { color: #fff; background: #2852ff; }
+	@media (max-width: 720px) { .appointment__time-card strong { font-size: 38px; } }
+	@media (max-width: 420px) { .appointment__time-card strong { font-size: 35px; } }
+</style>

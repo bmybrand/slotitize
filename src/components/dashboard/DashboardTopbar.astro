@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+---
+
+<header class="topbar">
+	<label class="search">
+		<Icon name="search" size={16} />
+		<input type="search" placeholder="Search bookings, services..." aria-label="Search bookings and services" />
+	</label>
+	<div class="topbar__actions">
+		<button type="button" aria-label="Messages"><Icon name="chat" size={23} /></button>
+		<button type="button" aria-label="Notifications"><Icon name="bell" size={23} /></button>
+		<span class="topbar__divider"></span>
+		<span class="topbar__avatar">JD</span>
+		<span class="topbar__account">Business owner</span>
+		<button type="button" aria-label="Open account menu"><Icon name="chevron" size={15} /></button>
+	</div>
+</header>
+
+<style>
+	.topbar { display: flex; min-height: 66px; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 18px; border: 1px solid var(--dash-border); border-radius: 16px; background: var(--dash-panel); }
+	.search { display: flex; width: min(48%, 480px); min-width: 180px; height: 38px; align-items: center; gap: 10px; padding: 0 15px; border-radius: 999px; color: var(--dash-muted); background: var(--dash-surface); }
+	.search input { width: 100%; border: 0; outline: 0; color: var(--dash-text); background: transparent; font-size: 15px; }
+	.search input::placeholder { color: #8b97ad; }
+	.topbar__actions { display: flex; align-items: center; gap: 10px; flex: none; color: var(--dash-muted); }
+	.topbar__actions button { display: grid; padding: 7px; border: 0; place-items: center; color: inherit; background: transparent; cursor: pointer; }
+	.topbar__actions button:hover { color: #2852ff; }
+	.topbar__divider { width: 1px; height: 24px; margin: 0 3px; background: var(--dash-border); }
+	.topbar__avatar { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); font-size: 19px; }
+	.topbar__account { color: var(--dash-text); font-size: 15px; white-space: nowrap; }
+	@media (max-width: 680px) {
+		.topbar { min-height: 58px; padding: 8px 12px; }
+		.search { width: 100%; min-width: 0; }
+		.topbar__actions > :not(.topbar__avatar):not(button:last-child) { display: none; }
+	}
+</style>

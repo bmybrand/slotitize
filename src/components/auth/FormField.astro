@@ -1,0 +1,44 @@
+---
+interface Props {
+	id: string;
+	label: string;
+	type?: string;
+	placeholder: string;
+	autocomplete?: string;
+	icon?: 'email' | 'lock';
+	required?: boolean;
+	disabled?: boolean;
+}
+
+const { id, label, type = 'text', placeholder, autocomplete, icon, required = true, disabled = false } = Astro.props;
+---
+
+<label class="field" for={id}>
+	<span class="field__label">{label}</span>
+	<span class="field__control">
+		{icon === 'email' && (
+			<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 6.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><path d="m4 7 8 6 8-6"/></svg>
+		)}
+		{icon === 'lock' && (
+			<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+		)}
+		<input id={id} name={id} type={type} placeholder={placeholder} autocomplete={autocomplete} required={required} disabled={disabled} />
+		{type === 'password' && (
+			<button class="field__reveal" type="button" aria-label="Show password" aria-controls={id}>
+				<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+			</button>
+		)}
+	</span>
+</label>
+
+<style>
+	.field { display: grid; gap: 8px; }
+	.field__label { font-size: clamp(14px, 1vw, 17px); font-weight: 500; color: var(--text-label); }
+	.field__control { display: flex; align-items: center; min-height: clamp(52px, 4vw, 68px); padding: 0 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); transition: border-color 160ms ease, box-shadow 160ms ease; }
+	.field__control:focus-within { border-color: #214DFF; box-shadow: 0 0 0 3px rgb(33 77 255 / 10%); }
+	.field__control > svg, .field__reveal svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: var(--text-control-icon); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+	input { width: 100%; min-width: 0; padding: 0 10px; border: 0; outline: 0; font-size: clamp(14px, 1vw, 17px); color: var(--text-primary); background: transparent; }
+	input::placeholder { color: var(--text-control-muted); }
+	.field__reveal { display: grid; place-items: center; padding: 5px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
+	.field__reveal:hover svg { stroke: #214DFF; }
+</style>
