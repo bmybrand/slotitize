@@ -1,0 +1,39 @@
+<section class="chart-panel">
+	<div class="chart-heading">
+		<div><h2>Booking activity</h2><p>Total bookings in the selected period: 1,456 (+15.2%)</p></div>
+		<div class="chart-tabs"><button class="is-active" type="button">Bookings</button><button type="button">Gross Value</button></div>
+	</div>
+	<div class="line-chart" aria-label="Booking activity increased from 28 to 75 bookings during March">
+		<svg viewBox="0 0 760 220" role="img">
+			<defs><linearGradient id="bookingArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#91abff" stop-opacity=".32"/><stop offset="1" stop-color="#91abff" stop-opacity=".02"/></linearGradient></defs>
+			<g class="grid-lines">
+				<path d="M34 18H744M34 45H744M34 72H744M34 99H744M34 126H744M34 153H744M34 180H744" />
+				<path d="M34 18V180M105 18V180M176 18V180M247 18V180M318 18V180M389 18V180M460 18V180M531 18V180M602 18V180M673 18V180M744 18V180" />
+			</g>
+			<path class="area" d="M34 130 C55 110 65 132 86 108 S115 110 140 92 S175 95 190 82 S215 115 235 91 S260 120 285 112 S320 88 340 103 S365 70 390 95 S420 120 445 88 S472 116 495 92 S520 110 545 90 S585 72 600 69 S625 91 640 56 S662 75 687 61 S718 50 744 25 V180 H34Z" />
+			<path class="line" d="M34 130 C55 110 65 132 86 108 S115 110 140 92 S175 95 190 82 S215 115 235 91 S260 120 285 112 S320 88 340 103 S365 70 390 95 S420 120 445 88 S472 116 495 92 S520 110 545 90 S585 72 600 69 S625 91 640 56 S662 75 687 61 S718 50 744 25" />
+			<circle cx="744" cy="25" r="5" />
+			<g class="axis-labels"><text x="28" y="184">0</text><text x="20" y="157">20</text><text x="20" y="130">30</text><text x="20" y="103">40</text><text x="20" y="76">50</text><text x="20" y="49">60</text><text x="20" y="22">80</text></g>
+			<g class="date-labels"><text x="34" y="207">Mar 1</text><text x="105" y="207">Mar 4</text><text x="176" y="207">Mar 7</text><text x="247" y="207">Mar 10</text><text x="318" y="207">Mar 13</text><text x="389" y="207">Mar 16</text><text x="460" y="207">Mar 19</text><text x="531" y="207">Mar 22</text><text x="602" y="207">Mar 25</text><text x="673" y="207">Mar 28</text><text x="744" y="207" text-anchor="end">Mar 31</text></g>
+		</svg>
+	</div>
+</section>
+
+<style>
+	.chart-panel { min-width: 0; padding: 16px; border: 1px solid var(--admin-outline); border-radius: 16px; }
+	.chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+	h2, p { margin: 0; }
+	h2 { font-size: 18px; font-weight: 500; }
+	p { margin-top: 5px; color: var(--dash-muted); font-size: 12px; }
+	.chart-tabs { display: flex; flex: none; padding: 2px; border: 1px solid var(--admin-outline); border-radius: 7px; }
+	button { min-width: 105px; min-height: 32px; border: 0; border-radius: 6px; color: var(--dash-muted); background: transparent; cursor: pointer; }
+	button.is-active { color: #fff; background: #2852ff; }
+	.line-chart { margin-top: 12px; }
+	svg { display: block; width: 100%; height: auto; overflow: visible; }
+	.grid-lines { fill: none; stroke: var(--admin-grid); stroke-width: 1; }
+	.area { fill: url(#bookingArea); }
+	.line { fill: none; stroke: #7799ff; stroke-width: 2; }
+	circle { fill: var(--dash-panel); stroke: #7799ff; stroke-width: 2; }
+	.axis-labels, .date-labels { fill: var(--dash-muted); font-size: 10px; }
+	@media (max-width: 600px) { .chart-heading { flex-direction: column; } .chart-tabs { width: 100%; } button { flex: 1; min-width: 0; } }
+</style>

@@ -1,0 +1,40 @@
+---
+import AdminBookingChart from './AdminBookingChart.astro';
+import AdminBusinessTable from './AdminBusinessTable.astro';
+import AdminMetricCard from './AdminMetricCard.astro';
+import AdminOnboardingChart from './AdminOnboardingChart.astro';
+import AdminPendingActions from './AdminPendingActions.astro';
+import Icon from './Icon.astro';
+
+const metrics = [
+	{ label: 'Total businesses', value: '128', growth: '+8.5%', icon: 'building' },
+	{ label: 'Total customers', value: '2,840', growth: '+12.6%', icon: 'user' },
+	{ label: 'Total bookings', value: '1,456', growth: '+15.2%', icon: 'calendar' },
+	{ label: 'Gross booking value', value: '$38,420', growth: '+18.9%', icon: 'card' },
+];
+---
+
+<section class="admin-overview">
+	<div class="overview-heading">
+		<div><h1>Marketplace overview</h1><p>Monitor activity across Slotitize.</p></div>
+		<button type="button"><Icon name="calendar" size={18} /> Last 30 days <Icon name="chevron" size={16} /></button>
+	</div>
+	<div class="admin-metrics">{metrics.map((metric) => <AdminMetricCard {...metric} />)}</div>
+	<div class="charts-row"><AdminBookingChart /><AdminOnboardingChart /></div>
+	<div class="bottom-row"><AdminPendingActions /><AdminBusinessTable /></div>
+</section>
+
+<style>
+	.admin-overview { --admin-outline: #d6deec; --admin-grid: #dce3ef; --admin-donut-rest: #dce2ed; min-height: calc(100vh - 110px); margin-top: 12px; padding: 24px; border: 1px solid var(--dash-border); border-radius: 16px; color: var(--dash-text); background: var(--dash-panel); }
+	.overview-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+	h1, p { margin: 0; }
+	h1 { color: var(--dash-heading); font-size: 36px; font-weight: 500; letter-spacing: -.7px; }
+	.overview-heading p { margin-top: 6px; color: var(--dash-muted); font-size: 16px; }
+	.overview-heading button { display: flex; min-height: 42px; align-items: center; gap: 10px; padding: 0 15px; border: 1px solid var(--admin-outline); border-radius: 10px; color: var(--dash-muted); background: var(--dash-surface); cursor: pointer; }
+	.admin-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+	.charts-row { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr); gap: 16px; margin-top: 66px; }
+	.bottom-row { display: grid; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.55fr); gap: 16px; margin-top: 16px; }
+	@media (prefers-color-scheme: dark) { .admin-overview { --admin-outline: #405071; --admin-grid: #34435e; --admin-donut-rest: #f3f4f7; border-color: transparent; } }
+	@media (max-width: 1150px) { .admin-metrics { grid-template-columns: repeat(2, 1fr); } .charts-row, .bottom-row { grid-template-columns: 1fr; margin-top: 22px; } }
+	@media (max-width: 620px) { .admin-overview { padding: 16px; } .overview-heading { flex-direction: column; } h1 { font-size: 30px; } .admin-metrics { grid-template-columns: 1fr; } }
+</style>

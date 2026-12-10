@@ -1,0 +1,33 @@
+---
+import Icon from './Icon.astro';
+---
+
+<header class="admin-topbar">
+	<h1>Overview</h1>
+	<label class="admin-search">
+		<Icon name="search" size={20} />
+		<input type="search" placeholder="Search businesses, customers, bookings..." aria-label="Search admin portal" />
+		<kbd>⌘ K</kbd>
+	</label>
+	<div class="admin-actions">
+		<button type="button" aria-label="Notifications"><Icon name="bell" size={23} /></button>
+		<span class="divider"></span>
+		<span class="avatar">AU</span>
+		<button type="button" aria-label="Open account menu"><Icon name="chevron" size={17} /></button>
+	</div>
+</header>
+
+<style>
+	.admin-topbar { display: grid; min-height: 84px; grid-template-columns: 1fr minmax(320px, 1.4fr) auto; align-items: center; gap: 24px; padding: 12px 24px; border: 1px solid var(--dash-border); border-radius: 16px; color: var(--dash-text); background: var(--dash-panel); }
+	h1 { margin: 0; font-size: 27px; font-weight: 500; }
+	.admin-search { display: flex; height: 48px; align-items: center; gap: 12px; padding: 0 14px; border-radius: 10px; color: var(--dash-muted); background: var(--dash-surface); }
+	input { width: 100%; border: 0; outline: 0; color: var(--dash-text); background: transparent; font-size: 15px; }
+	input::placeholder { color: var(--dash-muted); }
+	kbd { padding: 5px 8px; border-radius: 6px; color: var(--dash-muted); background: var(--dash-panel); font: inherit; font-size: 12px; white-space: nowrap; }
+	.admin-actions { display: flex; align-items: center; gap: 12px; color: var(--dash-muted); }
+	button { display: grid; padding: 7px; border: 0; place-items: center; color: inherit; background: transparent; cursor: pointer; }
+	.divider { width: 1px; height: 40px; background: var(--dash-border); }
+	.avatar { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); font-size: 15px; }
+	@media (max-width: 800px) { .admin-topbar { grid-template-columns: 1fr auto; } .admin-search { grid-row: 2; grid-column: 1 / -1; } }
+	@media (max-width: 560px) { .admin-topbar { min-height: 68px; padding: 10px 14px; } h1 { font-size: 22px; } .admin-actions .divider { display: none; } }
+</style>

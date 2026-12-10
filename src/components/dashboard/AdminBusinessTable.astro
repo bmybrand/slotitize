@@ -1,0 +1,37 @@
+---
+const rows = [
+	['Riverside Home Services', 'Home Services', 'Riverside, CA', 'Mar 31, 2025', 'Pending approval', 'Review'],
+	['Glow Beauty Studio', 'Beauty & Wellness', 'Austin, TX', 'Mar 30, 2025', 'Active', 'View'],
+	['Precision Auto Care', 'Auto Services', 'Plano, TX', 'Mar 29, 2025', 'Active', 'View'],
+	['City Paws Grooming', 'Pet Care', 'Seattle, WA', 'Mar 28, 2025', 'Pending approval', 'Review'],
+	['Fresh Start Cleaning', 'Cleaning Services', 'Denver, CO', 'Mar 27, 2025', 'Requires action', 'Resolve'],
+];
+---
+
+<section class="business-table-panel">
+	<div class="table-heading"><div><h2>Recent business registrations</h2><p>Latest businesses that have signed up on Slotitize.</p></div><a href="#">View all businesses&nbsp; →</a></div>
+	<div class="table-scroll">
+		<table>
+			<thead><tr><th>Business name</th><th>Category</th><th>Location</th><th>Date registered</th><th>Status</th><th>Action</th><th></th></tr></thead>
+			<tbody>{rows.map((row, index) => <tr><td>{row[0]}</td><td><span class:list={['category', `category-${index}`]}>{row[1]}</span></td><td>{row[2]}</td><td>{row[3]}</td><td><span class:list={['status', { pending: row[4] === 'Pending approval', active: row[4] === 'Active', action: row[4] === 'Requires action' }]}>{row[4]}</span></td><td><button type="button">{row[5]}</button></td><td>•••</td></tr>)}</tbody>
+		</table>
+	</div>
+</section>
+
+<style>
+	.business-table-panel { min-width: 0; padding: 16px; border: 1px solid var(--admin-outline); border-radius: 16px; }
+	.table-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+	h2, p { margin: 0; } h2 { font-size: 18px; font-weight: 500; } p { margin-top: 5px; color: var(--dash-muted); font-size: 12px; }
+	.table-heading a { padding: 9px 14px; border: 1px solid #7799ff; border-radius: 8px; color: var(--dash-confirmed-text); font-size: 12px; text-decoration: none; white-space: nowrap; }
+	.table-scroll { overflow-x: auto; margin-top: 18px; }
+	table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 11px; }
+	thead { background: var(--dash-surface); }
+	th { padding: 10px; text-align: left; font-weight: 500; }
+	td { padding: 8px 10px; border-bottom: 1px solid var(--admin-outline); color: var(--dash-muted); white-space: nowrap; }
+	.category, .status { display: inline-flex; padding: 5px 9px; border-radius: 5px; }
+	.category { color: var(--dash-muted); background: var(--dash-confirmed-bg); }
+	.category-1 { color: #c1a9ff; background: #4c397b; } .category-3 { color: #f0ca72; background: #65551d; }
+	.status.pending { color: #715e19; background: #f8e9ad; } .status.active { color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); } .status.action { color: #efaaa4; background: #692622; }
+	td button { min-width: 60px; min-height: 28px; border: 1px solid var(--admin-outline); border-radius: 6px; color: var(--dash-confirmed-text); background: transparent; cursor: pointer; }
+	@media (prefers-color-scheme: dark) { .status.pending { color: #efca67; background: #69591f; } }
+</style>

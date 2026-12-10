@@ -1,0 +1,20 @@
+---
+import Icon from './Icon.astro';
+interface Props { label: string; value: string; growth: string; icon: string; }
+const { label, value, growth, icon } = Astro.props;
+---
+
+<article class="admin-metric">
+	<span class="admin-metric__icon"><Icon name={icon} size={22} /></span>
+	<div><p>{label}</p><strong>{value}</strong><small><b>▲ {growth}</b><span>vs. previous 30 days</span></small></div>
+</article>
+
+<style>
+	.admin-metric { display: flex; min-height: 126px; align-items: flex-start; gap: 14px; padding: 20px; border-radius: 14px; background: var(--dash-surface); }
+	.admin-metric__icon { display: grid; width: 38px; height: 38px; flex: none; place-items: center; border-radius: 9px; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
+	p { margin: 2px 0 8px; color: var(--dash-muted); font-size: 16px; }
+	strong { display: block; color: var(--dash-heading); font-size: 38px; font-weight: 500; line-height: 1; }
+	small { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: var(--dash-muted); font-size: 11px; }
+	b { color: #55d992; font-weight: 600; white-space: nowrap; }
+	@media (max-width: 600px) { .admin-metric { min-height: 106px; padding: 15px; } strong { font-size: 32px; } small span { display: none; } }
+</style>
