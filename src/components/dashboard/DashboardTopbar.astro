@@ -1,18 +1,34 @@
 ---
 import Icon from './Icon.astro';
+
+interface Props {
+	accountName?: string;
+	avatarText?: string;
+	searchPlaceholder?: string;
+	compact?: boolean;
+}
+
+const {
+	accountName = 'Business owner',
+	avatarText = 'JD',
+	searchPlaceholder = 'Search bookings, services...',
+	compact = false,
+} = Astro.props;
+
+const actionIconSize = compact ? 17 : 23;
 ---
 
-<header class="topbar">
+<header class:list={['topbar', { 'is-compact': compact }]}>
 	<label class="search">
 		<Icon name="search" size={16} />
-		<input type="search" placeholder="Search bookings, services..." aria-label="Search bookings and services" />
+		<input type="search" placeholder={searchPlaceholder} aria-label="Search" />
 	</label>
 	<div class="topbar__actions">
-		<button type="button" aria-label="Messages"><Icon name="chat" size={23} /></button>
-		<button type="button" aria-label="Notifications"><Icon name="bell" size={23} /></button>
+		<button type="button" aria-label="Messages"><Icon name="chat" size={actionIconSize} /></button>
+		<button type="button" aria-label="Notifications"><Icon name="bell" size={actionIconSize} /></button>
 		<span class="topbar__divider"></span>
-		<span class="topbar__avatar">JD</span>
-		<span class="topbar__account">Business owner</span>
+		<span class="topbar__avatar">{avatarText}</span>
+		<span class="topbar__account">{accountName}</span>
 		<button type="button" aria-label="Open account menu"><Icon name="chevron" size={15} /></button>
 	</div>
 </header>
@@ -28,6 +44,11 @@ import Icon from './Icon.astro';
 	.topbar__divider { width: 1px; height: 24px; margin: 0 3px; background: var(--dash-border); }
 	.topbar__avatar { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); font-size: 19px; }
 	.topbar__account { color: var(--dash-text); font-size: 15px; white-space: nowrap; }
+	.topbar.is-compact { min-height: 60px; }
+	.topbar.is-compact .search { height: 34px; }
+	.topbar.is-compact .search input { font-size: 12px; }
+	.topbar.is-compact .topbar__avatar { width: 32px; height: 32px; font-size: 11px; }
+	.topbar.is-compact .topbar__account { font-size: 11px; }
 	@media (max-width: 680px) {
 		.topbar { min-height: 58px; padding: 8px 12px; }
 		.search { width: 100%; min-width: 0; }

@@ -1,0 +1,15 @@
+---
+import CustomerOverview from '../components/dashboard/CustomerOverview.astro';
+import CustomerSidebar from '../components/dashboard/CustomerSidebar.astro';
+import DashboardFrame from '../components/dashboard/DashboardFrame.astro';
+import DashboardTopbar from '../components/dashboard/DashboardTopbar.astro';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Customer Dashboard — Slotitize" description="Manage your appointments and discover businesses on Slotitize.">
+	<DashboardFrame>
+		<CustomerSidebar slot="sidebar" />
+		<DashboardTopbar accountName="Sarah Bennett" avatarText="SB" searchPlaceholder="Search bookings, services..." />
+		<CustomerOverview />
+	</DashboardFrame>
+</Layout>

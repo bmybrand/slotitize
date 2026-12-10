@@ -1,0 +1,49 @@
+---
+import CustomerBookingCard from './CustomerBookingCard.astro';
+import MetricCard from './MetricCard.astro';
+---
+
+<section class="customer-overview">
+	<header><h1>Welcome back, Sarah!</h1><p>Make more time for the things you love.</p></header>
+	<section class="booking-cta">
+		<h2>Ready for your next appointment?</h2>
+		<a href="#upcoming">Find a slot</a>
+	</section>
+	<div class="customer-metrics">
+		<MetricCard label="Upcoming bookings" value="02" icon="calendar" />
+		<MetricCard label="Completed bookings" value="08" icon="bookings" />
+	</div>
+	<section class="booking-section" id="upcoming">
+		<div class="section-heading"><h2>Upcoming Appointments</h2><a href="#">View All Bookings →</a></div>
+		<div class="booking-grid">
+			<CustomerBookingCard business="The Sunday Studio" service="Haircut & Styling" date="December 10" time="2:30 PM" image="/images/salon-interior.png" />
+			<CustomerBookingCard business="The Sunday Studio" service="Haircut & Styling" date="December 11" time="1:45 PM" image="/images/salon-interior.png" />
+		</div>
+	</section>
+	<section class="booking-section">
+		<div class="section-heading"><h2>Recent Bookings</h2></div>
+		<div class="booking-grid booking-grid--recent">
+			<CustomerBookingCard business="Luma Wellness" service="Relaxation massage" image="/images/salon-interior.png" state="completed" />
+		</div>
+	</section>
+</section>
+
+<style>
+	.customer-overview { min-height: 0; margin-top: 12px; padding: 16px; border: 1px solid var(--dash-border); border-radius: 16px; color: var(--dash-text); background: var(--dash-panel); }
+	h1, h2, p { margin: 0; }
+	header h1 { color: var(--dash-heading); font-size: 42px; font-weight: 500; letter-spacing: -.8px; }
+	header p { margin-top: 5px; color: var(--dash-muted); font-size: 16px; }
+	.booking-cta { display: flex; min-height: clamp(118px, 10vw, 176px); align-items: flex-start; justify-content: center; flex-direction: column; gap: 16px; margin-top: 20px; padding: clamp(20px, 2vw, 32px); border-radius: 16px; color: #fff; background: #2852ff; }
+	.booking-cta h2 { color: #ffffff; font-size: clamp(26px, 2vw, 34px); font-weight: 500; -webkit-text-fill-color: #ffffff; }
+	.booking-cta a { display: grid; min-width: 150px; min-height: 50px; flex: none; place-items: center; border-radius: 10px; color: #14203a; background: #d3ff3f; font-size: 16px; font-weight: 600; text-decoration: none; -webkit-text-fill-color: #14203a; }
+	.customer-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+	.booking-section { margin-top: 28px; }
+	.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+	.section-heading h2 { font-size: 27px; font-weight: 500; }
+	.section-heading a { color: #91abff; font-size: 15px; text-decoration: none; }
+	.booking-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 540px)); gap: 20px; }
+	.booking-grid--recent { grid-template-columns: minmax(0, 540px); }
+	@media (prefers-color-scheme: dark) { .customer-overview { border-color: transparent; } }
+	@media (max-width: 760px) { .booking-grid, .booking-grid--recent { grid-template-columns: 1fr; } }
+	@media (max-width: 560px) { .customer-overview { padding: 16px; } .booking-cta { align-items: flex-start; flex-direction: column; } .customer-metrics { grid-template-columns: 1fr; } }
+</style>

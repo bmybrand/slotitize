@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+	business: string;
+	service: string;
+	date?: string;
+	time?: string;
+	image: string;
+	state?: 'confirmed' | 'completed';
+}
+
+const { business, service, date, time, image, state = 'confirmed' } = Astro.props;
+---
+
+<article class="booking-card">
+	<div class="booking-card__top">
+		<img src={image} alt="" />
+		<div>
+			<h3>{business}</h3>
+			<p>{service}</p>
+			<span class:list={['booking-state', `booking-state--${state}`]}>{state === 'confirmed' ? 'Confirmed' : 'Completed'}</span>
+		</div>
+	</div>
+	{state === 'confirmed' && (
+		<>
+			<p class="booking-card__date"><Icon name="calendar" size={14} /> {date} · {time}</p>
+			<div class="booking-card__actions">
+				<button class="primary" type="button">View details</button>
+				<button type="button">Reschedule</button>
+			</div>
+		</>
+	)}
+</article>
+
+<style>
+	.booking-card { min-width: 0; padding: 20px; border: 1px solid #d6deec; border-radius: 24px; color: var(--dash-text); background: transparent; }
+	.booking-card__top { display: flex; align-items: center; gap: 12px; }
+	.booking-card__top img { width: 120px; height: 104px; flex: none; border-radius: 14px; object-fit: cover; }
+	h3, p { margin: 0; }
+	h3 { font-size: 23px; font-weight: 500; white-space: nowrap; }
+	.booking-card__top p { margin-top: 5px; color: var(--dash-muted); font-size: 18px; }
+	.booking-state { display: inline-flex; margin-top: 12px; padding: 5px 13px; border-radius: 999px; font-size: 13px; }
+	.booking-state--confirmed { color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
+	.booking-state--completed { color: var(--dash-available-text); background: var(--dash-available-bg); }
+	.booking-card__date { display: flex; align-items: center; gap: 8px; margin-top: 20px; color: var(--dash-muted); font-size: 16px; }
+	.booking-card__actions { display: flex; gap: 12px; margin-top: 16px; }
+	button { min-height: 44px; padding: 0 20px; border: 1px solid #d6deec; border-radius: 10px; color: var(--dash-muted); background: transparent; font-size: 15px; cursor: pointer; }
+	button.primary { color: #2852ff; border-color: #2852ff; }
+	@media (prefers-color-scheme: dark) {
+		.booking-card { border-color: #405071; }
+		button { border-color: #405071; }
+		button.primary { color: #91abff; border-color: #91abff; }
+	}
+</style>

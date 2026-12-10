@@ -1,0 +1,60 @@
+<div class="dashboard-shell">
+	<slot name="sidebar" />
+	<main class="dashboard-main">
+		<slot />
+		<footer>
+			<span>© 2026 Slotitize. All rights reserved.</span>
+			<span>Privacy Policy&nbsp;&nbsp; | &nbsp;&nbsp;Terms of Service&nbsp;&nbsp; | &nbsp;&nbsp;Help & Support</span>
+		</footer>
+	</main>
+</div>
+
+<style>
+	.dashboard-shell {
+		--dash-page: #f4f6fa;
+		--dash-panel: #ffffff;
+		--dash-surface: #f5f7fb;
+		--dash-surface-hover: #edf1f8;
+		--dash-border: #e5e9f1;
+		--dash-text: #14203a;
+		--dash-heading: #121e3a;
+		--dash-muted: #71809b;
+		--dash-subtle: #8995aa;
+		--dash-confirmed-bg: #e7ecff;
+		--dash-confirmed-text: #2852ff;
+		--dash-available-bg: #dff3e7;
+		--dash-available-text: #14713c;
+		--dash-blocked-bg: #e9ebef;
+		--dash-blocked-text: #65758f;
+		display: flex;
+		min-height: 100vh;
+		gap: 12px;
+		padding: 10px;
+		background: var(--dash-page);
+	}
+	.dashboard-main { min-width: 0; flex: 1; }
+	footer { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 20px; margin-top: 12px; padding: 0 20px; border: 1px solid var(--dash-border); border-radius: 14px; color: var(--dash-subtle); background: var(--dash-panel); font-size: 12px; }
+	@media (prefers-color-scheme: dark) {
+		.dashboard-shell {
+			--dash-page: #0b1220;
+			--dash-panel: #151f35;
+			--dash-surface: #202d45;
+			--dash-surface-hover: #283650;
+			--dash-border: transparent;
+			--dash-text: #eef3ff;
+			--dash-heading: #f6f8ff;
+			--dash-muted: #9aa9c2;
+			--dash-subtle: #71809a;
+			--dash-confirmed-bg: #233967;
+			--dash-confirmed-text: #91abff;
+			--dash-available-bg: #173d36;
+			--dash-available-text: #77dca3;
+			--dash-blocked-bg: #303b50;
+			--dash-blocked-text: #aab5ca;
+		}
+	}
+	@media (max-width: 560px) {
+		.dashboard-shell { padding: 8px 8px 82px; }
+		footer { align-items: flex-start; flex-direction: column; padding: 16px; }
+	}
+</style>

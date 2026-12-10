@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+
+const navItems = [
+	['Overview', 'grid'], ['My Bookings', 'bookings'], ['Saved Businesses', 'heart'], ['Payment History', 'card'],
+	['My Reviews', 'bookings'], ['My Profile', 'user'], ['Help & Support', 'help'], ['Settings', 'settings'],
+];
+---
+
+<aside class="customer-sidebar">
+	<div class="sidebar__brand-row">
+		<a class="sidebar__brand" href="/customer-dashboard"><span class="brand-mark">S</span><span>Slot<span class="brand-accent">itize.</span></span></a>
+		<button class="sidebar__collapse" type="button" aria-label="Collapse sidebar"><Icon name="menu" size={17} /></button>
+	</div>
+	<p class="sidebar__eyebrow">My account</p>
+	<nav aria-label="Customer dashboard navigation">
+		{navItems.map(([label, icon], index) => (
+			<a class:list={['nav-item', { 'is-active': index === 0 }]} href={index === 0 ? '/customer-dashboard' : '#'}>
+				<Icon name={icon} size={18} /><span>{label}</span>
+			</a>
+		))}
+	</nav>
+	<div class="sidebar__bottom">
+		<a class="nav-item" href="/"><Icon name="logout" size={18} /><span>Logout</span></a>
+		<div class="sidebar__account">
+			<span class="account-avatar">SB</span>
+			<span><strong>Sarah Bennett</strong><small>Customer account</small></span>
+		</div>
+	</div>
+</aside>
+
+<style>
+	.customer-sidebar { position: sticky; top: 10px; display: flex; width: clamp(190px, 20vw, 250px); height: calc(100vh - 20px); flex-direction: column; flex: none; padding: 18px 12px 12px; border-radius: 17px; color: #56647e; background: #fff; box-shadow: 0 0 0 1px #e5e9f1; }
+	.sidebar__brand-row { display: flex; align-items: center; justify-content: space-between; padding: 0 5px; }
+	.sidebar__brand { display: flex; align-items: center; gap: 9px; color: #214dff; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; text-decoration: none; }
+	.brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; color: #14203a; background: #d3ff3f; font-size: 15px; font-weight: 700; }
+	.brand-accent { color: #214dff; }
+	.sidebar__collapse { padding: 5px; border: 0; color: #65738d; background: transparent; cursor: pointer; }
+	.sidebar__eyebrow { margin: 22px 7px 10px; color: #8b96aa; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+	nav { display: grid; gap: 5px; }
+	.nav-item { display: flex; min-height: 48px; align-items: center; gap: 13px; padding: 4px 14px; border-radius: 10px; color: inherit; font-size: 17px; text-decoration: none; transition: color .15s ease, background .15s ease; }
+	.nav-item:hover { color: #214dff; background: #f1f4fb; }
+	.nav-item.is-active { color: #214dff; background: #e8edff; }
+	.sidebar__bottom { display: grid; gap: 10px; margin-top: auto; }
+	.sidebar__account { display: flex; align-items: center; gap: 10px; padding: 12px 7px 2px; border-top: 1px solid #e5e9f1; }
+	.account-avatar { display: grid; width: 30px; height: 30px; flex: none; place-items: center; border-radius: 7px; color: #fff; background: #2852ff; font-size: 10px; font-weight: 700; }
+	.sidebar__account strong, .sidebar__account small { display: block; }
+	.sidebar__account strong { color: #17223b; font-size: 14px; font-weight: 500; }
+	.sidebar__account small { margin-top: 2px; color: #8b96aa; font-size: 11px; }
+	@media (prefers-color-scheme: dark) {
+		.customer-sidebar { color: #cbd5e9; background: #111c38; box-shadow: none; }
+		.sidebar__brand { color: #fff; }
+		.brand-accent { color: #d3ff3f; }
+		.sidebar__collapse { color: #cbd5e9; }
+		.nav-item:hover { color: #fff; background: rgb(255 255 255 / 7%); }
+		.nav-item.is-active { color: #91abff; background: #294777; }
+		.sidebar__account { border-color: #2a3652; }
+		.sidebar__account strong { color: #fff; }
+	}
+	@media (max-width: 680px) {
+		.customer-sidebar { position: static; width: 74px; align-items: center; }
+		.sidebar__brand-row { padding: 0; }
+		.sidebar__brand > span:last-child, .sidebar__collapse, .sidebar__eyebrow, .nav-item span, .sidebar__account > span:last-child { display: none; }
+		.customer-sidebar nav { width: 100%; }
+		.nav-item { justify-content: center; padding: 0; }
+		.sidebar__account { justify-content: center; padding-inline: 0; }
+	}
+	@media (max-width: 560px) {
+		.customer-sidebar { position: fixed; right: 10px; bottom: 10px; left: 10px; top: auto; z-index: 20; width: auto; height: 62px; flex-direction: row; padding: 8px 10px; border-radius: 16px; box-shadow: 0 12px 30px rgb(9 18 43 / 30%); }
+		.sidebar__brand-row, .sidebar__eyebrow, .sidebar__bottom { display: none; }
+		.customer-sidebar nav { display: flex; justify-content: space-around; }
+		.customer-sidebar .nav-item { width: 42px; min-height: 42px; }
+		.customer-sidebar .nav-item:nth-child(n+6) { display: none; }
+	}
+</style>
