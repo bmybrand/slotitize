@@ -9,7 +9,10 @@ const navItems = [
 
 <aside class="customer-sidebar">
 	<div class="sidebar__brand-row">
-		<a class="sidebar__brand" href="/customer-dashboard"><span class="brand-mark">S</span><span>Slot<span class="brand-accent">itize.</span></span></a>
+		<a class="sidebar__brand" href="/customer-dashboard">
+			<span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 2.5H20l-5.2 5.3h2.7c2.2 0 3.3 2.7 1.8 4.2l-9.7 9.5H4l5.4-6.2H7.1c-2.2 0-3.3-2.6-1.8-4.2l9.3-8.6Z" /></svg></span>
+			<span>Slot<span class="brand-accent">itize.</span></span>
+		</a>
 		<button class="sidebar__collapse" type="button" aria-label="Collapse sidebar"><Icon name="menu" size={17} /></button>
 	</div>
 	<p class="sidebar__eyebrow">My account</p>
@@ -33,7 +36,8 @@ const navItems = [
 	.customer-sidebar { position: sticky; top: 10px; display: flex; width: clamp(190px, 20vw, 250px); height: calc(100vh - 20px); flex-direction: column; flex: none; padding: 18px 12px 12px; border-radius: 17px; color: #56647e; background: #fff; box-shadow: 0 0 0 1px #e5e9f1; }
 	.sidebar__brand-row { display: flex; align-items: center; justify-content: space-between; padding: 0 5px; }
 	.sidebar__brand { display: flex; align-items: center; gap: 9px; color: #214dff; font-size: clamp(20px, 1.7vw, 26px); font-weight: 600; text-decoration: none; }
-	.brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; color: #14203a; background: #d3ff3f; font-size: 15px; font-weight: 700; }
+	.brand-mark { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 7px; background: #2852ff; }
+	.brand-mark svg { width: 18px; height: 18px; fill: #fff; }
 	.brand-accent { color: #214dff; }
 	.sidebar__collapse { padding: 5px; border: 0; color: #65738d; background: transparent; cursor: pointer; }
 	.sidebar__eyebrow { margin: 22px 7px 10px; color: #8b96aa; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
@@ -51,6 +55,8 @@ const navItems = [
 		.customer-sidebar { color: #cbd5e9; background: #111c38; box-shadow: none; }
 		.sidebar__brand { color: #fff; }
 		.brand-accent { color: #d3ff3f; }
+		.brand-mark { background: #d3ff3f; }
+		.brand-mark svg { fill: #14203a; }
 		.sidebar__collapse { color: #cbd5e9; }
 		.nav-item:hover { color: #fff; background: rgb(255 255 255 / 7%); }
 		.nav-item.is-active { color: #91abff; background: #294777; }
