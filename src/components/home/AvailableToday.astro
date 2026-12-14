@@ -1,0 +1,19 @@
+---
+const businesses = [
+  { type:'Hair Salon',name:'The Sunday Studio',place:'East Austin, Austin, TX',rating:'4.9',time:'10:30 AM',image:'business-sunday' },
+  { type:'Massage & Spa',name:'Luma Wellness',place:'South Congress, Austin, TX',rating:'4.9',time:'10:30 AM',image:'business-luma' },
+  { type:'Barbershop',name:'Eastside Barber Co.',place:'East Austin, Austin, TX',rating:'4.8',time:'10:30 AM',image:'business-barber' },
+  { type:'Nail Studio',name:'Polished Studio',place:'Downtown Austin, TX',rating:'4.8',time:'11:00 AM',image:'business-nails' },
+  { type:'Facial & Skincare',name:'Glow House',place:'Central Austin, TX',rating:'4.9',time:'12:00 PM',image:'business-glow' },
+  { type:'Personal Training',name:'Form & Flow',place:'North Austin, TX',rating:'4.7',time:'9:00 AM',image:'business-fitness' },
+];
+---
+<section class="available-section" id="available"><div class="section page-shell">
+  <div class="section-heading dark-heading"><div><h2>Available Today</h2><p>Businesses with open appointment slots in Austin.</p></div><a class="text-link lime" href="#">View more <span>→</span></a></div>
+  <div class="business-grid">{businesses.map((b,index) => <article class="business-card">
+    <div class={`business-photo ${b.image}`}><span class="type-badge">{b.type}</span><button class="heart" aria-label={`Save ${b.name}`}>♡</button></div>
+    <div class="business-info"><h3>{b.name}</h3><p>⌖ {b.place}</p><p class="rating">★ {b.rating} <small>(illustrative)</small></p><p class="next-time">Next available: <strong>{b.time}</strong></p><div class="times"><span>{b.time}</span><span>{index%2?'1:00 PM':'12:00 PM'}</span><span>{index%2?'3:00 PM':'2:30 PM'}</span></div><a class="button button-lime card-button" href="#">Book a Slot</a></div>
+  </article>)}</div>
+</div></section>
+
+

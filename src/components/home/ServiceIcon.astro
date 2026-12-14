@@ -1,0 +1,19 @@
+---
+interface Props {
+  name: 'scissors' | 'massage' | 'nails' | 'skincare' | 'dumbbell' | 'search' | 'calendar' | 'check';
+}
+const { name } = Astro.props;
+---
+<img
+  class="service-icon-img"
+  src={`/icons/${name}.svg`}
+  alt=""
+  width="32"
+  height="32"
+  loading="eager"
+  decoding="async"
+  draggable="false"
+  aria-hidden="true"
+/>
+
+

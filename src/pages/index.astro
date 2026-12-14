@@ -1,11 +1,20 @@
 ---
-import AuthForm from '../components/auth/AuthForm.astro';
-import AuthPageShell from '../components/auth/AuthPageShell.astro';
-import Layout from '../layouts/Layout.astro';
+import MarketingLayout from '../layouts/MarketingLayout.astro';
+import Header from '../components/home/Header.astro';
+import Hero from '../components/home/Hero.astro';
+import Categories from '../components/home/Categories.astro';
+import AvailableToday from '../components/home/AvailableToday.astro';
+import DiscoverySections from '../components/home/DiscoverySections.astro';
+import Footer from '../components/home/Footer.astro';
 ---
 
-<Layout title="Sign in — Slotitize" description="Sign in to your Slotitize account.">
-	<AuthPageShell>
-		<AuthForm />
-	</AuthPageShell>
-</Layout>
+<MarketingLayout>
+	<Header />
+	<main>
+		<Hero />
+		<Categories />
+		<AvailableToday />
+		<DiscoverySections />
+	</main>
+	<Footer />
+</MarketingLayout>

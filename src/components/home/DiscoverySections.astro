@@ -1,0 +1,48 @@
+---
+import ServiceIcon from './ServiceIcon.astro';
+
+const slots = [['scissors','Haircut & Styling','10:30 AM'],['massage','Massage','10:30 AM'],['nails','Nail Service','12:00 PM'],['skincare','Facial & Skincare','12:00 PM'],['dumbbell','Personal Training','2:30 PM']] as const;
+const features = [['calendar-check-02','Availability-first discovery','Find services with open appointment slots.'],['booking','Convenient booking','Book in just a few clicks, anytime, anywhere.'],['building-02','Discover local businesses','Explore Austin service providers in one place.'],['clock-check','Flexible scheduling','Find times that fit your life and schedule.']];
+const faqs = [
+  ['How do I book an appointment?','Choose a service, select an available time, and confirm your details. Your booking will appear in your customer dashboard.'],
+  ['Do I need an account to browse services?','No. You can explore services and appointment times before creating an account.'],
+  ['Can I reschedule or cancel a booking?','Yes. Open your booking details in your account to view the rescheduling and cancellation options.'],
+  ['How do I list my business on Slotitize?','Select “List Your Business,” create a business account, and complete your service and availability profile.'],
+];
+---
+
+<section class="section page-shell next-section">
+  <div class="section-heading"><div><h2>Next Available Appointments</h2><p>Find the earliest opening without checking multiple business profiles.</p></div><a class="text-link" href="#">View all slots <span>→</span></a></div>
+  <div class="slot-grid">{slots.map(([icon,name,time]) => <a class="slot-card" href="#"><span class="slot-icon"><ServiceIcon name={icon} /></span><span><strong>{name}</strong><small>Next: {time}</small></span></a>)}</div>
+</section>
+
+<section class="section page-shell featured-section">
+  <div class="section-heading"><div><h2>Featured Local Businesses</h2><p>Discover local service providers in Austin.</p></div><a class="text-link" href="#">View all businesses <span>→</span></a></div>
+  <div class="featured-grid">
+    <article class="featured-card"><div class="featured-photo business-sunday"></div><div><h3>The Sunday Studio</h3><p>Hair Salon · East Austin, TX</p><span>Next: 10:30 AM</span><a class="button button-blue small" href="#">Book Now</a></div></article>
+    <article class="featured-card"><div class="featured-photo business-luma"></div><div><h3>Luma Wellness</h3><p>Massage & Spa · South Congress, TX</p><span>Next: 10:30 AM</span><a class="button button-blue small" href="#">Book Now</a></div></article>
+    <article class="featured-card"><div class="featured-photo business-barber"></div><div><h3>Eastside Barber Co.</h3><p>Barbershop · East Austin, TX</p><span>Next: 10:30 AM</span><a class="button button-blue small" href="#">Book Now</a></div></article>
+  </div>
+</section>
+
+<section class="section page-shell how-section" id="how-it-works">
+  <div class="section-heading"><div><h2>How Slotitize Works</h2><p>Book local services in three simple steps.</p></div></div>
+  <div class="steps-grid">
+    <article><span class="step-icon"><ServiceIcon name="search" /><b>1</b></span><div><h3>Find a service.</h3><p>Search for the service you need and explore local businesses.</p></div></article>
+    <article><span class="step-icon"><ServiceIcon name="calendar" /><b>2</b></span><div><h3>Choose an available time.</h3><p>See real appointment slots and pick what works for you.</p></div></article>
+    <article><span class="step-icon"><ServiceIcon name="check" /><b>3</b></span><div><h3>Book your appointment.</h3><p>Confirm your booking and get ready for your service.</p></div></article>
+  </div>
+</section>
+
+<section class="why-section" id="why-slotitize"><div class="page-shell why-inner">
+  <h2>Why<br /><em>Slotitize?</em></h2>
+  <div class="features-wrap"><div class="feature-grid">{features.map(([icon,title,text]) => <article><span><img src={`/icons/${icon}.svg`} alt="" aria-hidden="true" loading="eager" decoding="async" /></span><h3>{title}</h3><p>{text}</p></article>)}</div><p class="why-note">Why open ten tabs when you can see what's open in one?</p></div>
+</div></section>
+
+<section class="section page-shell city-section"><img src="/images/austin-skyline.png" alt="Austin skyline beside the Colorado River" loading="lazy" /><div class="city-copy"><span class="eyebrow">AUSTIN PILOT</span><h2>Starting in Austin.<br />Supporting Local Service Businesses.</h2><p>Slotitize is launching in Austin, Texas, with a focus on helping local service businesses increase visibility, fill open appointment slots and connect with more customers in the community.</p></div></section>
+
+<section class="section page-shell business-cta" id="businesses"><div><h2>Your Business. More Bookings. <em>Fewer Empty Slots.</em></h2><p>Connect with local customers, manage your availability and grow your business with Slotitize.</p><a class="button button-lime" href="#">List Your Business</a></div><img class="brand-mark" src="/images/brand-mark.png" alt="" aria-hidden="true" loading="lazy" decoding="async" /></section>
+
+<section class="section page-shell faq-section"><div class="faq-intro"><h2>Frequently Asked Questions</h2><p>Have questions about booking, availability or using Slotitize? Find quick answers here.</p></div><div class="faq-list">{faqs.map(([question,answer]) => <details><summary>{question}<span>＋</span></summary><p>{answer}</p></details>)}</div></section>
+
+
