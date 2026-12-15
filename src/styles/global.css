@@ -136,7 +136,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .hero-column.column-two .hero-track{animation-name:gallery-down;animation-duration:29s}
 .hero-column.column-three .hero-track{animation-duration:26s}
 .hero-set{display:grid;gap:20px}
-.hero-tile{height:300px;border-radius:0 0 22px 22px;background-repeat:no-repeat;background-size:cover;background-position:center;box-shadow:0 12px 28px rgb(0 0 0 / .18);transition:filter .3s ease,scale .35s ease}
+.hero-tile{position:relative;height:300px;overflow:hidden;border-radius:0 0 22px 22px;background-repeat:no-repeat;background-size:cover;background-position:center;box-shadow:0 12px 28px rgb(0 0 0 / .18);transition:filter .3s ease,scale .35s ease}
+.hero-tile::before{content:"";position:absolute;z-index:1;inset:38% 0 0;background:linear-gradient(180deg,transparent,rgb(5 13 31 / .78));opacity:0;transition:opacity .35s ease;pointer-events:none}
+.hero-tile-overlay{position:absolute;z-index:2;left:16px;right:14px;bottom:15px;display:flex;flex-direction:column;gap:3px;color:#fff;opacity:0;translate:0 28px;transition:opacity .32s ease,translate .38s cubic-bezier(.2,.75,.2,1);pointer-events:none;text-shadow:0 1px 5px rgb(0 0 0 / .35)}
+.hero-tile-overlay strong{font-size:14px;line-height:1.15}.hero-tile-overlay small{font-size:11px;line-height:1.2;color:rgb(255 255 255 / .9)}
+.hero-tile:hover::before{opacity:1}.hero-tile:hover .hero-tile-overlay{opacity:1;translate:0 0}
 .hero-set .hero-tile:first-child{border-radius:0 0 22px 22px}
 .hero-tile.tall{height:440px;border-radius:22px}
 .hero-tile.short{height:180px;border-radius:22px}
@@ -151,6 +155,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .tile-beauty{background-image:url('/images/hero/beauty.jpg');background-position:center 35%}
 .hero-gallery:hover .hero-track{animation-play-state:paused}
 .hero-tile:hover{filter:saturate(1.08) brightness(1.03);scale:1.018}
+@media(hover:none){.hero-tile::before{opacity:1}.hero-tile-overlay{opacity:1;translate:0 0}}
 
 @media(max-width:820px){
   .hero-gallery{position:absolute;top:auto;bottom:0;width:100%;height:48%;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;padding-left:0}

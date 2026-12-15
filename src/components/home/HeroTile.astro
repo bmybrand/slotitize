@@ -1,0 +1,22 @@
+---
+interface Props {
+  imageClass: string;
+  size?: 'short' | 'tall';
+  title: string;
+  subtitle?: string;
+}
+
+const {
+  imageClass,
+  size,
+  title,
+  subtitle = 'Make today happen',
+} = Astro.props;
+---
+
+<div class:list={['hero-tile', imageClass, size]}>
+  <span class="hero-tile-overlay">
+    <strong>{title}</strong>
+    <small>{subtitle}</small>
+  </span>
+</div>

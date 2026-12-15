@@ -1,3 +1,34 @@
+---
+import HeroTile from './HeroTile.astro';
+
+const galleryColumns = [
+  {
+    className: 'column-one',
+    tiles: [
+      { imageClass: 'tile-hair', title: 'Beauty & hair' },
+      { imageClass: 'tile-yoga', size: 'tall', title: 'Yoga & Pilates' },
+      { imageClass: 'tile-massage', title: 'Massage' },
+    ],
+  },
+  {
+    className: 'column-two',
+    tiles: [
+      { imageClass: 'tile-restaurant', size: 'short', title: 'Restaurant' },
+      { imageClass: 'tile-spa', size: 'tall', title: 'Spa' },
+      { imageClass: 'tile-ceiling', size: 'short', title: 'Wellness' },
+    ],
+  },
+  {
+    className: 'column-three',
+    tiles: [
+      { imageClass: 'tile-barber', title: 'Barbershop' },
+      { imageClass: 'tile-fitness', size: 'tall', title: 'Fitness' },
+      { imageClass: 'tile-beauty', title: 'Beauty' },
+    ],
+  },
+] as const;
+---
+
 <section class="hero" id="services">
   <div class="hero-inner page-shell">
     <div class="hero-copy">
@@ -8,36 +39,23 @@
     </div>
   </div>
   <div class="hero-gallery" aria-hidden="true">
-    <div class="hero-column column-one">
-      <div class="hero-track">
-        <div class="hero-set">
-          <div class="hero-tile tile-hair"></div><div class="hero-tile tile-yoga tall"></div><div class="hero-tile tile-massage"></div>
-        </div>
-        <div class="hero-set">
-          <div class="hero-tile tile-hair"></div><div class="hero-tile tile-yoga tall"></div><div class="hero-tile tile-massage"></div>
-        </div>
-      </div>
-    </div>
-    <div class="hero-column column-two">
-      <div class="hero-track">
-        <div class="hero-set">
-          <div class="hero-tile tile-restaurant short"></div><div class="hero-tile tile-spa tall"></div><div class="hero-tile tile-ceiling short"></div>
-        </div>
-        <div class="hero-set">
-          <div class="hero-tile tile-restaurant short"></div><div class="hero-tile tile-spa tall"></div><div class="hero-tile tile-ceiling short"></div>
+    {galleryColumns.map((column) => (
+      <div class={`hero-column ${column.className}`}>
+        <div class="hero-track">
+          {[0, 1].map(() => (
+            <div class="hero-set">
+              {column.tiles.map((tile) => (
+                <HeroTile
+                  imageClass={tile.imageClass}
+                  size={'size' in tile ? tile.size : undefined}
+                  title={tile.title}
+                />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
-    </div>
-    <div class="hero-column column-three">
-      <div class="hero-track">
-        <div class="hero-set">
-          <div class="hero-tile tile-barber"></div><div class="hero-tile tile-fitness tall"></div><div class="hero-tile tile-beauty"></div>
-        </div>
-        <div class="hero-set">
-          <div class="hero-tile tile-barber"></div><div class="hero-tile tile-fitness tall"></div><div class="hero-tile tile-beauty"></div>
-        </div>
-      </div>
-    </div>
+    ))}
   </div>
   <div class="search-wrap page-shell">
     <form class="search-card" id="availability-search">
