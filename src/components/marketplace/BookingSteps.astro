@@ -1,0 +1,9 @@
+---
+interface Props { current: 1 | 2 | 3; }
+const { current } = Astro.props;
+const steps = ['Choose a time', 'Your details', 'Confirmed'];
+---
+
+<ol class="booking-steps" aria-label="Booking progress">
+  {steps.map((step, index) => <li class:list={[index + 1 <= current && 'active', index + 1 === current && 'current']}><span>{index + 1}</span><strong>{step}</strong></li>)}
+</ol>

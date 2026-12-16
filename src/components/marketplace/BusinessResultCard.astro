@@ -1,0 +1,18 @@
+---
+interface Business { name:string; slug:string; category:string; location:string; distance:string; rating:string; reviews:number; image:string; next:string; price:string; featured:boolean; }
+interface Props { business: Business; horizontal?: boolean; }
+const { business, horizontal = false } = Astro.props;
+---
+
+<article class:list={['result-card', horizontal && 'horizontal']}>
+  <a class="result-image" href="/business-profile" style={`background-image:url('${business.image}')`} aria-label={`View ${business.name}`}>
+    <span>{business.category}</span><button type="button" aria-label={`Save ${business.name}`}>♡</button>
+  </a>
+  <div class="result-content">
+    <div class="result-heading"><div><p>{business.category}</p><h2><a href="/business-profile">{business.name}</a></h2></div><strong>★ {business.rating}</strong></div>
+    <p class="result-location">{business.location} · {business.distance}</p>
+    <p class="result-reviews">{business.reviews} verified reviews · {business.price}</p>
+    <div class="result-availability"><span>Next available <strong>{business.next}</strong></span><div><a href="/slot-selection">{business.next}</a><a href="/slot-selection">12:00 PM</a><a href="/slot-selection">2:30 PM</a></div></div>
+    <a class="button button-blue result-cta" href="/business-profile">View business</a>
+  </div>
+</article>

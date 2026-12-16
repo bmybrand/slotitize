@@ -1,22 +1,72 @@
+---
+const navigation = [
+  { label: 'Explore Services', href: '/explore-services' },
+  { label: 'Categories', href: '/categories' },
+  { label: 'How It Works', href: '/how-it-works' },
+  { label: 'For Businesses', href: '/for-businesses' },
+  { label: 'Why Slotitize', href: '/why-slotitize' },
+];
+---
+
 <header class="site-header">
   <div class="nav-shell">
     <a class="brand" href="/" aria-label="Slotitize home">Sloti<span>tize.</span></a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#services">Explore Services</a><a href="#categories">Categories</a>
-      <a href="#how-it-works">How It Works</a><a href="#businesses">For Businesses</a>
-      <a href="#why-slotitize">Why Slotitize</a>
+      {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
     </nav>
-    <div class="nav-actions"><a class="button button-outline" href="/login">Login</a><a class="button button-blue" href="/register">Sign Up</a></div>
-    <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-actions">
+      <a class="button button-outline" href="/login">Login</a>
+      <a class="button button-blue" href="/register">Sign Up</a>
+    </div>
+    <button class="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-navigation">
+      <span></span><span></span><span></span>
+    </button>
   </div>
+
+  <button class="nav-backdrop" type="button" aria-label="Close navigation menu" tabindex="-1"></button>
+
+  <aside class="mobile-drawer" id="mobile-navigation" aria-hidden="true" aria-label="Mobile navigation">
+    <div class="mobile-drawer-header">
+      <a class="brand" href="/" aria-label="Slotitize home">Sloti<span>tize.</span></a>
+      <button class="drawer-close" type="button" aria-label="Close navigation menu"><span></span><span></span></button>
+    </div>
+    <nav class="mobile-nav" aria-label="Mobile navigation links">
+      {navigation.map((item, index) => (
+        <a href={item.href} style={`--nav-item-index:${index}`}>{item.label}<span aria-hidden="true">&#8594;</span></a>
+      ))}
+    </nav>
+    <div class="mobile-nav-actions">
+      <a class="button button-outline" href="/login">Login</a>
+      <a class="button button-blue" href="/register">Sign Up</a>
+    </div>
+  </aside>
 </header>
+
 <script>
-  const button = document.querySelector<HTMLButtonElement>('.menu-button');
-  const nav = document.querySelector<HTMLElement>('.desktop-nav');
-  button?.addEventListener('click', () => {
-    const open = button.getAttribute('aria-expanded') === 'true';
-    button.setAttribute('aria-expanded', String(!open));
-    nav?.classList.toggle('nav-open', !open);
+  const menuButton = document.querySelector<HTMLButtonElement>('.menu-button');
+  const closeButton = document.querySelector<HTMLButtonElement>('.drawer-close');
+  const backdrop = document.querySelector<HTMLButtonElement>('.nav-backdrop');
+  const drawer = document.querySelector<HTMLElement>('.mobile-drawer');
+  const drawerLinks = drawer?.querySelectorAll<HTMLAnchorElement>('a');
+
+  const setMenu = (open: boolean) => {
+    document.body.classList.toggle('nav-drawer-open', open);
+    menuButton?.setAttribute('aria-expanded', String(open));
+    menuButton?.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    drawer?.setAttribute('aria-hidden', String(!open));
+    if (open) window.setTimeout(() => closeButton?.focus(), 250);
+    else if (document.activeElement === closeButton) menuButton?.focus();
+  };
+
+  menuButton?.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+  closeButton?.addEventListener('click', () => setMenu(false));
+  backdrop?.addEventListener('click', () => setMenu(false));
+  drawerLinks?.forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') setMenu(false);
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1100 && menuButton?.getAttribute('aria-expanded') === 'true') setMenu(false);
   });
 </script>
 

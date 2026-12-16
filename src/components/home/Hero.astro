@@ -35,7 +35,7 @@ const galleryColumns = [
       <span class="eyebrow">YOUR TIME. YOUR TERMS.</span>
       <h1>Find what you need.<br /><em>When you need it.</em></h1>
       <p>Discover local services with appointments that fit your schedule. Find an opening, compare available times and book with confidence.</p>
-      <div class="hero-actions"><a class="button button-lime" href="#available">Find your next opening</a><a class="text-link light" href="#how-it-works">See how it works <span>→</span></a></div>
+      <div class="hero-actions"><a class="button button-lime" href="#available">Find your next opening</a><a class="text-link light" href="/how-it-works">See how it works <span>→</span></a></div>
     </div>
   </div>
   <div class="hero-gallery" aria-hidden="true">
@@ -117,9 +117,8 @@ const galleryColumns = [
     const date = dateSelect?.options[dateSelect.selectedIndex]?.text || 'Any available date';
     if (feedback) feedback.textContent = `Showing ${service} near ${location} · ${date}`;
 
-    const availableHeading = document.querySelector<HTMLElement>('.available-section .section-heading p');
-    if (availableHeading) availableHeading.textContent = `${service} with open appointment slots near ${location} · ${date}.`;
-    document.querySelector('#available')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const query = new URLSearchParams({ service, location, date });
+    window.location.href = `/search-results?${query.toString()}`;
   });
 </script>
 

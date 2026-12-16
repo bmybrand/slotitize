@@ -1,0 +1,11 @@
+---
+interface Props { compact?: boolean; service?: string; location?: string; date?: string; }
+const { compact = false, service = '', location = 'Austin, TX', date = 'Any available date' } = Astro.props;
+---
+
+<form class:list={['market-search-panel', compact && 'compact']} action="/search-results" method="get">
+  <label><span>WHAT</span><input name="service" type="search" value={service} placeholder="Haircut, massage, nails..." /></label>
+  <label><span>WHERE</span><input name="location" type="text" value={location} /></label>
+  <label><span>WHEN</span><select name="date"><option>{date}</option><option>Today</option><option>Tomorrow</option><option>This weekend</option><option>Next 7 days</option></select></label>
+  <button class="button button-blue" type="submit">Search availability</button>
+</form>

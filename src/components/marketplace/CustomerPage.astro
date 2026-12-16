@@ -1,0 +1,16 @@
+---
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import Header from '../home/Header.astro';
+import Footer from '../home/Footer.astro';
+import '../../styles/marketplace.css';
+import '../../styles/story-pages.css';
+
+interface Props { title: string; description?: string; }
+const { title, description } = Astro.props;
+---
+
+<MarketingLayout title={`${title} | Slotitize`} description={description}>
+  <Header />
+  <main class="customer-site"><slot /></main>
+  <Footer />
+</MarketingLayout>

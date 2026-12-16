@@ -1,0 +1,39 @@
+---
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import SearchPanel from '../components/marketplace/SearchPanel.astro';
+import BusinessResultCard from '../components/marketplace/BusinessResultCard.astro';
+import { businesses, categories, services } from '../data/marketplace';
+---
+
+<CustomerPage title="Explore services" description="Browse local services and find appointments that fit your schedule.">
+  <section class="explore-hero">
+    <div class="page-shell explore-hero-grid">
+      <div class="explore-hero-copy"><span class="eyebrow">EXPLORE AUSTIN</span><h1>One city.<br /><em>Every kind of care.</em></h1><p>From a last-minute haircut to your next weekly ritual, discover trusted local businesses with times that fit real life.</p><div class="explore-hero-actions"><a class="button button-lime" href="#browse-categories">Browse services</a><span><strong>4.9</strong> average local rating</span></div></div>
+      <div class="explore-collage" aria-label="Local services available on Slotitize"><figure class="explore-photo-main"><img src="/images/hero/hair-extensions.jpg" alt="Hair stylist working with a client" /><figcaption><strong>Hair & beauty</strong><span>38 openings today</span></figcaption></figure><figure><img src="/images/hero/spa.jpg" alt="Spa treatment setting" /><figcaption><strong>Wellness</strong><span>24 nearby</span></figcaption></figure><figure><img src="/images/hero/fitness.jpg" alt="Personal fitness session" /><figcaption><strong>Fitness</strong><span>Book from 9 AM</span></figcaption></figure><div class="explore-availability"><span>● LIVE AVAILABILITY</span><strong>Next opening</strong><b>10:30 AM</b></div></div>
+    </div>
+  </section>
+  <section class="explore-search"><div class="page-shell"><div class="explore-search-label"><span>Find your opening</span><p>Search real availability across Austin.</p></div><SearchPanel compact /></div></section>
+
+  <section class="explore-stats"><div class="page-shell"><div><strong>120+</strong><span>local businesses</span></div><div><strong>400+</strong><span>open slots this week</span></div><div><strong>9</strong><span>service categories</span></div><div><strong>2 min</strong><span>average booking time</span></div></div></section>
+
+  <section class="section page-shell" id="browse-categories">
+    <div class="section-heading"><div><h2>Browse by category</h2><p>Start with what you need today.</p></div><a class="text-link" href="/categories">All categories</a></div>
+    <div class="market-category-grid">
+      {categories.map((category) => <a class="market-category-card" href={`/search-results?service=${category.slug}`}><img src={category.image} alt="" /><span><strong>{category.name}</strong><small>{category.description}</small></span></a>)}
+    </div>
+  </section>
+
+  <section class="section editorial-discovery"><div class="page-shell"><div class="editorial-copy"><span class="eyebrow">MADE AROUND YOUR DAY</span><h2>Stop searching for a business.<br />Start with the time you have.</h2><p>Slotitize puts availability first, so you can compare the right services at the right time—without opening ten tabs or making five calls.</p><a class="text-link" href="/search-results">See what’s open today</a></div><div class="editorial-stack"><article><span>01</span><div><h3>Tell us what you need</h3><p>Search any service, from a fresh fade to a restorative massage.</p></div></article><article><span>02</span><div><h3>See open times first</h3><p>Compare real openings across trusted local businesses in one view.</p></div></article><article><span>03</span><div><h3>Book with confidence</h3><p>Confirm in a few clicks and keep every appointment in one place.</p></div></article></div></div></section>
+
+  <section class="section marketplace-soft-section">
+    <div class="page-shell">
+      <div class="section-heading"><div><h2>Popular services</h2><p>Frequently booked by customers near Austin.</p></div></div>
+      <div class="service-list-grid">{services.map((service) => <article><img src="/icons/check.svg" alt="" /><div><h3>{service.name}</h3><p>{service.description}</p><span>{service.duration} · From {service.price}</span></div><a class="button button-outline" href="/search-results">Find a time</a></article>)}</div>
+    </div>
+  </section>
+
+  <section class="section page-shell">
+    <div class="section-heading"><div><h2>Top-rated nearby</h2><p>Local favorites with availability this week.</p></div><a class="text-link" href="/search-results">See all results</a></div>
+    <div class="market-results-grid">{businesses.slice(0,3).map((business) => <BusinessResultCard business={business} />)}</div>
+  </section>
+</CustomerPage>

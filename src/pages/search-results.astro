@@ -1,0 +1,35 @@
+---
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import SearchPanel from '../components/marketplace/SearchPanel.astro';
+import BusinessResultCard from '../components/marketplace/BusinessResultCard.astro';
+import { businesses } from '../data/marketplace';
+---
+
+<CustomerPage title="Search results" description="Compare local businesses and available appointment times.">
+  <section class="search-results-head"><div class="page-shell"><p class="crumbs"><a href="/">Home</a> / Search results</p><div class="results-headline"><div><span class="eyebrow">REAL-TIME AVAILABILITY</span><h1>Appointments near Austin</h1><p>Compare businesses and book the time that works for you.</p></div><div class="results-mini-stat"><span>Next opening</span><strong>10:30 AM</strong><small>at The Sunday Studio</small></div></div><SearchPanel compact /><div class="quick-result-filters"><button class="active">Available today</button><button>Within 5 miles</button><button>Top rated</button><button>Under $75</button><button>Instant confirmation</button></div></div></section>
+  <section class="section page-shell results-layout">
+    <aside class="filter-panel">
+      <div><h2>Filters</h2><button type="reset" form="result-filters">Clear all</button></div>
+      <form id="result-filters">
+        <fieldset><legend>Availability</legend><label><input type="radio" name="availability" checked /> Any time</label><label><input type="radio" name="availability" /> Today</label><label><input type="radio" name="availability" /> Tomorrow</label><label><input type="radio" name="availability" /> This weekend</label></fieldset>
+        <fieldset><legend>Time of day</legend><label><input type="checkbox" /> Morning</label><label><input type="checkbox" /> Afternoon</label><label><input type="checkbox" /> Evening</label></fieldset>
+        <fieldset><legend>Rating</legend><label><input type="checkbox" /> 4.5 and above</label><label><input type="checkbox" /> 4.0 and above</label></fieldset>
+        <fieldset><legend>Distance</legend><input type="range" min="1" max="20" value="5" /><small>Within 5 miles</small></fieldset>
+      </form>
+    </aside>
+    <div class="results-main">
+      <div class="results-toolbar"><div><strong><span id="result-count">{businesses.length}</span> businesses found</strong><small>Showing real availability next</small></div><label>Sort by <select><option>Recommended</option><option>Earliest available</option><option>Highest rated</option><option>Nearest</option></select></label></div>
+      <div class="results-list">{businesses.map((business) => <BusinessResultCard business={business} horizontal />)}</div>
+    </div>
+  </section>
+</CustomerPage>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  document.querySelectorAll<HTMLFormElement>('.market-search-panel').forEach((form) => {
+    const service = form.elements.namedItem('service') as HTMLInputElement | null;
+    const location = form.elements.namedItem('location') as HTMLInputElement | null;
+    if (service && params.get('service')) service.value = params.get('service') || '';
+    if (location && params.get('location')) location.value = params.get('location') || '';
+  });
+</script>

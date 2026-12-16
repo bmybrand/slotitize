@@ -1,0 +1,16 @@
+---
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import BookingSteps from '../components/marketplace/BookingSteps.astro';
+---
+
+<CustomerPage title="Booking confirmed" description="Your appointment at The Sunday Studio is confirmed.">
+  <section class="booking-page-head confirmation-head"><div class="page-shell"><BookingSteps current={3} /></div></section>
+  <section class="section page-shell confirmation-wrap">
+    <div class="confirmation-card">
+      <div class="confirmation-check">✓</div><span class="eyebrow">YOU’RE BOOKED</span><h1>Your appointment is confirmed.</h1><p>We sent the details to your email. The Sunday Studio is looking forward to seeing you.</p>
+      <div class="confirmation-details"><div><span>DATE</span><strong>Wednesday, Dec 16</strong></div><div><span>TIME</span><strong>10:30 AM</strong></div><div><span>BOOKING ID</span><strong>SLT-204816</strong></div></div>
+      <div class="confirmation-business"><img src="/images/business/sunday-studio.jpg" alt="" /><div><h2>The Sunday Studio</h2><p>Signature Haircut & Styling · 60 min</p><span>East Austin, Austin, TX</span></div><strong>$65</strong></div>
+      <div class="confirmation-actions"><a class="button button-blue" href="/customer-dashboard">View my bookings</a><a class="button button-outline" href="/explore-services">Explore more services</a></div>
+    </div>
+  </section>
+</CustomerPage>

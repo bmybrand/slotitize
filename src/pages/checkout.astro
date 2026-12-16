@@ -1,0 +1,27 @@
+---
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import BookingSteps from '../components/marketplace/BookingSteps.astro';
+---
+
+<CustomerPage title="Checkout" description="Review your appointment and confirm your booking.">
+  <section class="booking-page-head"><div class="page-shell"><a class="back-link" href="/slot-selection">← Back to time selection</a><BookingSteps current={2} /></div></section>
+  <section class="section page-shell checkout-layout">
+    <form class="checkout-form" action="/confirmation" method="get">
+      <div><span class="eyebrow">ALMOST THERE</span><h1>Confirm your booking</h1><p>Enter your details and choose how you’d like to pay.</p></div>
+      <fieldset><legend>Your details</legend><div class="form-grid"><label><span>First name</span><input name="firstName" required autocomplete="given-name" placeholder="Sarah" /></label><label><span>Last name</span><input name="lastName" required autocomplete="family-name" placeholder="Bennett" /></label><label class="full"><span>Email address</span><input type="email" name="email" required autocomplete="email" placeholder="sarah@example.com" /></label><label class="full"><span>Phone number</span><input type="tel" name="phone" required autocomplete="tel" placeholder="(512) 555-0123" /></label></div></fieldset>
+      <fieldset><legend>Payment</legend><div class="payment-options"><label><input type="radio" name="payment" value="venue" checked /><span><strong>Pay at the appointment</strong><small>No payment needed today</small></span></label><label><input type="radio" name="payment" value="card" /><span><strong>Pay securely now</strong><small>Credit or debit card</small></span></label></div><div class="card-fields" hidden><div class="form-grid"><label class="full"><span>Card number</span><input inputmode="numeric" placeholder="4242 4242 4242 4242" /></label><label><span>Expiry</span><input placeholder="MM / YY" /></label><label><span>CVC</span><input inputmode="numeric" placeholder="123" /></label></div></div></fieldset>
+      <label class="terms-check"><input type="checkbox" required /> <span>I agree to the cancellation policy and Slotitize terms.</span></label>
+      <button class="button button-blue checkout-submit" type="submit">Confirm booking</button>
+    </form>
+    <aside class="checkout-summary"><h2>Booking summary</h2><img src="/images/business/sunday-studio.jpg" alt="The Sunday Studio" /><h3>The Sunday Studio</h3><p>Signature Haircut & Styling</p><dl><div><dt>Date</dt><dd>Wednesday, Dec 16</dd></div><div><dt>Time</dt><dd>10:30 AM</dd></div><div><dt>Duration</dt><dd>60 min</dd></div><div class="total"><dt>Total</dt><dd>$65.00</dd></div></dl><small>Free cancellation until Tuesday, Dec 15 at 10:30 AM.</small></aside>
+  </section>
+  <section class="checkout-trust"><div class="page-shell"><strong>Book with confidence</strong><span>✓ Secure checkout</span><span>✓ Instant confirmation</span><span>✓ Clear cancellation policy</span><span>✓ No hidden booking fees</span></div></section>
+</CustomerPage>
+
+<script>
+  const paymentOptions = document.querySelectorAll<HTMLInputElement>('input[name="payment"]');
+  const cardFields = document.querySelector<HTMLElement>('.card-fields');
+  paymentOptions.forEach((option) => option.addEventListener('change', () => {
+    if (cardFields) cardFields.hidden = option.value !== 'card' || !option.checked;
+  }));
+</script>

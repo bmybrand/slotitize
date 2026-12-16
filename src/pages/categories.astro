@@ -1,0 +1,19 @@
+---
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import SearchPanel from '../components/marketplace/SearchPanel.astro';
+import { categories } from '../data/marketplace';
+---
+
+<CustomerPage title="Categories" description="Explore all appointment categories available on Slotitize.">
+  <section class="category-hero"><div class="page-shell category-hero-grid"><div><span class="eyebrow">ALL SERVICES</span><h1>What are you making time for?</h1><p>Explore Austin’s local service scene—from everyday essentials to the rituals that help you feel your best.</p></div><div class="category-hero-art"><img src="/images/hero/nails.jpg" alt="Nail care appointment" /><img src="/images/hero/massage.jpg" alt="Massage appointment" /><img src="/images/hero/yoga.jpg" alt="Yoga class" /><span>9 ways to spend time well</span></div></div></section>
+  <section class="category-search-strip"><div class="page-shell"><div class="category-search-copy"><strong>Know what you need?</strong><span>Search all local services and open times.</span></div><SearchPanel compact /></div></section>
+  <section class="section page-shell">
+    <div class="section-heading category-list-heading"><div><span class="section-kicker">BROWSE ALL</span><h2>Services for every part of your day</h2><p>Choose a category to compare local businesses and see their next available times.</p></div><span class="category-total">9 categories · 186 local businesses</span></div>
+    <div class="market-category-grid large category-bento">
+      {categories.map((category, index) => <a class="market-category-card" href={`/search-results?service=${category.slug}`}><img src={category.image} alt="" /><span><img class="category-icon" src={category.icon} alt="" /><strong>{category.name}</strong><small>{category.description}</small><em>{12 + index * 3} businesses</em></span></a>)}
+    </div>
+  </section>
+  <section class="section category-mood-section"><div class="page-shell"><div class="section-heading"><div><h2>Choose by how you want to feel</h2><p>Not sure what to book? Start with the outcome.</p></div></div><div class="mood-grid"><a href="/search-results"><span>RESET</span><h3>I need to slow down.</h3><p>Massage, spa and restorative wellness</p></a><a href="/search-results"><span>REFRESH</span><h3>I want a new look.</h3><p>Hair, nails, grooming and beauty</p></a><a href="/search-results"><span>MOVE</span><h3>I’m ready to feel stronger.</h3><p>Fitness, yoga and personal training</p></a></div></div></section>
+  <section class="section popular-services-section"><div class="page-shell"><div class="section-heading"><div><span class="section-kicker">POPULAR THIS WEEK</span><h2>Appointments people are booking now</h2><p>Quick ways to find an opening without starting from scratch.</p></div></div><div class="popular-service-row"><a href="/search-results"><img src="/icons/scissors.svg" alt="" /><span><strong>Women’s haircut</strong><small>Next: 10:30 AM · From $45</small></span></a><a href="/search-results"><img src="/icons/massage.svg" alt="" /><span><strong>60-minute massage</strong><small>Next: 11:00 AM · From $70</small></span></a><a href="/search-results"><img src="/icons/nails.svg" alt="" /><span><strong>Gel manicure</strong><small>Next: 12:00 PM · From $38</small></span></a><a href="/search-results"><img src="/icons/dumbbell.svg" alt="" /><span><strong>Personal training</strong><small>Next: 2:30 PM · From $50</small></span></a></div></div></section>
+  <section class="marketplace-cta"><div class="page-shell"><div><span class="eyebrow">CAN'T FIND IT?</span><h2>Tell us what you’re looking for.</h2><p>Search across all available services and businesses in Austin.</p></div><a class="button button-lime" href="/search-results">Search all services</a></div></section>
+</CustomerPage>

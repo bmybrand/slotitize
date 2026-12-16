@@ -1,0 +1,42 @@
+---
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import BookingSteps from '../components/marketplace/BookingSteps.astro';
+import { timeGroups } from '../data/marketplace';
+const dates = [
+  ['Today','16'],['Thu','17'],['Fri','18'],['Sat','19'],['Sun','20'],['Mon','21'],['Tue','22'],
+];
+---
+
+<CustomerPage title="Choose a time" description="Select an available appointment time at The Sunday Studio.">
+  <section class="booking-page-head"><div class="page-shell"><a class="back-link" href="/business-profile">← Back to The Sunday Studio</a><BookingSteps current={1} /></div></section>
+  <section class="section page-shell booking-layout">
+    <div class="booking-main">
+      <div class="booking-title"><div><span class="eyebrow">SIGNATURE HAIRCUT & STYLING</span><h1>Choose a date and time</h1><p>60 minutes · $65 · Times shown in your local timezone</p></div><img src="/images/business/sunday-studio.jpg" alt="The Sunday Studio" /></div>
+      <div class="date-picker" role="group" aria-label="Choose a date">{dates.map(([day,date], index) => <button class:list={[index === 0 && 'selected']} type="button"><span>{day}</span><strong>{date}</strong><small>Dec</small></button>)}</div>
+      <div class="time-groups">{timeGroups.map((group) => <fieldset><legend>{group.label}</legend><div>{group.slots.map((slot) => <button type="button" data-time={slot}>{slot}</button>)}</div></fieldset>)}</div>
+    </div>
+    <aside class="selection-summary"><h2>Your appointment</h2><div class="summary-business"><img src="/images/business/sunday-studio.jpg" alt="" /><div><strong>The Sunday Studio</strong><span>East Austin, TX</span></div></div><dl><div><dt>Service</dt><dd>Signature Haircut & Styling</dd></div><div><dt>Date</dt><dd id="chosen-date">Wednesday, Dec 16</dd></div><div><dt>Time</dt><dd id="chosen-time">Select a time</dd></div><div><dt>Duration</dt><dd>60 minutes</dd></div><div><dt>Total</dt><dd>$65</dd></div></dl><a id="continue-booking" class="button button-blue disabled" href="/checkout" aria-disabled="true">Continue</a><p>Nothing charged yet.</p></aside>
+  </section>
+  <section class="booking-reassurance"><div class="page-shell"><div><img src="/icons/check.svg" alt="" /><span><strong>Instant confirmation</strong><small>Your time is reserved immediately</small></span></div><div><img src="/icons/calendar-check-02.svg" alt="" /><span><strong>Flexible cancellation</strong><small>Free up to 24 hours before</small></span></div><div><img src="/icons/clock-check.svg" alt="" /><span><strong>No booking fees</strong><small>Pay only the displayed price</small></span></div></div></section>
+</CustomerPage>
+
+<script>
+  const timeButtons = document.querySelectorAll<HTMLButtonElement>('[data-time]');
+  const dateButtons = document.querySelectorAll<HTMLButtonElement>('.date-picker button');
+  const chosenTime = document.querySelector<HTMLElement>('#chosen-time');
+  const chosenDate = document.querySelector<HTMLElement>('#chosen-date');
+  const continueButton = document.querySelector<HTMLAnchorElement>('#continue-booking');
+  timeButtons.forEach((button) => button.addEventListener('click', () => {
+    timeButtons.forEach((item) => item.classList.toggle('selected', item === button));
+    if (chosenTime) chosenTime.textContent = button.dataset.time || '';
+    continueButton?.classList.remove('disabled');
+    continueButton?.setAttribute('aria-disabled', 'false');
+  }));
+  dateButtons.forEach((button) => button.addEventListener('click', () => {
+    dateButtons.forEach((item) => item.classList.toggle('selected', item === button));
+    if (chosenDate) chosenDate.textContent = `${button.querySelector('span')?.textContent}, Dec ${button.querySelector('strong')?.textContent}`;
+  }));
+  continueButton?.addEventListener('click', (event) => {
+    if (continueButton.getAttribute('aria-disabled') === 'true') event.preventDefault();
+  });
+</script>
