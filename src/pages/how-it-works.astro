@@ -11,5 +11,20 @@ import CustomerPage from '../components/marketplace/CustomerPage.astro';
 
   <section class="section page-shell process-choices"><div class="section-heading"><div><h2>Built for both sides of the appointment</h2><p>Less coordination for customers and businesses.</p></div></div><div><article class="customer-choice"><span>FOR CUSTOMERS</span><h3>Find the right time without the runaround.</h3><p>Browse, compare, save favorites and manage every appointment in one account.</p><a class="button button-blue" href="/explore-services">Explore services</a></article><article class="business-choice"><span>FOR BUSINESSES</span><h3>Turn open time into new opportunities.</h3><p>Show your availability, reach local customers and manage bookings from one workspace.</p><a class="button button-lime" href="/for-businesses">See business tools</a></article></div></section>
 
-  <section class="section page-shell"><div class="process-final"><div><span class="eyebrow">READY WHEN YOU ARE</span><h2>Your next opening could be minutes away.</h2></div><a class="button button-lime" href="/search-results">See what’s available</a></div></section>
+  <section class="section page-shell"><div class="process-final"><div><span class="eyebrow">READY WHEN YOU ARE</span><h2>Your next opening could be minutes away.</h2></div><img class="process-final-mark" src="/images/brand-mark.png" alt="" aria-hidden="true" /><a class="button button-lime" href="/search-results">See what’s available</a></div></section>
 </CustomerPage>
+
+<style>
+  .process-icon img{display:none}
+  .process-icon::before{content:"";display:block;width:29px;height:29px;background:#d4ff4d;-webkit-mask:var(--process-icon) center/contain no-repeat;mask:var(--process-icon) center/contain no-repeat}
+  .process-steps article:nth-child(1) .process-icon{--process-icon:url('/icons/search.svg')}
+  .process-steps article:nth-child(2) .process-icon{--process-icon:url('/icons/calendar.svg')}
+  .process-steps article:nth-child(3) .process-icon{--process-icon:url('/icons/check.svg')}
+  .process-steps article:hover .process-icon{background:#214dff;translate:0 -2px}
+  .process-icon{transition:background-color .2s ease,translate .2s ease}
+  .process-final{position:relative;overflow:hidden;min-height:190px}
+  .process-final>div,.process-final>.button{position:relative;z-index:2}
+  .process-final-mark{position:absolute;z-index:1;top:0;right:190px;width:auto;height:100%;object-fit:contain;pointer-events:none}
+  @media(max-width:900px){.process-final-mark{right:-20px;opacity:.28}.process-final>div{max-width:72%}}
+  @media(max-width:600px){.process-final-mark{right:-70px;height:100%;opacity:.22}.process-final>div{max-width:100%}}
+</style>

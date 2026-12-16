@@ -133,9 +133,11 @@ import FormField from './FormField.astro';
 	.register-form select { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--text-control-muted); background: transparent; font: inherit; font-size: clamp(14px, 1vw, 17px); cursor: pointer; }
 	.register-form :global(.account-toggle) { border-radius: 22px; }
 	.register-form :global(.account-toggle__option) { min-height: clamp(46px, 3.8vw, 64px); border-radius: 18px; font-size: clamp(15px, 1.1vw, 18px); }
-	.register-primary, .register-google { min-height: clamp(52px, 4vw, 68px); border: 0; border-radius: 20px; cursor: pointer; font: inherit; font-size: clamp(15px, 1.1vw, 19px); }
+	.register-primary, .register-google { min-height: clamp(52px, 4vw, 68px); border: 1px solid transparent; border-radius: 20px; cursor: pointer; font: inherit; font-size: clamp(15px, 1.1vw, 19px); transition: transform 180ms ease,box-shadow 180ms ease,background 180ms ease,color 180ms ease,border-color 180ms ease; }
 	.register-primary { color: #fff; background: #214DFF; }
-	.register-google { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--text-primary); background: var(--surface-secondary); }
+	.register-primary{border-color:#214DFF}.register-primary:hover{color:#5f7cff;background:transparent;box-shadow:0 8px 20px rgb(33 77 255 / 16%);transform:translateY(-2px)}
+	.register-google { display: flex; align-items: center; justify-content: center; gap: 8px; border-color:var(--border); color: var(--text-primary); background: var(--surface-secondary); }
+	.register-google:hover{border-color:#214DFF;color:#214DFF;background:transparent;transform:translateY(-2px)}
 	.register-google svg { width: 16px; height: 16px; }
 	.register-prompt { margin: clamp(16px, 2vw, 28px) 0 0; text-align: center; color: var(--text-muted); font-size: clamp(14px, 1.05vw, 18px); }
 	.register-prompt a { color: #214DFF; text-decoration: none; }

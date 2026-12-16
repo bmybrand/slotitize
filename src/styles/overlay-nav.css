@@ -1,0 +1,25 @@
+/* Let page artwork begin at the viewport top while the floating navbar overlays it. */
+.customer-site{padding-top:0}
+.marketplace-hero{padding-top:170px}
+.explore-hero{padding-top:180px}
+.category-hero{padding-top:160px}
+.search-results-head{padding-top:155px}
+.business-landing-hero{padding-top:175px}
+.process-hero{padding-top:175px}
+.why-page-hero{padding-top:185px}
+.booking-page-head{padding-top:135px}
+.profile-gallery{padding-top:30px}
+
+@media(max-width:1100px){
+  .customer-site{padding-top:0}
+  .marketplace-hero,.explore-hero,.category-hero,.business-landing-hero,.process-hero,.why-page-hero{padding-top:145px}
+  .search-results-head{padding-top:130px}
+  .booking-page-head{padding-top:112px}
+}
+
+@media(max-width:600px){
+  .marketplace-hero,.explore-hero,.category-hero,.business-landing-hero,.process-hero,.why-page-hero{padding-top:120px}
+  .search-results-head{padding-top:108px}
+  .booking-page-head{padding-top:96px}
+  .profile-gallery{padding-top:12px}
+}

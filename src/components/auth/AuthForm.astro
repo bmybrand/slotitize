@@ -62,11 +62,11 @@ import FormField from './FormField.astro';
 	.remember input { width: 19px; height: 19px; margin: 0; accent-color: #214DFF; }
 	a { color: inherit; text-decoration: none; }
 	.form-options a:hover, .account-prompt a:hover { text-decoration: underline; }
-	.primary-button, .google-button { min-height: clamp(52px, 4vw, 68px); border: 0; border-radius: 20px; cursor: pointer; font-size: clamp(15px, 1.1vw, 19px); transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease; }
-	.primary-button { color: #fff; background: #214DFF; box-shadow: 0 6px 16px rgb(33 77 255 / 15%); }
-	.primary-button:hover { background: #173ef0; box-shadow: 0 8px 20px rgb(33 77 255 / 22%); }
-	.google-button { display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--text-primary); background: var(--surface-secondary); }
-	.google-button:hover { background: var(--surface-secondary-hover); }
+	.primary-button, .google-button { min-height: clamp(52px, 4vw, 68px); border: 1px solid transparent; border-radius: 20px; cursor: pointer; font-size: clamp(15px, 1.1vw, 19px); transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease; }
+	.primary-button { border-color: #214DFF; color: #fff; background: #214DFF; box-shadow: 0 6px 16px rgb(33 77 255 / 15%); }
+	.primary-button:hover { color: #5f7cff; background: transparent; box-shadow: 0 8px 20px rgb(33 77 255 / 16%); transform: translateY(-2px); }
+	.google-button { display: flex; align-items: center; justify-content: center; gap: 9px; border-color: var(--border); color: var(--text-primary); background: var(--surface-secondary); }
+	.google-button:hover { border-color: #214DFF; color: #214DFF; background: transparent; transform: translateY(-2px); }
 	.google-button svg { width: 18px; height: 18px; }
 	.primary-button:active, .google-button:active { transform: translateY(1px); }
 	.account-prompt { margin: 34px 0 0; text-align: center; font-size: clamp(14px, 1.05vw, 18px); color: var(--text-muted); }
