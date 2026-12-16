@@ -195,6 +195,13 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
   .mobile-nav-actions{grid-template-columns:1fr}
 }
 
+/* Persistent route state and a single page scrollbar. */
+html,body{overflow-x:clip}
+.desktop-nav a.active{padding:10px 12px;border-radius:10px;background:#e9eeff;color:var(--blue);font-weight:700}
+.desktop-nav a.active::after{right:12px;left:12px;bottom:3px}
+.mobile-nav a.active{margin-inline:-8px;padding-inline:14px;border-radius:11px;background:#e9eeff;color:var(--blue)}
+.nav-actions .active{box-shadow:0 0 0 3px rgb(33 77 255 / .16)}
+
 @media(max-width:820px){
   .hero-gallery{position:absolute;top:auto;bottom:0;width:100%;height:48%;grid-template-columns:repeat(3,minmax(150px,1fr));gap:12px;padding-left:0}
   .hero-gallery::before{inset:0;background:linear-gradient(180deg,var(--navy),transparent 32%);width:auto;height:auto}
