@@ -1,0 +1,43 @@
+---
+import Day from '../Day.astro';
+import Icon from './Icon.astro';
+import type { Review, Visit } from '../../data/customer';
+import { findBusiness } from '../../data/marketplace';
+
+// A visit that waits for a review, or with `written` the review itself.
+// Without a visit this is the empty row that the page's script fills in.
+interface Props { visit?: Visit; review?: Review; written?: boolean }
+const { visit, review, written = Boolean(review) } = Astro.props;
+const business = visit && findBusiness(visit.slug);
+---
+
+<article class:list={{ written }}>
+	<img src={business?.image} alt="" width="64" height="64" />
+	<div><h3>{business?.name}</h3><p>{visit && <>{visit.service}, <Day from={visit.from} format="day" /></>}</p></div>
+	{written ? (
+		<>
+			<span class="stars" role="img" aria-label={review && `${review.stars} out of 5 stars`}>{[1, 2, 3, 4, 5].map((star) => <span class:list={{ on: review && star <= review.stars }}><Icon name="star" size={18} /></span>)}</span>
+			<blockquote>{review?.text}</blockquote>
+			<button class="small-button" type="button" aria-label={business && `Edit your review of ${business.name}`}><Icon name="pencil" size={18} />Edit</button>
+		</>
+	) : <button class="small-button" type="button" aria-label={business && `Write a review of ${business.name}`}>Write a review</button>}
+</article>
+
+<style>
+	article { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+	img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+	h3 { font-size: 17px; font-weight: 600; letter-spacing: -.012em; }
+	p { margin-top: 2px; color: var(--muted); font-size: 15px; }
+	.written { grid-template-columns: 64px minmax(0, 1fr) auto auto; }
+	.stars { display: flex; gap: 2px; color: var(--field); }
+	.stars span { display: flex; }
+	.stars :global(svg) { fill: currentColor; }
+	.stars .on { color: #e39a00; }
+	.written button { order: 1; }
+	blockquote { order: 2; grid-column: 2 / -1; margin: 0; font-size: 16px; line-height: 1.5; }
+	@media (max-width: 700px) {
+		article, .written { grid-template-columns: 64px minmax(0, 1fr); }
+		button { grid-column: 1 / -1; order: 3 !important; }
+		.stars, blockquote { grid-column: 1 / -1; }
+	}
+</style>

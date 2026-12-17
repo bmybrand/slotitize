@@ -1,0 +1,87 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import Icon from '../../components/dashboard/Icon.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+
+const questions = [
+	['How do I cancel or move a booking?', 'Open My bookings, find the visit and select Cancel or Reschedule. Both are free up to 24 hours before your visit.'],
+	['When am I charged?', 'Only if you choose to pay now. If you choose to pay at the appointment, you pay the business directly.'],
+	['What if the business cancels?', 'We tell you by email right away. Anything you paid in advance goes back to your card.'],
+	['Can I book for someone else?', 'Yes. Book as usual and add their name under Notes for businesses in your profile.'],
+	['How do I delete my account?', 'Open Settings. The last section removes your account and your saved details.'],
+];
+---
+
+<Workspace workspace="customer" title="Help & support" lead="Quick answers, and a way to reach us.">
+	<div class="layout">
+		<section>
+			<h2>Common questions</h2>
+			<div class="questions">{questions.map(([question, answer]) => <details><summary>{question}<Icon name="chevron" size={20} /></summary><p>{answer}</p></details>)}</div>
+		</section>
+		<section class="dash-card">
+			<h2>Ask us</h2>
+			<p class="lead">Include the business and the day if it is about a booking.</p>
+			<form>
+				<FormField id="topic" label="Topic"><select id="topic" name="topic"><option>A booking</option><option>A payment</option><option>My account</option><option>Something else</option></select></FormField>
+				<FormField id="message" label="Message"><textarea id="message" name="message" maxlength="600" required></textarea></FormField>
+				<button class="button button-blue" type="submit">Send request</button>
+			</form>
+		</section>
+	</div>
+	<section id="requests" hidden>
+		<h2>Your requests</h2>
+		<ul></ul>
+		<template><li><div><strong></strong><p></p></div><span class="pill">Received</span></li></template>
+	</section>
+</Workspace>
+
+<script>
+	import { toast } from '../../components/dashboard/toast';
+	import { load, save } from '../../data/store';
+
+	interface Request { topic: string; message: string; date: string }
+	// There is no server yet, so requests are only kept in this browser.
+	let requests = load<Request[]>('requests', []);
+	const section = document.querySelector<HTMLElement>('#requests')!;
+	const form = document.querySelector<HTMLFormElement>('.layout form')!;
+
+	const show = () => {
+		section.hidden = !requests.length;
+		section.querySelector('ul')!.replaceChildren(...requests.map(({ topic, message, date }) => {
+			const item = (section.querySelector('template')!.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+			item.querySelector('strong')!.textContent = `${topic}, ${new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+			item.querySelector('p')!.textContent = message;
+			return item;
+		}));
+	};
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const data = new FormData(form);
+		requests = [{ topic: String(data.get('topic')), message: String(data.get('message')).trim(), date: new Date().toISOString() }, ...requests];
+		save('requests', requests);
+		form.reset();
+		show();
+		toast('Request received');
+	});
+	show();
+</script>
+
+<style>
+	.layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 28px 40px; }
+	.questions { margin-top: 8px; }
+	details { border-top: 1px solid var(--line); }
+	details:first-child { border-top: 0; }
+	summary { display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: 16px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+	summary::-webkit-details-marker { display: none; }
+	summary:hover { color: var(--blue-text); }
+	summary :global(svg) { flex: none; color: var(--muted); transition: rotate .2s; }
+	[open] > summary :global(svg) { rotate: 180deg; }
+	details p { max-width: 62ch; padding: 0 36px 20px 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+	.dash-card { padding: 24px; }
+	form { display: grid; gap: 18px; margin-top: 20px; }
+	ul { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+	li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+	li strong { font-size: 15px; font-weight: 600; }
+	li p { margin-top: 2px; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+	@media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>

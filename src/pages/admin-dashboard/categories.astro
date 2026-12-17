@@ -1,0 +1,104 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import Dialog from '../../components/dashboard/Dialog.astro';
+import Icon from '../../components/dashboard/Icon.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { categories } from '../../data/marketplace';
+---
+
+<Workspace workspace="admin" title="Categories" lead="How customers browse Slotitize." search="Search categories">
+	<div class="categories" data-group>
+		{categories.map(({ slug, name, image, focus, description, count }) => (
+			<article data-item data-slug={slug}>
+				<img src={image} alt="" width="900" height="600" loading="lazy" style={`object-position:${focus}`} />
+				<div class="text"><h2>{name}</h2><p>{description}</p></div>
+				<a href={`/admin-dashboard/businesses?q=${encodeURIComponent(name)}`}>{count} businesses</a>
+				<label>Visible<input class="toggle" type="checkbox" role="switch" aria-label={`${name} is visible to customers`} checked /></label>
+				<button class="small-button" type="button" aria-label={`Edit ${name}`}><Icon name="pencil" size={18} />Edit</button>
+			</article>
+		))}
+		<p class="empty" data-empty hidden>No categories match.</p>
+	</div>
+	<Dialog id="category" title="Edit category">
+		<form>
+			<div class="fields">
+				<div class="full"><FormField id="name" label="Name" /></div>
+				<div class="full"><FormField id="description" label="Description" /></div>
+			</div>
+			<div class="form-end"><button class="button button-outline" type="button" data-close>Cancel</button><button class="button button-blue" type="submit">Save category</button></div>
+		</form>
+	</Dialog>
+</Workspace>
+
+<script>
+	import { filterLists, pageSearch } from '../../components/dashboard/filter';
+	import { fillForm, formValues } from '../../components/dashboard/forms';
+	import { toast } from '../../components/dashboard/toast';
+	import { load, save } from '../../data/store';
+
+	// Only what was changed here, by category.
+	type Changes = Record<string, { name?: string; description?: string; hidden?: boolean }>;
+	const changes = load<Changes>('categories', {});
+	const dialog = document.querySelector<HTMLDialogElement>('#category')!;
+	const form = dialog.querySelector('form')!;
+	const search = pageSearch();
+	let editing: HTMLElement | undefined;
+
+	const change = (item: HTMLElement, next: Changes[string]) => {
+		const slug = item.dataset.slug!;
+		changes[slug] = { ...changes[slug], ...next };
+		save('categories', changes);
+		show(item);
+	};
+	const show = (item: HTMLElement) => {
+		const { name, description, hidden } = changes[item.dataset.slug!] ?? {};
+		if (name) item.querySelector('h2')!.textContent = name;
+		if (description) item.querySelector('p')!.textContent = description;
+		item.querySelector('input')!.checked = !hidden;
+		item.classList.toggle('off', Boolean(hidden));
+	};
+
+	document.querySelectorAll<HTMLElement>('[data-slug]').forEach((item) => {
+		const name = () => item.querySelector('h2')!.textContent!;
+		show(item);
+		item.querySelector('input')!.addEventListener('change', (event) => {
+			const visible = (event.target as HTMLInputElement).checked;
+			change(item, { hidden: !visible });
+			toast(`${name()} is ${visible ? 'visible to' : 'hidden from'} customers`);
+		});
+		item.querySelector('button')!.addEventListener('click', () => {
+			editing = item;
+			fillForm(form, { name: name(), description: item.querySelector('p')!.textContent! });
+			dialog.showModal();
+		});
+	});
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		dialog.close();
+		if (editing) change(editing, formValues(form) as Changes[string]);
+		toast('Category saved');
+	});
+	search?.addEventListener('input', () => filterLists(search.value));
+</script>
+
+<style>
+	.categories { display: grid; gap: 12px; }
+	article { display: grid; grid-template-columns: 96px minmax(0, 1fr) 130px auto auto; align-items: center; gap: 8px 24px; padding: 14px 20px 14px 14px; border: 1px solid var(--line); border-radius: 16px; }
+	article:hover { border-color: var(--field); }
+	img { display: block; width: 96px; height: 64px; border-radius: 11px; object-fit: cover; }
+	h2 { font-size: 17px !important; letter-spacing: -.012em !important; }
+	.text p { margin-top: 2px; color: var(--muted); font-size: 15px; }
+	article > a { display: inline-flex; min-height: 44px; align-items: center; color: var(--blue-text); font-size: 15px; font-weight: 500; white-space: nowrap; }
+	article > a:hover { text-decoration: underline; text-underline-offset: 4px; }
+	label { display: flex; min-height: 44px; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; cursor: pointer; }
+	.off img { opacity: .5; }
+	.off h2 { color: var(--muted); }
+	@media (max-width: 900px) {
+		article { grid-template-columns: 96px minmax(0, 1fr) auto; gap: 10px 16px; padding: 14px; }
+		.text { grid-column: 2 / -1; }
+		article > a { grid-column: 1 / 3; }
+		label { justify-self: end; }
+		article button { grid-column: 1 / -1; }
+	}
+	@media (max-width: 480px) { article { grid-template-columns: 72px minmax(0, 1fr) auto; } img { width: 72px; height: 56px; } }
+</style>

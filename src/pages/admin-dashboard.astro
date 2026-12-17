@@ -1,15 +1,8 @@
 ---
 import AdminOverview from '../components/dashboard/AdminOverview.astro';
-import AdminSidebar from '../components/dashboard/AdminSidebar.astro';
-import AdminTopbar from '../components/dashboard/AdminTopbar.astro';
-import DashboardFrame from '../components/dashboard/DashboardFrame.astro';
-import Layout from '../layouts/Layout.astro';
+import Workspace from '../components/dashboard/Workspace.astro';
 ---
 
-<Layout title="Admin Dashboard — Slotitize" description="Monitor the Slotitize marketplace, businesses, customers, and bookings.">
-	<DashboardFrame>
-		<AdminSidebar slot="sidebar" />
-		<AdminTopbar />
-		<AdminOverview />
-	</DashboardFrame>
-</Layout>
+<Workspace workspace="admin" title="Admin dashboard" description="Monitor the Slotitize marketplace, businesses, customers, and bookings." bare>
+	<AdminOverview />
+</Workspace>

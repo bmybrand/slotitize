@@ -1,32 +1,47 @@
-<section class="onboarding-panel">
+---
+import { onboarding } from '../../data/admin';
+
+const total = onboarding.reduce((sum, part) => sum + part.count, 0);
+const gap = .7;
+let start = 0;
+const parts = onboarding.map((part, index) => {
+	const share = (part.count / total) * 100;
+	const arc = { ...part, share: `${share.toFixed(1)}%`, color: `var(--part-${index + 1})`, length: share - gap, offset: -start };
+	start += share;
+	return arc;
+});
+---
+
+<section class="dash-card onboarding">
 	<h2>Business onboarding</h2>
-	<p>Status of business registrations (total: 128)</p>
-	<div class="onboarding-content">
-		<div class="donut"><div><strong>128</strong><span>Businesses</span></div></div>
-		<ul>
-			<li><i class="active"></i><span>Active</span><b>98 (76.6%)</b></li>
-			<li><i class="pending"></i><span>Pending approval</span><b>18 (14.1%)</b></li>
-			<li><i class="action"></i><span>Requires action</span><b>12 (9.4%)</b></li>
-		</ul>
+	<p class="lead">Where all {total} registrations stand</p>
+	<div class="content">
+		<div class="donut">
+			<svg viewBox="0 0 42 42" aria-hidden="true">
+				{parts.map((part) => <circle cx="21" cy="21" r="15.9155" style={`stroke:${part.color}`} stroke-dasharray={`${part.length} ${100 - part.length}`} stroke-dashoffset={part.offset} />)}
+			</svg>
+			<p><strong>{total}</strong><span>businesses</span></p>
+		</div>
+		<ul>{parts.map((part) => <li><i style={`background:${part.color}`}></i><span>{part.label}</span><b>{part.count}</b><small>{part.share}</small></li>)}</ul>
 	</div>
 </section>
 
 <style>
-	.onboarding-panel { min-width: 0; padding: 16px; border: 1px solid var(--admin-outline); border-radius: 16px; }
-	h2, p { margin: 0; }
-	h2 { font-size: 18px; font-weight: 500; }
-	p { margin-top: 5px; color: var(--dash-muted); font-size: 12px; }
-	.onboarding-content { display: flex; align-items: center; justify-content: space-around; gap: 24px; margin-top: 24px; }
-	.donut { display: grid; width: 184px; aspect-ratio: 1; flex: none; place-items: center; border-radius: 50%; background: conic-gradient(#1644f5 0 76.6%, #d3ff3f 76.6% 90.7%, var(--admin-donut-rest) 90.7% 100%); }
-	.donut::before { position: absolute; width: 116px; aspect-ratio: 1; border-radius: 50%; background: var(--dash-panel); content: ''; }
-	.donut div { position: relative; z-index: 1; text-align: center; }
-	.donut strong, .donut span { display: block; }
-	.donut strong { font-size: 32px; font-weight: 500; }
-	.donut span { margin-top: 5px; color: var(--dash-muted); font-size: 13px; }
-	ul { display: grid; min-width: 235px; gap: 22px; margin: 0; padding: 0; list-style: none; }
-	li { display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
-	li i { width: 16px; height: 16px; border-radius: 50%; }
-	i.active { background: #1644f5; } i.pending { background: #d3ff3f; } i.action { background: var(--admin-donut-rest); }
-	li b { font-weight: 500; white-space: nowrap; }
-	@media (max-width: 1000px) { .onboarding-content { flex-direction: column; } ul { width: 100%; } }
+	.onboarding { display: flex; flex-direction: column; }
+	.content { display: grid; flex: 1; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 16px; }
+	.donut { position: relative; display: grid; place-items: center; }
+	svg { width: 100%; rotate: -90deg; }
+	circle { fill: none; stroke-width: 6; }
+	.donut p { position: absolute; text-align: center; }
+	.donut :is(strong, span) { display: block; }
+	.donut strong { font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+	.donut span { color: var(--muted); font-size: 14px; }
+	ul { margin: 0; padding: 0; list-style: none; }
+	li { display: grid; min-height: 52px; grid-template-columns: 12px minmax(0, 1fr) auto 48px; align-items: center; gap: 10px; border-top: 1px solid var(--line); font-size: 15px; }
+	li:first-child { border-top: 0; }
+	i { width: 12px; height: 12px; border-radius: 4px; }
+	b { font-weight: 600; }
+	b, small { font-variant-numeric: tabular-nums; text-align: right; }
+	small { color: var(--muted); font-size: 14px; }
+	@media (max-width: 520px) { .content { grid-template-columns: 1fr; gap: 16px; margin-top: 20px; } .donut { width: 176px; justify-self: center; } }
 </style>

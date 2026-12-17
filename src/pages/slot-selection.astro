@@ -1,42 +1,140 @@
 ---
-import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import Day from '../components/Day.astro';
+import Icon from '../components/home/Icon.astro';
 import BookingSteps from '../components/marketplace/BookingSteps.astro';
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
 import { timeGroups } from '../data/marketplace';
-const dates = [
-  ['Today','16'],['Thu','17'],['Fri','18'],['Sat','19'],['Sun','20'],['Mon','21'],['Tue','22'],
-];
+
+const reasons = [
+  ['check', 'Instant confirmation', 'Your time is reserved immediately'],
+  ['calendar-check', 'Flexible cancellation', 'Free up to 24 hours before'],
+  ['clock', 'No booking fees', 'Pay only the displayed price'],
+] as const;
 ---
 
-<CustomerPage title="Choose a time" description="Select an available appointment time at The Sunday Studio.">
-  <section class="booking-page-head"><div class="page-shell"><a class="back-link" href="/business-profile">← Back to The Sunday Studio</a><BookingSteps current={1} /></div></section>
-  <section class="section page-shell booking-layout">
-    <div class="booking-main">
-      <div class="booking-title"><div><span class="eyebrow">SIGNATURE HAIRCUT & STYLING</span><h1>Choose a date and time</h1><p>60 minutes · $65 · Times shown in your local timezone</p></div><img src="/images/business/sunday-studio.jpg" alt="The Sunday Studio" /></div>
-      <div class="date-picker" role="group" aria-label="Choose a date">{dates.map(([day,date], index) => <button class:list={[index === 0 && 'selected']} type="button"><span>{day}</span><strong>{date}</strong><small>Dec</small></button>)}</div>
-      <div class="time-groups">{timeGroups.map((group) => <fieldset><legend>{group.label}</legend><div>{group.slots.map((slot) => <button type="button" data-time={slot}>{slot}</button>)}</div></fieldset>)}</div>
+<CustomerPage title="Choose a time" description="Select an available appointment time for your booking.">
+  <BookingSteps current={1}><a href="/search-results" data-booking="page"><Icon name="back" size={18} /><span>Back to <span data-booking="business" /></span></a></BookingSteps>
+  <section class="page-shell layout">
+    <div class="card main">
+      <h1>Choose a date and time</h1>
+      <p>Times are shown in your local time zone. Gray times are already taken.</p>
+      <label class="service" for="service">Service<select id="service" data-booking="menu"></select></label>
+      <div class="dates" role="group" aria-label="Choose a date">
+        {Array.from({ length: 7 }, (_, index) => (
+          <button type="button" data-date={index} aria-pressed={String(index === 0)}><span>{index ? <Day from={index} format="weekday" /> : 'Today'}</span><strong><Day from={index} format="date" /></strong><span><Day from={index} format="month" /></span></button>
+        ))}
+      </div>
+      {timeGroups.map((group) => <fieldset><legend>{group.label}</legend><div>{group.slots.map((time) => <button type="button" data-time={time} aria-pressed="false">{time}</button>)}</div></fieldset>)}
     </div>
-    <aside class="selection-summary"><h2>Your appointment</h2><div class="summary-business"><img src="/images/business/sunday-studio.jpg" alt="" /><div><strong>The Sunday Studio</strong><span>East Austin, TX</span></div></div><dl><div><dt>Service</dt><dd>Signature Haircut & Styling</dd></div><div><dt>Date</dt><dd id="chosen-date">Wednesday, Dec 16</dd></div><div><dt>Time</dt><dd id="chosen-time">Select a time</dd></div><div><dt>Duration</dt><dd>60 minutes</dd></div><div><dt>Total</dt><dd>$65</dd></div></dl><a id="continue-booking" class="button button-blue disabled" href="/checkout" aria-disabled="true">Continue</a><p>Nothing charged yet.</p></aside>
+    <aside class="card">
+      <h2>Your appointment</h2>
+      <div class="place"><i data-booking="photo"></i><div><strong data-booking="business"></strong><span data-booking="location"></span></div></div>
+      <dl>
+        <div><dt>Service</dt><dd data-booking="service"></dd></div>
+        <div><dt>Date</dt><dd data-booking="date"></dd></div>
+        <div><dt>Time</dt><dd data-booking="time"></dd></div>
+        <div><dt>Duration</dt><dd data-booking="duration"></dd></div>
+        <div class="total"><dt>Total</dt><dd data-booking="price"></dd></div>
+      </dl>
+      <button class="button button-blue" id="continue" type="button" disabled>Continue</button>
+      <p>Nothing charged yet.</p>
+    </aside>
   </section>
-  <section class="booking-reassurance"><div class="page-shell"><div><img src="/icons/check.svg" alt="" /><span><strong>Instant confirmation</strong><small>Your time is reserved immediately</small></span></div><div><img src="/icons/calendar-check-02.svg" alt="" /><span><strong>Flexible cancellation</strong><small>Free up to 24 hours before</small></span></div><div><img src="/icons/clock-check.svg" alt="" /><span><strong>No booking fees</strong><small>Pay only the displayed price</small></span></div></div></section>
+  <section class="page-shell reasons">{reasons.map(([icon, title, text]) => <div class="card"><span class="tile pale"><Icon name={icon} size={24} /></span><div><strong>{title}</strong><span>{text}</span></div></div>)}</section>
 </CustomerPage>
 
 <script>
-  const timeButtons = document.querySelectorAll<HTMLButtonElement>('[data-time]');
-  const dateButtons = document.querySelectorAll<HTMLButtonElement>('.date-picker button');
-  const chosenTime = document.querySelector<HTMLElement>('#chosen-time');
-  const chosenDate = document.querySelector<HTMLElement>('#chosen-date');
-  const continueButton = document.querySelector<HTMLAnchorElement>('#continue-booking');
-  timeButtons.forEach((button) => button.addEventListener('click', () => {
-    timeButtons.forEach((item) => item.classList.toggle('selected', item === button));
-    if (chosenTime) chosenTime.textContent = button.dataset.time || '';
-    continueButton?.classList.remove('disabled');
-    continueButton?.setAttribute('aria-disabled', 'false');
-  }));
-  dateButtons.forEach((button) => button.addEventListener('click', () => {
-    dateButtons.forEach((item) => item.classList.toggle('selected', item === button));
-    if (chosenDate) chosenDate.textContent = `${button.querySelector('span')?.textContent}, Dec ${button.querySelector('strong')?.textContent}`;
-  }));
-  continueButton?.addEventListener('click', (event) => {
-    if (continueButton.getAttribute('aria-disabled') === 'true') event.preventDefault();
+  import { currentChoice, saveBooking, showBooking } from '../data/booking';
+  import { dayFromNow } from '../data/dates';
+  import { findBusiness, findService } from '../data/marketplace';
+
+  const times = [...document.querySelectorAll<HTMLButtonElement>('[data-time]')];
+  const dates = [...document.querySelectorAll<HTMLButtonElement>('[data-date]')];
+  const menu = document.querySelector<HTMLSelectElement>('#service')!;
+  const next = document.querySelector<HTMLButtonElement>('#continue')!;
+
+  const asked = currentChoice();
+  const business = findBusiness(asked.business);
+  const sameDay = (from: number) => asked.date && new Date(asked.date).toDateString() === dayFromNow(from).toDateString();
+  menu.replaceChildren(...business.services.map(({ name, duration, price }) => new Option(`${name}, ${duration}, ${price}`, name)));
+  menu.value = findService(business, asked.service).name;
+  let from = Math.max(0, dates.findIndex((_, index) => sameDay(index)));
+  let time = asked.time ?? '';
+
+  const choice = () => ({ business: business.slug, service: menu.value, date: dayFromNow(from).toISOString(), time, moves: asked.moves });
+  const update = () => {
+    // Today only the openings listed for the business are left. The other days are free.
+    times.forEach((button) => { button.disabled = from === 0 && !business.slots.includes(button.dataset.time!); });
+    if (!times.some((button) => !button.disabled && button.dataset.time === time)) time = '';
+    times.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.time === time)));
+    dates.forEach((button, index) => button.setAttribute('aria-pressed', String(index === from)));
+    next.disabled = !time;
+    showBooking({ ...choice(), time: time || 'Select a time' });
+  };
+
+  times.forEach((button) => button.addEventListener('click', () => { time = button.dataset.time!; update(); }));
+  dates.forEach((button, index) => button.addEventListener('click', () => { from = index; update(); }));
+  menu.addEventListener('change', update);
+  next.addEventListener('click', () => {
+    saveBooking(choice());
+    window.location.href = '/checkout';
   });
+  update();
 </script>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 372px; align-items: start; gap: 24px; padding-top: 48px; }
+  .main { padding: 36px; }
+  h1 { margin: 0 0 8px; font-size: clamp(30px, 3vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
+  .service { display: block; margin-bottom: 28px; font-size: 15px; font-weight: 500; }
+  select { display: block; width: 100%; min-height: 52px; margin-top: 8px; padding: 0 44px 0 16px; border: 1px solid #c6cfde; border-radius: 12px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2355627c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 7 4.5 4.5L13.5 7'/%3E%3C/svg%3E") no-repeat right 14px center; color: var(--ink); font-size: 16px; text-overflow: ellipsis; cursor: pointer; }
+  select:hover { border-color: #93a0b8; }
+  .main > p { margin-bottom: 24px; color: var(--muted); font-size: 17px; }
+  .dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .dates button { display: grid; min-height: 98px; place-content: center; justify-items: center; gap: 2px; padding: 8px 0; }
+  .dates span { color: var(--muted); font-size: 15px; }
+  .dates strong { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; }
+  .main button { border: 1px solid #c6cfde; border-radius: 12px; background: #fff; color: var(--ink); transition: border-color .2s, background-color .2s; }
+  .main button:hover { border-color: var(--blue); background: #eef1ff; }
+  .main button[aria-pressed='true'] { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .main button[aria-pressed='true'] span { color: #e3e9ff; }
+  .main button:disabled { border-color: var(--line); background: var(--soft); color: #8a95ab; cursor: not-allowed; }
+  fieldset { margin: 30px 0 0; padding: 0; border: 0; }
+  legend { margin-bottom: 12px; padding: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+  fieldset div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  fieldset button { min-height: 52px; font-size: 16px; font-weight: 500; }
+
+  aside { position: sticky; top: 112px; padding: 26px; }
+  h2 { margin-bottom: 18px; font-size: 22px; font-weight: 600; letter-spacing: -.022em; }
+  .place { display: flex; align-items: center; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .place i { width: 60px; height: 60px; flex: none; border-radius: 14px; background-size: cover; }
+  .place strong { display: block; font-size: 17px; font-weight: 600; }
+  .place span { color: var(--muted); font-size: 15px; }
+  dl { display: grid; gap: 12px; margin-block: 20px; }
+  dl div { display: flex; justify-content: space-between; gap: 20px; font-size: 16px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 500; text-align: right; }
+  .total { align-items: baseline; padding-top: 16px; border-top: 1px solid var(--line); }
+  .total :is(dt, dd) { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.018em; }
+  aside .button { width: 100%; min-height: 52px; }
+  aside .button:disabled { border-color: transparent; background: #dfe5ef; color: var(--muted); cursor: not-allowed; }
+  aside p { margin: 12px 0 0; color: var(--muted); font-size: 15px; text-align: center; }
+
+  .reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-block: 24px clamp(60px, 6.6vw, 96px); }
+  .reasons > div { display: flex; align-items: center; gap: 16px; padding: 20px; }
+  .reasons strong { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+  .reasons div span:not(.tile) { color: var(--muted); font-size: 15px; }
+
+  @media (max-width: 1020px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
+    aside { position: static; }
+    .reasons { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  }
+  @media (max-width: 600px) {
+    .main, aside { padding: 20px; }
+    .dates { grid-template-columns: none; grid-auto-columns: 68px; grid-auto-flow: column; gap: 8px; margin-inline: -20px; padding: 2px 20px 4px; overflow-x: auto; scrollbar-width: none; }
+    .dates button { min-height: 90px; }
+    fieldset div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    fieldset button { padding: 0; font-size: 15px; }
+  }
+</style>

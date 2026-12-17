@@ -1,0 +1,59 @@
+---
+import { visits as allVisits, visitStatus, type Visit } from '../../data/customer';
+import CustomerBookingCard from './CustomerBookingCard.astro';
+
+// The customer's bookings as cards. Bookings made on this site in the same browser are added by the script below.
+// `only` shows one status, `tabs` lets the customer choose.
+interface Props { visits: Visit[]; only?: 'confirmed' | 'completed'; tabs?: [name: string, label: string, statuses: string][]; empty: string }
+const { visits, only, tabs, empty } = Astro.props;
+const shown = only ?? tabs?.[0][2];
+---
+
+<div data-list="visits" data-only={only} data-statuses={JSON.stringify(visitStatus)}>
+	{tabs && <div class="filters" role="group" aria-label="Show bookings">{tabs.map(([name, label, statuses], index) => <button type="button" id={`show-${name}`} data-show={statuses} aria-pressed={String(index === 0)}>{label}</button>)}</div>}
+	<div class="cards">
+		{visits.map((visit) => <CustomerBookingCard {...visit} manage={!only} hidden={shown !== (visit.from < 0 ? 'completed' : 'confirmed')} />)}
+		<p class="empty" data-empty hidden>{empty}</p>
+	</div>
+	<template><CustomerBookingCard {...allVisits[0]} manage={!only} /></template>
+</div>
+
+<script>
+	import { bookedVisits } from '../../data/booking';
+	import { dayFromNow, dayText } from '../../data/dates';
+	import { bookUrl, findBusiness, pageUrl } from '../../data/marketplace';
+	import { startLists } from './list';
+
+	const daysFromNow = (date: string) => Math.round((new Date(date).setHours(12, 0, 0, 0) - dayFromNow(0).setHours(12, 0, 0, 0)) / 864e5);
+
+	document.querySelectorAll<HTMLElement>('[data-list="visits"]').forEach((root) => {
+		const cards = root.querySelector<HTMLElement>('.cards')!;
+		bookedVisits().forEach(({ id, business: slug, service, date, time }) => {
+			const from = daysFromNow(date);
+			const status = from < 0 ? 'completed' : 'confirmed';
+			if (root.dataset.only && root.dataset.only !== status) return;
+			const business = findBusiness(slug);
+			const card = (root.querySelector('template')!.content.cloneNode(true) as DocumentFragment).querySelector<HTMLElement>('article')!;
+			const link = (name: string, address: string) => card.querySelector(`[data-link="${name}"]`)!.setAttribute('href', address);
+			Object.assign(card.dataset, { id, status, from, name: `Visit to ${business.name}` });
+			card.querySelector('img')!.src = business.image;
+			card.querySelector('h3')!.textContent = business.name;
+			card.querySelector('.about p')!.textContent = service;
+			card.querySelector('.when span')!.textContent = `${dayText(from)} at ${time}`;
+			link('details', `/confirmation?${new URLSearchParams({ business: slug, service, time, day: String(from) })}`);
+			link('move', `${bookUrl(business, { service })}&moves=${id}`);
+			link('page', pageUrl(business));
+			cards.append(card);
+		});
+		// Coming visits from the nearest on, then past ones from the newest back.
+		const order = (card: HTMLElement) => { const from = Number(card.dataset.from); return from < 0 ? 1000 - from : from; };
+		cards.prepend(...[...cards.querySelectorAll<HTMLElement>('[data-item]')].sort((one, two) => order(one) - order(two)));
+	});
+	startLists();
+</script>
+
+<style>
+	.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+	.empty { grid-column: 1 / -1; }
+	@media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+</style>

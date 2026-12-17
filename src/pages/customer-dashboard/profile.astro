@@ -1,0 +1,45 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import Icon from '../../components/dashboard/Icon.astro';
+import Setting from '../../components/dashboard/Setting.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { categories } from '../../data/marketplace';
+
+const likes = ['Hair & Styling', 'Massage', 'Yoga & Pilates'];
+---
+
+<Workspace workspace="customer" title="My profile" lead="Used to fill in your details when you book.">
+	<form data-remember="customer-profile">
+		<Setting title="Your details" text="Businesses see your name and phone number once you book with them.">
+			<div class="fields">
+				<FormField id="first" label="First name" value="Sarah" autocomplete="given-name" />
+				<FormField id="last" label="Last name" value="Bennett" autocomplete="family-name" />
+				<FormField id="email" label="Email" type="email" value="sarah.bennett@example.com" autocomplete="email" />
+				<FormField id="phone" label="Phone" type="tel" placeholder="512 555 0100" autocomplete="tel" required={false} />
+			</div>
+		</Setting>
+		<Setting title="Where you book" text="Searches start here, and distances are counted from here.">
+			<div class="fields">
+				<FormField id="area" label="Neighborhood" value="East Austin" />
+				<FormField id="distance" label="Show places within"><select id="distance" name="distance"><option>2 miles</option><option selected>5 miles</option><option>10 miles</option><option>25 miles</option></select></FormField>
+			</div>
+		</Setting>
+		<Setting title="What you like" text="We show these categories first.">
+			<div class="chips">{categories.map(({ name }) => <label><input type="checkbox" name={`like-${name}`} checked={likes.includes(name)} /><span><Icon name="check" size={18} />{name}</span></label>)}</div>
+		</Setting>
+		<Setting title="Notes for businesses" text="Allergies, access needs or anything else they should know. Sent with every booking.">
+			<FormField id="notes" label="Notes"><textarea id="notes" name="notes" maxlength="300" placeholder="For example: sensitive to strong scents"></textarea></FormField>
+		</Setting>
+		<div class="form-end"><button class="button button-blue" type="submit">Save profile</button></div>
+	</form>
+</Workspace>
+
+<script>
+	import { rememberForms } from '../../components/dashboard/forms';
+
+	rememberForms();
+</script>
+
+<style>
+	form :global(.setting:first-child) { border-top: 0; padding-top: 0; }
+</style>

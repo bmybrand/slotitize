@@ -1,0 +1,22 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { reviews } from '../../data/admin-lists';
+
+const rows = reviews.map(({ id, business, stars, text, reason, author, from, status }) => ({
+	id, status, name: `Review by ${author}`,
+	cells: [{ title: text, detail: reason ? `Reported: ${reason.toLowerCase()}` : `By ${author}` }, business.name, { stars }, { day: from }],
+}));
+---
+
+<Workspace workspace="admin" title="Reviews" lead="Reported reviews stay online until you decide." search="Search reviews">
+	<DataTable
+		list="admin-reviews" label="Reviews" columns={['Review', 'Business', 'Stars', 'Date']} rows={rows} empty="No reviews here."
+		tabs={[['reported', 'Reported', 'reported'], ['published', 'Published', 'published'], ['removed', 'Removed', 'removed'], ['all', 'All']]}
+		statuses={{
+			reported: { label: 'Reported', tone: 'alert', moves: [['Remove', 'removed', 'removed'], ['Keep', 'published', 'kept']] },
+			published: { label: 'Published', tone: 'ok', moves: [['Remove', 'removed', 'removed']] },
+			removed: { label: 'Removed', tone: 'off', moves: [['Restore', 'published', 'restored']] },
+		}}
+	/>
+</Workspace>

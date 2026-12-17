@@ -1,19 +1,140 @@
 ---
+import Icon from '../components/home/Icon.astro';
+import Banner from '../components/marketplace/Banner.astro';
 import CustomerPage from '../components/marketplace/CustomerPage.astro';
 import SearchPanel from '../components/marketplace/SearchPanel.astro';
-import { categories } from '../data/marketplace';
+import { categories, findBusiness, findService } from '../data/marketplace';
+
+const total = categories.reduce((sum, category) => sum + category.count, 0);
+const moods = [
+  ['Reset', 'I need to slow down', 'Massage, spa and restorative wellness', 'luma', '40% 50%', 'Massage'],
+  ['Refresh', 'I want a new look', 'Hair, nails, grooming and beauty', 'marlow', '60% 40%', 'Hair & Styling'],
+  ['Move', 'I’m ready to feel stronger', 'Fitness, yoga and personal training', 'common-ground', '50% 50%', 'Fitness'],
+];
+const popular = [
+  ['scissors', 'Women’s haircut', 'marlow-hair', 'Cut & Finish'],
+  ['hand', '60-minute massage', 'luma-wellness', 'Relaxation Massage'],
+  ['brush', 'Gel manicure', 'polished-studio', 'Gel Manicure'],
+  ['dumbbell', 'Personal training', 'form-and-flow', 'Personal Training'],
+] as const;
+const search = (service: string) => `/search-results?service=${encodeURIComponent(service)}`;
 ---
 
 <CustomerPage title="Categories" description="Explore all appointment categories available on Slotitize.">
-  <section class="category-hero"><div class="page-shell category-hero-grid"><div><span class="eyebrow">ALL SERVICES</span><h1>What are you making time for?</h1><p>Explore Austin’s local service scene—from everyday essentials to the rituals that help you feel your best.</p></div><div class="category-hero-art"><img src="/images/hero/nails.jpg" alt="Nail care appointment" /><img src="/images/hero/massage.jpg" alt="Massage appointment" /><img src="/images/hero/yoga.jpg" alt="Yoga class" /><span>9 ways to spend time well</span></div></div></section>
-  <section class="category-search-strip"><div class="page-shell"><div class="category-search-copy"><strong>Know what you need?</strong><span>Search all local services and open times.</span></div><SearchPanel compact /></div></section>
+  <section class="page-hero with-search">
+    <div class="page-shell hero">
+      <div>
+        <span class="tag">All services</span>
+        <h1>What are you making time for?</h1>
+        <p class="intro">Explore Austin’s local service scene, from everyday essentials to the rituals that help you feel your best.</p>
+      </div>
+      <div class="art">
+        {[['nails', '50% 40%'], ['massage', '50% 30%'], ['yoga', '50% 45%']].map(([image, focus]) => <img src={`/images/hero/${image}.jpg`} alt="" width="720" height="1080" style={`object-position:${focus}`} />)}
+        <span>{categories.length} ways to spend time well</span>
+      </div>
+    </div>
+    <div class="page-shell"><SearchPanel title="Know what you need?" text="Search all services and open times." /></div>
+  </section>
+
   <section class="section page-shell">
-    <div class="section-heading category-list-heading"><div><span class="section-kicker">BROWSE ALL</span><h2>Services for every part of your day</h2><p>Choose a category to compare local businesses and see their next available times.</p></div><span class="category-total">9 categories · 186 local businesses</span></div>
-    <div class="market-category-grid large category-bento">
-      {categories.map((category, index) => <a class="market-category-card" href={`/search-results?service=${category.slug}`}><img src={category.image} alt="" /><span><img class="category-icon" src={category.icon} alt="" /><strong>{category.name}</strong><small>{category.description}</small><em>{12 + index * 3} businesses</em></span></a>)}
+    <div class="section-heading" data-reveal><div><h2>Services for every part of your day</h2><p>Choose a category to compare local businesses and see their next available times.</p></div><span class="total">{categories.length} categories, {total} local businesses</span></div>
+    <div class="grid" data-reveal>
+      {categories.map((category) => (
+        <a class="card" href={search(category.name)}>
+          <span class="photo"><img src={category.image} alt="" width="720" height="1080" loading="lazy" style={`object-position:${category.focus}`} /></span>
+          <span class="tile"><Icon name={category.icon} size={26} /></span>
+          <h3>{category.name}</h3>
+          <p>{category.description}</p>
+          <span class="count">{category.count} businesses <Icon name="arrow" size={18} /></span>
+        </a>
+      ))}
     </div>
   </section>
-  <section class="section category-mood-section"><div class="page-shell"><div class="section-heading"><div><h2>Choose by how you want to feel</h2><p>Not sure what to book? Start with the outcome.</p></div></div><div class="mood-grid"><a href="/search-results"><span>RESET</span><h3>I need to slow down.</h3><p>Massage, spa and restorative wellness</p></a><a href="/search-results"><span>REFRESH</span><h3>I want a new look.</h3><p>Hair, nails, grooming and beauty</p></a><a href="/search-results"><span>MOVE</span><h3>I’m ready to feel stronger.</h3><p>Fitness, yoga and personal training</p></a></div></div></section>
-  <section class="section popular-services-section"><div class="page-shell"><div class="section-heading"><div><span class="section-kicker">POPULAR THIS WEEK</span><h2>Appointments people are booking now</h2><p>Quick ways to find an opening without starting from scratch.</p></div></div><div class="popular-service-row"><a href="/search-results"><img src="/icons/scissors.svg" alt="" /><span><strong>Women’s haircut</strong><small>Next: 10:30 AM · From $45</small></span></a><a href="/search-results"><img src="/icons/massage.svg" alt="" /><span><strong>60-minute massage</strong><small>Next: 11:00 AM · From $70</small></span></a><a href="/search-results"><img src="/icons/nails.svg" alt="" /><span><strong>Gel manicure</strong><small>Next: 12:00 PM · From $38</small></span></a><a href="/search-results"><img src="/icons/dumbbell.svg" alt="" /><span><strong>Personal training</strong><small>Next: 2:30 PM · From $50</small></span></a></div></div></section>
-  <section class="marketplace-cta"><div class="page-shell"><div><span class="eyebrow">CAN'T FIND IT?</span><h2>Tell us what you’re looking for.</h2><p>Search across all available services and businesses in Austin.</p></div><a class="button button-lime" href="/search-results">Search all services</a></div></section>
+
+  <section class="section tint">
+    <div class="page-shell">
+      <div class="section-heading" data-reveal><div><h2>Choose by how you want to feel</h2><p>Not sure what to book? Start with the outcome.</p></div></div>
+      <div class="moods" data-reveal>
+        {moods.map(([tag, title, text, image, focus, service]) => (
+          <a href={search(service)}><img src={`/images/home/${image}.webp`} alt="" width="900" height="700" loading="lazy" style={`object-position:${focus}`} /><span class="tag">{tag}</span><h3>{title}</h3><p>{text}</p></a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section page-shell">
+    <div class="section-heading" data-reveal><div><h2>Appointments people are booking now</h2><p>Quick ways to find an opening without starting from scratch.</p></div></div>
+    <div class="popular" data-reveal>
+      {popular.map(([icon, name, slug, service]) => {
+        const business = findBusiness(slug);
+        return <a class="card" href={search(name)}><span class="tile"><Icon name={icon} size={24} /></span><div><strong>{name}</strong><p>Next at {business.next}</p><p>From {findService(business, service).price}</p></div></a>;
+      })}
+    </div>
+  </section>
+
+  <Banner title="Tell us what you’re looking for" text="Search across all available services and businesses in Austin."><a class="button button-lime" href="/search-results">Search all services</a></Banner>
 </CustomerPage>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(32px, 5vw, 72px); padding-bottom: 72px; }
+  .art { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-block: 12px 44px; }
+  .art img { width: 100%; height: clamp(220px, 21vw, 300px); border-radius: 20px; object-fit: cover; }
+  .art img:nth-child(1) { translate: 0 32px; }
+  .art img:nth-child(3) { translate: 0 -12px; }
+  .art img:nth-child(2) { translate: 0 12px; }
+  .art span { position: absolute; right: 16%; bottom: 10px; padding: 12px 20px; border-radius: 99px; color: #07132c; background: var(--lime); font-size: 16px; font-weight: 600; box-shadow: 0 14px 30px rgb(4 10 28 / .3); }
+
+  .total { flex: none; padding: 9px 16px; border-radius: 99px; color: var(--blue); background: #e6ebff; font-size: 15px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .grid a { position: relative; display: flex; flex-direction: column; overflow: hidden; }
+  .photo { display: block; overflow: hidden; }
+  .photo img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: scale .6s var(--ease); }
+  a:hover > .photo img { scale: 1.03; }
+  .grid .tile { position: relative; width: 60px; height: 60px; margin: -32px 22px 18px; border: 4px solid #fff; border-radius: 20px; }
+  .grid :is(h3, p) { margin-inline: 24px; }
+  .grid h3 { font-size: 22px; }
+  .grid p { margin-bottom: 20px; color: var(--muted); font-size: 16px; }
+  .count { display: flex; align-items: center; justify-content: space-between; margin: auto 24px 0; padding-block: 16px 18px; border-top: 1px solid var(--line); color: var(--blue); font-size: 16px; font-weight: 600; }
+  .count :global(svg) { transition: translate .25s var(--ease); }
+  a:hover > .count :global(svg) { translate: 4px 0; }
+
+  .moods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .moods a { position: relative; display: flex; min-height: 380px; flex-direction: column; align-items: flex-start; padding: 24px; overflow: hidden; border-radius: 20px; color: #fff; background: var(--navy); isolation: isolate; }
+  .moods img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--ease); }
+  .moods a:hover img { scale: 1.03; }
+  .moods a::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(rgb(10 18 42 / .1) 30%, rgb(10 18 42 / .88) 88%); content: ''; }
+  .moods .tag { margin-bottom: auto; background: #fff; color: var(--ink); }
+  .moods h3 { margin-bottom: 4px; font-size: 28px; letter-spacing: -.026em; }
+  .moods p { margin: 0; color: #e2e8f6; font-size: 16px; }
+
+  .popular { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .popular a { display: flex; align-items: center; gap: 16px; padding: 20px; }
+  .popular strong { display: block; margin-bottom: 4px; font-size: 17px; font-weight: 600; letter-spacing: -.015em; }
+  .popular p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .popular + :global(*) { margin-top: 0; }
+  .section:has(.popular) { padding-bottom: 0; }
+
+  @media (max-width: 1180px) { .popular { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 1020px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .section-heading:has(.total) { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+  @media (min-width: 601px) and (max-width: 1020px) {
+    .grid a:last-child { grid-column: 1 / -1; }
+    .grid a:last-child img { aspect-ratio: 32 / 9; }
+  }
+  @media (max-width: 820px) {
+    .moods { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .moods a { min-height: 260px; }
+  }
+  @media (max-width: 600px) {
+    .hero { padding-bottom: 36px; }
+    .art { gap: 10px; }
+    .art img { height: 190px; border-radius: 16px; }
+    .art span { right: auto; left: 50%; font-size: 15px; white-space: nowrap; translate: -50% 0; }
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .popular { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .moods h3 { font-size: 25px; }
+  }
+</style>

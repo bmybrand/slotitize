@@ -1,0 +1,109 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import Dialog from '../../components/dashboard/Dialog.astro';
+import ServiceRow from '../../components/dashboard/ServiceRow.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { studio } from '../../data/bookings';
+
+const durations = [15, 30, 45, 60, 75, 90, 120, 150, 180];
+---
+
+<Workspace workspace="business" title="Services" lead="What customers can book, with prices and lengths." search="Search services">
+	<button slot="actions" class="button button-blue" type="button" data-add>Add service</button>
+	<div class="services" data-group>
+		{studio.services.map((service) => <ServiceRow service={service} />)}
+		<p class="empty" data-empty hidden>No services match.</p>
+	</div>
+	<template id="service-row"><ServiceRow /></template>
+	<Dialog id="service-form" title="Service">
+		<form>
+			<div class="fields">
+				<div class="full"><FormField id="name" label="Name" placeholder="Haircut & styling" /></div>
+				<FormField id="duration" label="Length"><select id="duration" name="duration">{durations.map((minutes) => <option value={`${minutes} min`}>{minutes} min</option>)}</select></FormField>
+				<FormField id="price" label="Price in dollars"><input id="price" name="price" type="number" inputmode="decimal" min="1" step="1" required /></FormField>
+				<div class="full"><FormField id="description" label="What is included"><textarea id="description" name="description" maxlength="160" required></textarea></FormField></div>
+			</div>
+			<div class="form-end"><button class="button button-outline" type="button" data-remove>Remove</button><button class="button button-blue" type="submit">Save service</button></div>
+		</form>
+	</Dialog>
+</Workspace>
+
+<script>
+	import { filterLists, pageSearch } from '../../components/dashboard/filter';
+	import { fillForm, formValues } from '../../components/dashboard/forms';
+	import { toast } from '../../components/dashboard/toast';
+	import { studio } from '../../data/bookings';
+	import { load, save } from '../../data/store';
+
+	interface Service { name: string; duration: string; price: string; description: string; off?: boolean }
+	let services = load<Service[]>('services', studio.services);
+	let editing = -1; // the place in the list, -1 for a new one
+
+	const host = document.querySelector<HTMLElement>('.services')!;
+	const row = document.querySelector<HTMLTemplateElement>('#service-row')!;
+	const dialog = document.querySelector<HTMLDialogElement>('#service-form')!;
+	const form = dialog.querySelector('form')!;
+	const search = pageSearch();
+	const filter = () => filterLists(search?.value ?? '');
+
+	const show = () => {
+		host.querySelectorAll('[data-item]').forEach((item) => item.remove());
+		host.prepend(...services.map((service, index) => {
+			const item = (row.content.cloneNode(true) as DocumentFragment).querySelector<HTMLElement>('article')!;
+			const bookable = item.querySelector('input')!;
+			item.querySelector('h2')!.textContent = service.name;
+			item.querySelector('p')!.textContent = service.description;
+			item.querySelector('.length span')!.textContent = service.duration;
+			item.querySelector('strong')!.textContent = service.price;
+			item.classList.toggle('off', Boolean(service.off));
+			bookable.checked = !service.off;
+			bookable.setAttribute('aria-label', `${service.name} can be booked`);
+			bookable.addEventListener('change', () => {
+				services[index].off = !bookable.checked;
+				item.classList.toggle('off', !bookable.checked);
+				save('services', services);
+				toast(`${service.name} ${bookable.checked ? 'can be booked again' : 'is hidden from customers'}`);
+			});
+			item.querySelector('[data-edit]')!.setAttribute('aria-label', `Edit ${service.name}`);
+			item.querySelector('[data-edit]')!.addEventListener('click', () => edit(index));
+			return item;
+		}));
+		filter();
+	};
+	const change = (next: Service[], message: string) => {
+		const before = services;
+		services = next;
+		save('services', services);
+		show();
+		toast(message, () => { services = before; save('services', services); show(); });
+	};
+	const edit = (index: number) => {
+		editing = index;
+		form.reset();
+		if (index >= 0) fillForm(form, { ...services[index], price: services[index].price.slice(1) } as Record<string, string | boolean>);
+		else fillForm(form, { duration: '60 min' });
+		dialog.querySelector('h2')!.textContent = index >= 0 ? 'Edit service' : 'New service';
+		dialog.querySelector<HTMLElement>('[data-remove]')!.hidden = index < 0;
+		dialog.showModal();
+	};
+
+	document.querySelector('[data-add]')!.addEventListener('click', () => edit(-1));
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const values = formValues(form) as Record<string, string>;
+		const service: Service = { ...services[editing], name: values.name.trim(), duration: values.duration, price: `$${Number(values.price)}`, description: values.description.trim() };
+		dialog.close();
+		change(editing < 0 ? [...services, service] : services.map((item, index) => (index === editing ? service : item)), `${service.name} saved`);
+	});
+	dialog.querySelector('[data-remove]')!.addEventListener('click', () => {
+		const { name } = services[editing];
+		dialog.close();
+		change(services.filter((_, index) => index !== editing), `${name} removed`);
+	});
+	search?.addEventListener('input', filter);
+	show();
+</script>
+
+<style>
+	.services { display: grid; gap: 12px; }
+</style>

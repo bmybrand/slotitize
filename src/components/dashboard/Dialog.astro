@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+
+// Opened with showModal() or by a button with data-dialog="id".
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+
+<dialog id={id} aria-labelledby={`${id}-title`}>
+	<div class="inner">
+		<div class="head"><h2 id={`${id}-title`}>{title}</h2><button type="button" data-close aria-label="Close"><Icon name="close" size={20} /></button></div>
+		<slot />
+	</div>
+</dialog>
+
+<script>
+	document.querySelectorAll<HTMLDialogElement>('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
+		if (event.target === dialog || (event.target as Element).closest('[data-close]')) dialog.close();
+	}));
+	document.querySelectorAll<HTMLElement>('[data-dialog]').forEach((button) => button.addEventListener('click', () => {
+		document.querySelector<HTMLDialogElement>(`#${button.dataset.dialog}`)?.showModal();
+	}));
+</script>
+
+<style>
+	dialog { width: min(560px, 100% - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); color: var(--ink); box-shadow: 0 24px 64px rgb(8 20 50 / .28); }
+	dialog::backdrop { background: rgb(8 15 34 / .55); }
+	dialog[open] { animation: rise .25s var(--ease); }
+	@keyframes rise { from { opacity: 0; translate: 0 12px; } }
+	.inner { padding: 24px; }
+	.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+	h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.018em; }
+	.head button { display: grid; width: 44px; height: 44px; flex: none; place-items: center; margin: -8px -8px -8px 0; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted); }
+	.head button:hover { background: var(--soft); color: var(--ink); }
+</style>

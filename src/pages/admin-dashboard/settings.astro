@@ -1,0 +1,46 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import PasswordForm from '../../components/dashboard/PasswordForm.astro';
+import Setting from '../../components/dashboard/Setting.astro';
+import Toggle from '../../components/dashboard/Toggle.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+---
+
+<Workspace workspace="admin" title="Settings" lead="Rules for the whole marketplace.">
+	<form data-remember="admin-settings">
+		<Setting title="Marketplace" text="Shown in emails and on receipts.">
+			<div class="fields">
+				<FormField id="site" label="Name" value="Slotitize" />
+				<FormField id="support" label="Support email" type="email" value="admin@slotitize.com" autocomplete="email" />
+				<FormField id="city" label="City"><select id="city" name="city"><option>Austin, TX</option></select></FormField>
+				<FormField id="currency" label="Currency"><select id="currency" name="currency"><option>US dollar</option></select></FormField>
+			</div>
+		</Setting>
+		<Setting title="New businesses" text="What happens after someone lists a business.">
+			<Toggle name="approve" label="Approve every new business" detail="It stays hidden until an admin approves it." checked />
+			<Toggle name="photos" label="Ask for at least three photos" checked />
+			<Toggle name="hours" label="Ask for opening hours" detail="Pages without hours can’t take bookings." checked />
+		</Setting>
+		<Setting title="Reviews" text="Keep reviews honest and useful.">
+			<Toggle name="visited" label="Only after a completed visit" checked />
+			<Toggle name="hide" label="Hide reported reviews right away" detail="Otherwise they stay online until you decide." />
+		</Setting>
+		<Setting title="Messages to you" text="Sent to the support email.">
+			<Toggle name="note-business" label="New registrations" checked />
+			<Toggle name="note-payment" label="Failed and disputed payments" checked />
+			<Toggle name="note-week" label="Weekly report" detail="Every Monday morning." checked />
+		</Setting>
+		<div class="form-end"><button class="button button-blue" type="submit">Save settings</button></div>
+	</form>
+	<PasswordForm />
+</Workspace>
+
+<script>
+	import { rememberForms } from '../../components/dashboard/forms';
+
+	rememberForms();
+</script>
+
+<style>
+	form :global(.setting:first-child) { border-top: 0; padding-top: 0; }
+</style>

@@ -1,0 +1,39 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import MetricCard from '../../components/dashboard/MetricCard.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { metrics } from '../../data/admin';
+import { payments } from '../../data/admin-lists';
+
+const open = payments.filter(({ status }) => ['failed', 'disputed'].includes(status));
+const refunded = payments.filter(({ status }) => status === 'refunded');
+const rows = payments.map(({ id, customer, business, service, method, from, status }) => ({
+	id, status, name: `Payment from ${customer}`,
+	cells: [{ title: customer, detail: id }, { title: business.name, detail: service.name }, { day: from }, method, service.price],
+}));
+---
+
+<Workspace workspace="admin" title="Payments" lead="What customers paid, and what needs a decision." search="Search payments">
+	<div class="metrics">
+		<MetricCard label="Gross booking value" icon="card" {...metrics(30).value} />
+		<MetricCard label="Failed or disputed" icon="help" value={String(open.length)} count="failed disputed" />
+		<MetricCard label="Refunded" icon="undo" value={String(refunded.length)} count="refunded" />
+	</div>
+	<DataTable
+		list="payments" label="Payments" columns={['Customer', 'Business', 'Date', 'Paid with', 'Amount']} rows={rows} empty="No payments match."
+		note={`The ${payments.length} latest payments.`}
+		tabs={[['all', 'All'], ['issues', 'Issues', 'failed disputed'], ['paid', 'Paid', 'paid'], ['refunded', 'Refunded', 'refunded']]}
+		statuses={{
+			paid: { label: 'Paid', tone: 'ok', moves: [['Refund', 'refunded', 'refunded']] },
+			failed: { label: 'Failed', tone: 'alert', moves: [['Try again', 'paid', 'went through']] },
+			disputed: { label: 'Disputed', tone: 'alert', moves: [['Refund', 'refunded', 'refunded'], ['Keep', 'paid', 'kept']] },
+			refunded: { label: 'Refunded', tone: 'off' },
+		}}
+	/>
+</Workspace>
+
+<style>
+	.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 16px; }
+	@media (max-width: 1000px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metrics > :global(:first-child) { grid-column: 1 / -1; } }
+	@media (max-width: 700px) { .metrics { gap: 10px; } }
+</style>

@@ -1,0 +1,24 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { metrics } from '../../data/admin';
+import { customers } from '../../data/admin-lists';
+import { dollars, initials } from '../../data/text';
+
+const rows = customers.map(({ id, name, email, from, visits, spent, status }) => ({
+	id, name, status,
+	cells: [{ title: name, detail: email, initials: initials(name) }, { day: from }, String(visits), dollars(spent)],
+}));
+---
+
+<Workspace workspace="admin" title="Customers" lead="People who book on Slotitize, the newest first." search="Search customers">
+	<DataTable
+		list="customers" label="Customers" columns={['Customer', 'Joined', 'Bookings', 'Spent']} rows={rows} empty="No customers match."
+		note={`The ${customers.length} newest of ${metrics(30).customers.value} customers.`}
+		tabs={[['all', 'All'], ['active', 'Active', 'active'], ['blocked', 'Blocked', 'blocked']]}
+		statuses={{
+			active: { label: 'Active', moves: [['Block', 'blocked', 'blocked']] },
+			blocked: { label: 'Blocked', tone: 'alert', moves: [['Unblock', 'active', 'unblocked']] },
+		}}
+	/>
+</Workspace>

@@ -1,40 +1,89 @@
 ---
 import AdminBookingChart from './AdminBookingChart.astro';
 import AdminBusinessTable from './AdminBusinessTable.astro';
-import AdminMetricCard from './AdminMetricCard.astro';
 import AdminOnboardingChart from './AdminOnboardingChart.astro';
 import AdminPendingActions from './AdminPendingActions.astro';
 import Icon from './Icon.astro';
+import MetricCard from './MetricCard.astro';
+import { metrics } from '../../data/admin';
 
-const metrics = [
-	{ label: 'Total businesses', value: '128', growth: '+8.5%', icon: 'building' },
-	{ label: 'Total customers', value: '2,840', growth: '+12.6%', icon: 'user' },
-	{ label: 'Total bookings', value: '1,456', growth: '+15.2%', icon: 'calendar' },
-	{ label: 'Gross booking value', value: '$38,420', growth: '+18.9%', icon: 'card' },
-];
+const now = metrics(30);
 ---
 
-<section class="admin-overview">
-	<div class="overview-heading">
-		<div><h1>Marketplace overview</h1><p>Monitor activity across Slotitize.</p></div>
-		<button type="button"><Icon name="calendar" size={18} /> Last 30 days <Icon name="chevron" size={16} /></button>
+<section class="dash-page">
+	<div class="dash-head top">
+		<div><h1>Marketplace overview</h1><p class="lead">Monitor activity across Slotitize.</p></div>
+		<label class="period">
+			<Icon name="calendar" size={18} />
+			<select aria-label="Period" data-period autocomplete="off"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option></select>
+			<Icon name="chevron" size={18} />
+		</label>
 	</div>
-	<div class="admin-metrics">{metrics.map((metric) => <AdminMetricCard {...metric} />)}</div>
-	<div class="charts-row"><AdminBookingChart /><AdminOnboardingChart /></div>
-	<div class="bottom-row"><AdminPendingActions /><AdminBusinessTable /></div>
+	<div class="metrics">
+		<MetricCard id="businesses" label="Total businesses" icon="building" {...now.businesses} />
+		<MetricCard id="customers" label="Total customers" icon="user" {...now.customers} />
+		<MetricCard id="bookings" label="Total bookings" icon="calendar" {...now.bookings} />
+		<MetricCard id="value" label="Gross booking value" icon="card" {...now.value} />
+	</div>
+	<div class="charts"><AdminBookingChart /><AdminOnboardingChart /></div>
+	<div class="lists"><AdminPendingActions /><AdminBusinessTable /></div>
 </section>
 
+<script>
+	import { metrics, type Period, type Series } from '../../data/admin';
+	import { bookingChart } from './chart';
+	import { filterLists, pageSearch } from './filter';
+
+	const host = document.querySelector<HTMLElement>('.chart');
+	const tip = document.querySelector<HTMLElement>('.chart .tip');
+	const table = document.querySelector<HTMLElement>('#activity tbody');
+	const note = document.querySelector<HTMLElement>('[data-chart-note]');
+	const select = document.querySelector<HTMLSelectElement>('[data-period]');
+	const tabs = document.querySelectorAll<HTMLButtonElement>('[data-series]');
+	const search = pageSearch();
+
+	if (host && tip && table && note && select) {
+		const chart = bookingChart(host, tip, table);
+		let series: Series = 'bookings';
+
+		const update = () => {
+			const period = Number(select.value) as Period;
+			const now = metrics(period);
+			Object.entries(now).forEach(([id, metric]) => {
+				const card = document.querySelector(`[data-metric="${id}"]`);
+				card?.querySelector('[data-value]')?.replaceChildren(metric.value);
+				card?.querySelector('[data-growth]')?.replaceChildren(metric.growth);
+				card?.querySelector('[data-versus]')?.replaceChildren(`vs prior ${period} days`);
+			});
+			note.textContent = `${now[series].value} ${series === 'bookings' ? 'bookings' : 'booked'} in the last ${period} days`;
+			chart.show({ series, period });
+		};
+		select.addEventListener('change', update);
+		tabs.forEach((tab) => tab.addEventListener('click', () => {
+			series = tab.dataset.series as Series;
+			tabs.forEach((item) => item.setAttribute('aria-pressed', String(item === tab)));
+			update();
+		}));
+	}
+	search?.addEventListener('input', () => filterLists(search.value));
+</script>
+
 <style>
-	.admin-overview { --admin-outline: #d6deec; --admin-grid: #dce3ef; --admin-donut-rest: #dce2ed; min-height: calc(100vh - 110px); margin-top: 12px; padding: 24px; border: 1px solid var(--dash-border); border-radius: 16px; color: var(--dash-text); background: var(--dash-panel); }
-	.overview-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
-	h1, p { margin: 0; }
-	h1 { color: var(--dash-heading); font-size: 36px; font-weight: 500; letter-spacing: -.7px; }
-	.overview-heading p { margin-top: 6px; color: var(--dash-muted); font-size: 16px; }
-	.overview-heading button { display: flex; min-height: 42px; align-items: center; gap: 10px; padding: 0 15px; border: 1px solid var(--admin-outline); border-radius: 10px; color: var(--dash-muted); background: var(--dash-surface); cursor: pointer; }
-	.admin-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-	.charts-row { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr); gap: 16px; margin-top: 66px; }
-	.bottom-row { display: grid; grid-template-columns: minmax(300px, .72fr) minmax(0, 1.55fr); gap: 16px; margin-top: 16px; }
-	@media (prefers-color-scheme: dark) { .admin-overview { --admin-outline: #405071; --admin-grid: #34435e; --admin-donut-rest: #f3f4f7; border-color: transparent; } }
-	@media (max-width: 1150px) { .admin-metrics { grid-template-columns: repeat(2, 1fr); } .charts-row, .bottom-row { grid-template-columns: 1fr; margin-top: 22px; } }
-	@media (max-width: 620px) { .admin-overview { padding: 16px; } .overview-heading { flex-direction: column; } h1 { font-size: 30px; } .admin-metrics { grid-template-columns: 1fr; } }
+	.period { position: relative; display: flex; min-height: 44px; align-items: center; color: var(--muted); }
+	.period :global(svg) { position: absolute; left: 14px; pointer-events: none; }
+	.period :global(svg:last-child) { right: 12px; left: auto; }
+	select { min-height: 44px; padding: 0 40px; border: 1px solid var(--field); border-radius: 12px; appearance: none; background: var(--panel); color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; }
+	select:hover { border-color: var(--ink); }
+	.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+	.charts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+	.lists { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.4fr); gap: 16px; margin-top: -12px; }
+	@media (max-width: 1320px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 1150px) { .charts, .lists { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 700px) {
+		.top { align-items: stretch; flex-direction: column; }
+		select { width: 100%; }
+		.metrics { gap: 10px; }
+		.charts { gap: 12px; }
+		.lists { gap: 12px; }
+	}
 </style>

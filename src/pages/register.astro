@@ -1,14 +1,11 @@
 ---
-import RegisterForm from '../components/auth/RegisterForm.astro';
 import AuthPageShell from '../components/auth/AuthPageShell.astro';
+import RegisterForm from '../components/auth/RegisterForm.astro';
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout
-	title="Create an account — Slotitize"
-	description="Create your Slotitize account and find appointments that fit your life."
->
-	<AuthPageShell>
+<Layout title="Create an account | Slotitize" description="Create your Slotitize account and find appointments that fit your life.">
+	<AuthPageShell title="Create an account" description="Find and book appointments that fit your life.">
 		<RegisterForm />
 	</AuthPageShell>
 </Layout>

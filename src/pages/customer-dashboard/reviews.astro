@@ -1,0 +1,117 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import Dialog from '../../components/dashboard/Dialog.astro';
+import Icon from '../../components/dashboard/Icon.astro';
+import ReviewRow from '../../components/dashboard/ReviewRow.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { lastVisits, sampleReviews, waitingFor } from '../../data/customer';
+---
+
+<Workspace workspace="customer" title="My reviews" lead="Your reviews help other customers choose.">
+	<section id="waiting">
+		<h2>Waiting for your review</h2>
+		<div class="rows">{waitingFor(sampleReviews).map((visit) => <ReviewRow visit={visit} />)}</div>
+	</section>
+	<section id="written">
+		<h2>Your reviews</h2>
+		<div class="rows">{sampleReviews.map((review) => <ReviewRow review={review} visit={lastVisits.find((visit) => visit.slug === review.slug)} />)}</div>
+		<p class="empty" hidden>You have not written a review yet.</p>
+	</section>
+	<template id="waiting-row"><ReviewRow /></template>
+	<template id="written-row"><ReviewRow written /></template>
+	<Dialog id="review" title="Your review">
+		<form>
+			<fieldset>
+				<legend>How was it?</legend>
+				<div class="choose">{[5, 4, 3, 2, 1].map((stars) => <><input type="radio" id={`stars-${stars}`} name="stars" value={stars} required /><label for={`stars-${stars}`}><span class="sr-only">{stars} {stars === 1 ? 'star' : 'stars'}</span><Icon name="star" size={34} /></label></>)}</div>
+			</fieldset>
+			<FormField id="review-text" label="What should others know?"><textarea id="review-text" name="text" maxlength="400" required placeholder="What went well, and what could be better?"></textarea></FormField>
+			<div class="form-end"><button class="button button-outline" type="button" data-remove>Remove</button><button class="button button-blue" type="submit">Publish review</button></div>
+		</form>
+	</Dialog>
+</Workspace>
+
+<script>
+	import { toast } from '../../components/dashboard/toast';
+	import { lastVisits, sampleReviews, waitingFor, type Review, type Visit } from '../../data/customer';
+	import { dayText } from '../../data/dates';
+	import { findBusiness } from '../../data/marketplace';
+	import { load, save } from '../../data/store';
+
+	let reviews = load<Review[]>('reviews', sampleReviews);
+	let slug = '';
+
+	const dialog = document.querySelector<HTMLDialogElement>('#review')!;
+	const form = dialog.querySelector('form')!;
+
+	const row = (template: string, visit: Visit) => {
+		const item = (document.querySelector<HTMLTemplateElement>(template)!.content.cloneNode(true) as DocumentFragment).querySelector('article')!;
+		const business = findBusiness(visit.slug);
+		item.querySelector('img')!.src = business.image;
+		item.querySelector('h3')!.textContent = business.name;
+		item.querySelector('p')!.textContent = `${visit.service}, ${dayText(visit.from, 'day')}`;
+		item.querySelector('button')!.setAttribute('aria-label', `${template === '#written-row' ? 'Edit your review of' : 'Write a review of'} ${business.name}`);
+		item.querySelector('button')!.addEventListener('click', () => edit(visit.slug));
+		return item;
+	};
+	const show = () => {
+		const waiting = waitingFor(reviews);
+		document.querySelector<HTMLElement>('#waiting')!.hidden = !waiting.length;
+		document.querySelector('#waiting .rows')!.replaceChildren(...waiting.map((visit) => row('#waiting-row', visit)));
+		document.querySelector('#written .rows')!.replaceChildren(...reviews.map((review) => {
+			const item = row('#written-row', lastVisits.find((visit) => visit.slug === review.slug) ?? lastVisits[0]);
+			item.querySelector('blockquote')!.textContent = review.text;
+			item.querySelector('.stars')!.setAttribute('aria-label', `${review.stars} out of 5 stars`);
+			item.querySelectorAll('.stars > span').forEach((star, index) => star.classList.toggle('on', index < review.stars));
+			return item;
+		}));
+		document.querySelector<HTMLElement>('#written .empty')!.hidden = reviews.length > 0;
+	};
+	const change = (next: Review[], message: string) => {
+		const before = reviews;
+		reviews = next;
+		save('reviews', reviews);
+		show();
+		toast(message, () => { reviews = before; save('reviews', reviews); show(); });
+	};
+	const edit = (which: string) => {
+		slug = which;
+		const review = reviews.find((item) => item.slug === slug);
+		form.reset();
+		if (review) {
+			form.querySelector<HTMLInputElement>(`#stars-${review.stars}`)!.checked = true;
+			form.querySelector('textarea')!.value = review.text;
+		}
+		dialog.querySelector('h2')!.textContent = findBusiness(slug).name;
+		dialog.querySelector<HTMLElement>('[data-remove]')!.hidden = !review;
+		dialog.showModal();
+	};
+
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		const data = new FormData(form);
+		const review = { slug, stars: Number(data.get('stars')), text: String(data.get('text')).trim() };
+		dialog.close();
+		change([review, ...reviews.filter((item) => item.slug !== slug)], 'Review published');
+	});
+	dialog.querySelector('[data-remove]')!.addEventListener('click', () => {
+		dialog.close();
+		change(reviews.filter((item) => item.slug !== slug), 'Review removed');
+	});
+	show();
+</script>
+
+<style>
+	.rows { display: grid; gap: 12px; margin-top: 16px; }
+	.empty { margin-top: 16px; }
+
+	fieldset { margin: 0 0 20px; padding: 0; border: 0; }
+	legend { margin-bottom: 8px; padding: 0; font-size: 15px; font-weight: 500; }
+	/* Written from five to one, so that the stars before the chosen one can be filled. */
+	.choose { display: inline-flex; flex-direction: row-reverse; }
+	.choose input { position: absolute; opacity: 0; }
+	.choose label { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 12px; color: var(--field); cursor: pointer; }
+	.choose :global(svg) { fill: currentColor; }
+	.choose label:hover, .choose label:hover ~ label, .choose input:checked ~ label { color: #e39a00; }
+	.choose input:focus-visible + label { outline: 3px solid var(--blue-text); }
+</style>

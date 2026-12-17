@@ -1,11 +1,11 @@
 ---
-import AuthForm from '../components/auth/AuthForm.astro';
 import AuthPageShell from '../components/auth/AuthPageShell.astro';
+import AuthForm from '../components/auth/AuthForm.astro';
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="Sign in — Slotitize" description="Sign in to your Slotitize account.">
-	<AuthPageShell>
+<Layout title="Sign in | Slotitize" description="Sign in to your Slotitize account.">
+	<AuthPageShell title="Welcome back" description="Sign in to manage your bookings and open slots.">
 		<AuthForm />
 	</AuthPageShell>
 </Layout>

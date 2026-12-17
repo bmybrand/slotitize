@@ -1,0 +1,35 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { bookings, studio } from '../../data/bookings';
+import { bookUrl, findService } from '../../data/marketplace';
+import { initials } from '../../data/text';
+
+const rows = bookings.map((booking) => {
+	const service = findService(studio, booking.service);
+	return {
+		id: booking.id,
+		name: `Booking for ${booking.customer.replace(/\.$/, '')}`,
+		status: booking.status,
+		cells: [
+			{ title: booking.customer, detail: booking.visits === 1 ? 'First visit' : `${booking.visits} visits`, initials: initials(booking.customer) },
+			{ title: service.name, detail: service.duration },
+			{ day: booking.from, time: booking.time },
+			service.price,
+		],
+	};
+});
+---
+
+<Workspace workspace="business" title="Bookings" lead="Every appointment at your studio, the next one first." search="Search bookings">
+	<a slot="actions" class="button button-blue" href={bookUrl(studio)}>New booking</a>
+	<DataTable
+		list="bookings" label="Bookings" columns={['Customer', 'Service', 'When', 'Price']} rows={rows} empty="No bookings match."
+		tabs={[['upcoming', 'Upcoming', 'confirmed'], ['completed', 'Completed', 'completed'], ['cancelled', 'Cancelled', 'cancelled'], ['all', 'All']]}
+		statuses={{
+			confirmed: { label: 'Confirmed', moves: [['Cancel', 'cancelled', 'cancelled']] },
+			completed: { label: 'Completed', tone: 'ok' },
+			cancelled: { label: 'Cancelled', tone: 'off', moves: [['Restore', 'confirmed', 'restored']] },
+		}}
+	/>
+</Workspace>

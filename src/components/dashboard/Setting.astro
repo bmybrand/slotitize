@@ -1,0 +1,18 @@
+---
+// One group of settings: what it is about on the left, the fields on the right.
+interface Props { title: string; text?: string }
+const { title, text } = Astro.props;
+---
+
+<section class="setting">
+	<div><h2>{title}</h2>{text && <p>{text}</p>}</div>
+	<div class="content"><slot /></div>
+</section>
+
+<style>
+	.setting { display: grid; grid-template-columns: minmax(180px, 280px) minmax(0, 1fr); gap: 20px clamp(24px, 5vw, 72px); padding-block: 32px; border-top: 1px solid var(--line); }
+	.setting h2 { font-size: 18px; letter-spacing: -.012em; }
+	.setting > div:first-child p { margin-top: 6px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+	.content { min-width: 0; max-width: 760px; }
+	@media (max-width: 900px) { .setting { grid-template-columns: minmax(0, 1fr); padding-block: 24px; } }
+</style>

@@ -1,0 +1,44 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import PasswordForm from '../../components/dashboard/PasswordForm.astro';
+import Setting from '../../components/dashboard/Setting.astro';
+import Toggle from '../../components/dashboard/Toggle.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+---
+
+<Workspace workspace="business" title="Settings" lead="Your account, notifications and cancellation rules.">
+	<form data-remember="business-settings">
+		<Setting title="Account" text="Who we contact about this business.">
+			<div class="fields">
+				<FormField id="owner" label="Your name" autocomplete="name" placeholder="First and last name" required={false} />
+				<FormField id="email" label="Email" type="email" autocomplete="email" placeholder="owner@example.com" required={false} />
+				<FormField id="language" label="Language"><select id="language" name="language"><option>English</option><option>Spanish</option></select></FormField>
+				<FormField id="zone" label="Time zone"><select id="zone" name="zone"><option>Central Time, Austin</option><option>Eastern Time, New York</option><option>Mountain Time, Denver</option><option>Pacific Time, Los Angeles</option></select></FormField>
+			</div>
+		</Setting>
+		<Setting title="Notifications" text="Sent to the email address above.">
+			<Toggle name="note-booking" label="New bookings" detail="As soon as a customer books." checked />
+			<Toggle name="note-change" label="Changes and cancellations" detail="When a customer moves or cancels an appointment." checked />
+			<Toggle name="note-review" label="New reviews" checked />
+			<Toggle name="note-week" label="Weekly summary" detail="Bookings and open slots, every Monday morning." />
+		</Setting>
+		<Setting title="Cancellations" text="Customers see this before they book.">
+			<div class="fields">
+				<FormField id="free" label="Free cancellation"><select id="free" name="free"><option>Up to 24 hours before</option><option>Up to 12 hours before</option><option>Up to 48 hours before</option></select></FormField>
+				<FormField id="late" label="Late cancellation fee"><select id="late" name="late"><option>No fee</option><option>25% of the price</option><option>50% of the price</option></select></FormField>
+			</div>
+		</Setting>
+		<div class="form-end"><button class="button button-blue" type="submit">Save settings</button></div>
+	</form>
+	<PasswordForm />
+</Workspace>
+
+<script>
+	import { rememberForms } from '../../components/dashboard/forms';
+
+	rememberForms();
+</script>
+
+<style>
+	form :global(.setting:first-child) { border-top: 0; padding-top: 0; }
+</style>

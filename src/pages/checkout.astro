@@ -1,27 +1,138 @@
 ---
-import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import Icon from '../components/home/Icon.astro';
 import BookingSteps from '../components/marketplace/BookingSteps.astro';
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
 ---
 
 <CustomerPage title="Checkout" description="Review your appointment and confirm your booking.">
-  <section class="booking-page-head"><div class="page-shell"><a class="back-link" href="/slot-selection">← Back to time selection</a><BookingSteps current={2} /></div></section>
-  <section class="section page-shell checkout-layout">
-    <form class="checkout-form" action="/confirmation" method="get">
-      <div><span class="eyebrow">ALMOST THERE</span><h1>Confirm your booking</h1><p>Enter your details and choose how you’d like to pay.</p></div>
-      <fieldset><legend>Your details</legend><div class="form-grid"><label><span>First name</span><input name="firstName" required autocomplete="given-name" placeholder="Sarah" /></label><label><span>Last name</span><input name="lastName" required autocomplete="family-name" placeholder="Bennett" /></label><label class="full"><span>Email address</span><input type="email" name="email" required autocomplete="email" placeholder="sarah@example.com" /></label><label class="full"><span>Phone number</span><input type="tel" name="phone" required autocomplete="tel" placeholder="(512) 555-0123" /></label></div></fieldset>
-      <fieldset><legend>Payment</legend><div class="payment-options"><label><input type="radio" name="payment" value="venue" checked /><span><strong>Pay at the appointment</strong><small>No payment needed today</small></span></label><label><input type="radio" name="payment" value="card" /><span><strong>Pay securely now</strong><small>Credit or debit card</small></span></label></div><div class="card-fields" hidden><div class="form-grid"><label class="full"><span>Card number</span><input inputmode="numeric" placeholder="4242 4242 4242 4242" /></label><label><span>Expiry</span><input placeholder="MM / YY" /></label><label><span>CVC</span><input inputmode="numeric" placeholder="123" /></label></div></div></fieldset>
-      <label class="terms-check"><input type="checkbox" required /> <span>I agree to the cancellation policy and Slotitize terms.</span></label>
-      <button class="button button-blue checkout-submit" type="submit">Confirm booking</button>
+  <BookingSteps current={2}><a href="/slot-selection"><Icon name="back" size={18} />Back to time selection</a></BookingSteps>
+  <section class="page-shell layout">
+    <form class="card" action="/confirmation">
+      <span class="tag pale">Almost there</span>
+      <h1>Confirm your booking</h1>
+      <p>Enter your details and choose how you’d like to pay.</p>
+      <fieldset>
+        <legend>Your details</legend>
+        <div class="fields">
+          <label>First name<input name="firstName" required autocomplete="given-name" /></label>
+          <label>Last name<input name="lastName" required autocomplete="family-name" /></label>
+          <label class="full">Email address<input type="email" name="email" required autocomplete="email" placeholder="name@example.com" /></label>
+          <label class="full">Phone number<input type="tel" name="phone" required autocomplete="tel" /></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Payment</legend>
+        <div class="options">
+          <label><input type="radio" name="payment" value="venue" checked /><span><strong>Pay at the appointment</strong>No payment needed today</span><Icon name="store" size={24} /></label>
+          <label><input type="radio" name="payment" value="card" /><span><strong>Pay securely now</strong>Credit or debit card</span><Icon name="card" size={24} /></label>
+        </div>
+      </fieldset>
+      <fieldset class="fields card-fields" hidden disabled>
+        <legend class="sr-only">Card details</legend>
+        <label class="full">Card number<input inputmode="numeric" required autocomplete="cc-number" placeholder="1234 1234 1234 1234" /></label>
+        <label>Expiry<input inputmode="numeric" required autocomplete="cc-exp" placeholder="MM / YY" /></label>
+        <label>Security code<input inputmode="numeric" required autocomplete="cc-csc" placeholder="CVC" /></label>
+      </fieldset>
+      <label class="terms"><input type="checkbox" required /><span>I agree to the cancellation policy and Slotitize terms.</span></label>
+      <button class="button button-blue" type="submit">Confirm booking</button>
     </form>
-    <aside class="checkout-summary"><h2>Booking summary</h2><img src="/images/business/sunday-studio.jpg" alt="The Sunday Studio" /><h3>The Sunday Studio</h3><p>Signature Haircut & Styling</p><dl><div><dt>Date</dt><dd>Wednesday, Dec 16</dd></div><div><dt>Time</dt><dd>10:30 AM</dd></div><div><dt>Duration</dt><dd>60 min</dd></div><div class="total"><dt>Total</dt><dd>$65.00</dd></div></dl><small>Free cancellation until Tuesday, Dec 15 at 10:30 AM.</small></aside>
+    <aside class="card">
+      <h2>Booking summary</h2>
+      <div class="photo" data-booking="photo"></div>
+      <h3 data-booking="business"></h3>
+      <p data-booking="service"></p>
+      <dl>
+        <div><dt>Date</dt><dd data-booking="date"></dd></div>
+        <div><dt>Time</dt><dd data-booking="time"></dd></div>
+        <div><dt>Duration</dt><dd data-booking="duration"></dd></div>
+        <div class="total"><dt>Total</dt><dd data-booking="price"></dd></div>
+      </dl>
+      <small>Free cancellation up to 24 hours before your appointment.</small>
+    </aside>
   </section>
-  <section class="checkout-trust"><div class="page-shell"><strong>Book with confidence</strong><span>✓ Secure checkout</span><span>✓ Instant confirmation</span><span>✓ Clear cancellation policy</span><span>✓ No hidden booking fees</span></div></section>
+  <section class="page-shell">
+    <div class="trust"><strong>Book with confidence</strong>{['Secure checkout', 'Instant confirmation', 'Clear cancellation policy', 'No hidden booking fees'].map((item) => <span><Icon name="check" size={18} />{item}</span>)}</div>
+  </section>
 </CustomerPage>
 
 <script>
-  const paymentOptions = document.querySelectorAll<HTMLInputElement>('input[name="payment"]');
-  const cardFields = document.querySelector<HTMLElement>('.card-fields');
-  paymentOptions.forEach((option) => option.addEventListener('change', () => {
-    if (cardFields) cardFields.hidden = option.value !== 'card' || !option.checked;
-  }));
+  import { confirmBooking, currentChoice, showBooking } from '../data/booking';
+
+  showBooking(currentChoice());
+
+  const form = document.querySelector<HTMLFormElement>('form[action="/confirmation"]')!;
+  const card = form.querySelector<HTMLFieldSetElement>('.card-fields')!;
+  form.addEventListener('change', () => {
+    const payNow = new FormData(form).get('payment') === 'card';
+    card.hidden = !payNow;
+    card.disabled = !payNow;
+  });
+  // There is no server yet, so nothing is sent and the customer's details stay out of the address.
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    confirmBooking(currentChoice());
+    window.location.href = form.action;
+  });
 </script>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 372px; align-items: start; gap: 24px; padding-top: 48px; }
+  form { padding: 36px; }
+  h1 { margin: 16px 0 8px; font-size: clamp(30px, 3vw, 40px); font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
+  form > p { margin-bottom: 0; color: var(--muted); font-size: 17px; }
+  fieldset { min-width: 0; margin: 32px 0 0; padding: 0; border: 0; }
+  legend { margin-bottom: 16px; padding: 0; font-size: 20px; font-weight: 600; letter-spacing: -.018em; }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; }
+  .fields[hidden] { display: none; }
+  .fields label { font-size: 15px; font-weight: 500; }
+  .full { grid-column: 1 / -1; }
+  .fields input { display: block; width: 100%; min-height: 52px; margin-top: 8px; padding: 0 16px; border: 1px solid #c6cfde; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; font-weight: 400; }
+  .fields input::placeholder { color: #66728b; }
+  .fields input:hover { border-color: #93a0b8; }
+  .fields input:focus-visible { border-color: var(--blue); outline: 3px solid rgb(33 77 255 / .22); outline-offset: 0; }
+  .card-fields { margin-top: 16px; padding: 20px; border-radius: 14px; background: var(--soft); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .options label { display: flex; align-items: center; gap: 14px; padding: 18px; border: 1px solid #c6cfde; border-radius: 14px; cursor: pointer; }
+  .options label:hover { border-color: var(--blue); }
+  .options label:has(:checked) { border-color: var(--blue); background: #eef1ff; box-shadow: inset 0 0 0 1px var(--blue); }
+  .options label:has(:focus-visible) { outline: 3px solid rgb(33 77 255 / .35); outline-offset: 2px; }
+  .options span { flex: 1; color: var(--muted); font-size: 15px; }
+  .options strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .options :global(svg) { flex: none; color: var(--blue); }
+  :is(.options, .terms) input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--blue); }
+  .terms { display: flex; min-height: 44px; align-items: center; gap: 12px; margin-block: 26px 18px; font-size: 16px; cursor: pointer; }
+  form > .button { width: 100%; min-height: 54px; }
+
+  aside { position: sticky; top: 112px; padding: 26px; }
+  h2 { margin-bottom: 18px; font-size: 22px; font-weight: 600; letter-spacing: -.022em; }
+  .photo { margin-bottom: 18px; border-radius: 14px; background-size: cover; aspect-ratio: 16 / 9; }
+  aside h3 { margin-bottom: 2px; }
+  aside p { margin: 0; color: var(--muted); font-size: 16px; }
+  dl { display: grid; gap: 12px; margin-block: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+  dl div { display: flex; justify-content: space-between; gap: 20px; font-size: 16px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 500; text-align: right; }
+  .total { align-items: baseline; padding-top: 16px; border-top: 1px solid var(--line); }
+  .total :is(dt, dd) { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.018em; }
+  small { color: var(--muted); font-size: 15px; }
+
+  .trust { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 28px; margin-block: 24px clamp(60px, 6.6vw, 96px); padding: 24px 28px; border-radius: 18px; color: #fff; background: var(--navy); font-size: 16px; }
+  .trust strong { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+  .trust span { display: inline-flex; align-items: center; gap: 10px; color: #dfe6f5; }
+  .trust :global(svg) { color: var(--lime); }
+
+  @media (max-width: 1020px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
+    aside { position: static; }
+    .trust { justify-content: flex-start; }
+    .trust strong { width: 100%; }
+  }
+  @media (max-width: 600px) {
+    form, aside { padding: 20px; }
+    .options { grid-template-columns: minmax(0, 1fr); }
+    .fields { gap: 16px 12px; }
+    .card-fields { padding: 16px; }
+    .trust { flex-direction: column; align-items: flex-start; }
+  }
+</style>

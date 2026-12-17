@@ -7,7 +7,7 @@ interface Props {
 }
 
 const {
-  title = 'Slotitize — Find local appointments that fit your schedule',
+  title = 'Slotitize | Find local appointments that fit your schedule',
   description = 'Discover local services, compare available times, and book appointments with confidence.',
 } = Astro.props;
 ---
@@ -26,33 +26,13 @@ const {
   <body>
     <slot />
     <script>
-      const revealSelector = [
-        'main > section',
-        '.hero-copy > *',
-        '.hero-gallery',
-        '.search-card',
-        '.section-heading',
-        '.category-grid > *',
-        '.business-grid > *',
-        '.slot-grid > *',
-        '.featured-grid > *',
-        '.steps-grid > *',
-        '.feature-grid > *',
-        '.city-section > *',
-        '.business-cta',
-        '.business-cta > div',
-        '.faq-intro',
-        '.faq-list > details',
-        '.site-footer',
-        '.footer-grid > div',
-        '.footer-bottom',
-      ].join(',');
+      // Whatever is marked with data-reveal rises into place once it is reached.
 
       if (
         'IntersectionObserver' in window &&
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ) {
-        const revealElements = document.querySelectorAll<HTMLElement>(revealSelector);
+        const revealElements = document.querySelectorAll<HTMLElement>('[data-reveal]');
         const groupIndexes = new Map<Element, number>();
         document.documentElement.classList.add('motion-ready');
 
@@ -65,7 +45,7 @@ const {
               }
             });
           },
-          { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+          { rootMargin: '0px 0px -10% 0px' },
         );
 
         revealElements.forEach((element) => {
@@ -75,20 +55,6 @@ const {
           element.classList.add('scroll-reveal');
           element.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 65}ms`);
           observer.observe(element);
-        });
-
-        const focusObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              entry.target.classList.toggle('section-in-focus', entry.isIntersecting);
-            });
-          },
-          { threshold: 0.28, rootMargin: '-8% 0px -18% 0px' },
-        );
-
-        document.querySelectorAll<HTMLElement>('main > section').forEach((section) => {
-          section.classList.add('section-focus');
-          focusObserver.observe(section);
         });
       }
     </script>
