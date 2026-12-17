@@ -1,73 +1,68 @@
 ---
-import HeroTile from './HeroTile.astro';
+import Icon from './Icon.astro';
 
-const galleryColumns = [
-  {
-    className: 'column-one',
-    tiles: [
-      { imageClass: 'tile-hair', title: 'Beauty & hair' },
-      { imageClass: 'tile-yoga', size: 'tall', title: 'Yoga & Pilates' },
-      { imageClass: 'tile-massage', title: 'Massage' },
-    ],
-  },
-  {
-    className: 'column-two',
-    tiles: [
-      { imageClass: 'tile-restaurant', size: 'short', title: 'Restaurant' },
-      { imageClass: 'tile-spa', size: 'tall', title: 'Spa' },
-      { imageClass: 'tile-ceiling', size: 'short', title: 'Wellness' },
-    ],
-  },
-  {
-    className: 'column-three',
-    tiles: [
-      { imageClass: 'tile-barber', title: 'Barbershop' },
-      { imageClass: 'tile-fitness', size: 'tall', title: 'Fitness' },
-      { imageClass: 'tile-beauty', title: 'Beauty' },
-    ],
-  },
-] as const;
+// Three columns of photos that drift past each other.
+const columns = [
+  [
+    { image: 'hair-extensions', title: 'Hair', next: '10:30 AM', focus: '50% 30%' },
+    { image: 'yoga', title: 'Yoga', next: '5:00 PM', size: 'tall', focus: '50% 45%' },
+    { image: 'massage', title: 'Massage', next: '10:30 AM', focus: '50% 30%' },
+  ],
+  [
+    { image: 'nails', title: 'Nails', next: '11:15 AM', size: 'short', focus: '50% 30%' },
+    { image: 'spa', title: 'Spa', next: '4:00 PM', size: 'tall', focus: '50% 45%' },
+    { image: 'wellness-studio', title: 'Wellness', next: '9:00 AM', size: 'short', focus: '50% 60%' },
+  ],
+  [
+    { image: 'barbershop', title: 'Barbers', next: '11:15 AM', focus: '50% 55%' },
+    { image: 'fitness', title: 'Fitness', next: '2:30 PM', size: 'tall', focus: '50% 35%' },
+    { image: 'beauty', title: 'Beauty', next: '12:00 PM', focus: '50% 30%' },
+  ],
+];
+const filters = [['next', 'Next available'], ['today', 'Available today'], ['near', 'Near me'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']];
+const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & Skincare', 'Personal Training', 'Yoga & Pilates'];
 ---
 
 <section class="hero" id="services">
-  <div class="hero-inner page-shell">
-    <div class="hero-copy">
-      <span class="eyebrow">YOUR TIME. YOUR TERMS.</span>
-      <h1>Find what you need.<br /><em>When you need it.</em></h1>
-      <p>Discover local services with appointments that fit your schedule. Find an opening, compare available times and book with confidence.</p>
-      <div class="hero-actions"><a class="button button-lime" href="#available">Find your next opening</a><a class="text-link light" href="/how-it-works">See how it works <span>→</span></a></div>
-    </div>
-  </div>
-  <div class="hero-gallery" aria-hidden="true">
-    {galleryColumns.map((column) => (
-      <div class={`hero-column ${column.className}`}>
-        <div class="hero-track">
-          {[0, 1].map(() => (
-            <div class="hero-set">
-              {column.tiles.map((tile) => (
-                <HeroTile
-                  imageClass={tile.imageClass}
-                  size={'size' in tile ? tile.size : undefined}
-                  title={tile.title}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+  <div class="gallery" aria-hidden="true">
+    {columns.map((tiles) => (
+      <div class="column"><div class="track">
+        {[0, 1].map(() => (
+          <div class="set">
+            {tiles.map((tile) => (
+              <figure class:list={['tile', tile.size]}>
+                <img src={`/images/hero/${tile.image}.jpg`} alt="" width="720" height="1080" style={`object-position:${tile.focus}`} />
+                <figcaption><strong>{tile.title}</strong><span>{tile.next}</span></figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </div></div>
     ))}
   </div>
-  <div class="search-wrap page-shell">
-    <form class="search-card" id="availability-search">
-      <div class="quick-filters" aria-label="Quick filters"><button type="button" class="active" data-filter="next">Next available</button><button type="button" data-filter="today">Available today</button><button type="button" data-filter="near">Near me</button><button type="button" data-filter="tomorrow">Tomorrow</button><button type="button" data-filter="weekend">This weekend</button></div>
-      <div class="search-fields">
-        <label><span>WHAT</span><input id="search-what" name="service" type="search" list="service-suggestions" placeholder="Haircut, massage, nails..." autocomplete="off" /></label>
-        <datalist id="service-suggestions"><option value="Haircut & Styling"></option><option value="Massage"></option><option value="Nail Service"></option><option value="Facial & Skincare"></option><option value="Personal Training"></option><option value="Yoga & Pilates"></option></datalist>
-        <label><span>WHERE</span><input id="search-where" name="location" type="text" value="Austin, TX" autocomplete="address-level2" /></label>
-        <label><span>WHEN</span><select id="search-when" name="date"><option value="any">Any available date</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This weekend</option><option value="week">Next 7 days</option></select></label>
-        <button class="button button-blue search-button" type="submit">Find a Slot</button>
+
+  <div class="page-shell inner">
+    <div class="copy">
+      <span class="tagline">Your time. Your terms.</span>
+      <h1>Find what you need. <em>When you need it.</em></h1>
+      <p>Discover local services with appointments that fit your schedule. Find an opening, compare available times and book with confidence.</p>
+      <div class="actions">
+        <a class="button button-lime" href="#available">Find your next opening</a>
+        <a class="text-link light" href="/how-it-works">See how it works <Icon name="arrow" size={18} /></a>
       </div>
-      <p class="search-feedback" role="status" aria-live="polite"></p>
+    </div>
+
+    <form class="search" id="availability-search">
+      <div class="filters" role="group" aria-label="Quick filters">
+        {filters.map(([value, label], index) => <button type="button" data-filter={value} aria-pressed={String(index === 0)}>{label}</button>)}
+      </div>
+      <div class="fields">
+        <label><span>What</span><input id="search-what" name="service" type="search" list="service-suggestions" placeholder="Haircut, massage, nails" autocomplete="off" /></label>
+        <label><span>Where</span><input id="search-where" name="location" type="text" value="Austin, TX" autocomplete="address-level2" /></label>
+        <label><span>When</span><select id="search-when" name="date"><option value="any">Any available date</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This weekend</option><option value="week">Next 7 days</option></select></label>
+        <button class="button button-blue" type="submit">Find a slot</button>
+      </div>
+      <datalist id="service-suggestions">{suggestions.map((name) => <option value={name}></option>)}</datalist>
     </form>
   </div>
 </section>
@@ -77,49 +72,113 @@ const galleryColumns = [
   const serviceInput = document.querySelector<HTMLInputElement>('#search-what');
   const locationInput = document.querySelector<HTMLInputElement>('#search-where');
   const dateSelect = document.querySelector<HTMLSelectElement>('#search-when');
-  const feedback = document.querySelector<HTMLElement>('.search-feedback');
-  const filterButtons = document.querySelectorAll<HTMLButtonElement>('.quick-filters button');
+  const filterButtons = document.querySelectorAll<HTMLButtonElement>('.filters button');
 
-  const selectFilter = (selected: HTMLButtonElement) => {
-    filterButtons.forEach((button) => {
-      const active = button === selected;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-  };
+  const selectFilter = (selected: HTMLButtonElement) =>
+    filterButtons.forEach((button) => button.setAttribute('aria-pressed', String(button === selected)));
 
-  filterButtons.forEach((button) => {
-    button.setAttribute('aria-pressed', String(button.classList.contains('active')));
-    button.addEventListener('click', () => {
-      selectFilter(button);
-      const filter = button.dataset.filter;
-      if (!dateSelect || !locationInput) return;
-      if (filter === 'today') dateSelect.value = 'today';
-      if (filter === 'tomorrow') dateSelect.value = 'tomorrow';
-      if (filter === 'weekend') dateSelect.value = 'weekend';
-      if (filter === 'next') dateSelect.value = 'any';
-      if (filter === 'near') {
-        locationInput.value = 'Near me';
-        locationInput.focus();
-      }
-    });
-  });
+  filterButtons.forEach((button) => button.addEventListener('click', () => {
+    selectFilter(button);
+    const filter = button.dataset.filter;
+    if (!dateSelect || !locationInput || !filter) return;
+    if (filter === 'near') {
+      locationInput.value = 'Near me';
+      locationInput.focus();
+    } else dateSelect.value = filter === 'next' ? 'any' : filter;
+  }));
 
   dateSelect?.addEventListener('change', () => {
-    const matchingFilter = document.querySelector<HTMLButtonElement>(`.quick-filters button[data-filter="${dateSelect.value}"]`);
-    if (matchingFilter) selectFilter(matchingFilter);
+    const filter = dateSelect.value === 'any' ? 'next' : dateSelect.value;
+    const match = [...filterButtons].find((button) => button.dataset.filter === filter);
+    if (match) selectFilter(match);
   });
 
   searchForm?.addEventListener('submit', (event) => {
     event.preventDefault();
-    const service = serviceInput?.value.trim() || 'all services';
-    const location = locationInput?.value.trim() || 'Austin, TX';
-    const date = dateSelect?.options[dateSelect.selectedIndex]?.text || 'Any available date';
-    if (feedback) feedback.textContent = `Showing ${service} near ${location} · ${date}`;
-
-    const query = new URLSearchParams({ service, location, date });
-    window.location.href = `/search-results?${query.toString()}`;
+    const query = new URLSearchParams({
+      service: serviceInput?.value.trim() || 'all services',
+      location: locationInput?.value.trim() || 'Austin, TX',
+      date: dateSelect?.selectedOptions[0]?.text || 'Any available date',
+    });
+    window.location.href = `/search-results?${query}`;
   });
 </script>
 
+<style>
+  .hero { position: relative; z-index: 1; color: #fff; background: var(--navy); }
+  .inner { position: relative; display: flex; min-height: clamp(660px, calc(100svh - 60px), 900px); flex-direction: column; padding-top: 108px; }
+  .copy { max-width: min(660px, 50vw); margin-block: auto; padding-block: 28px; }
+  .tagline { display: inline-block; padding: 8px 16px; border-radius: 99px; background: var(--blue); font-size: 15px; font-weight: 600; }
+  h1 { margin: 24px 0 20px; font-size: clamp(42px, 5.1vw, 76px); font-weight: 600; line-height: 1.08; letter-spacing: -.034em; }
+  h1 em { display: block; color: var(--lime); font-style: normal; }
+  .copy p { max-width: 33em; margin-bottom: 30px; color: var(--on-navy); font-size: 18px; line-height: 1.6; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+  .actions .button { min-height: 52px; padding-inline: 24px; }
+  .actions .text-link { min-height: 44px; }
 
+  .gallery { position: absolute; inset: 0 0 0 auto; display: grid; width: 46vw; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; overflow: hidden; isolation: isolate; }
+  .column { min-width: 0; overflow: hidden; }
+  .track { animation: drift 56s linear infinite; will-change: transform; }
+  .column:nth-child(2) .track { animation-duration: 64s; animation-direction: reverse; }
+  .column:nth-child(3) .track { animation-duration: 60s; }
+  .gallery:hover .track { animation-play-state: paused; }
+  @keyframes drift { to { transform: translateY(-50%); } }
+  .set { display: grid; gap: 16px; padding-bottom: 16px; }
+  .tile { position: relative; height: 310px; overflow: hidden; margin: 0; border-radius: 18px; background: var(--navy-2); }
+  .tile.tall { height: 430px; }
+  .tile.short { height: 250px; }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tile::after { position: absolute; inset: 60% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .78)); content: ''; }
+  /* The first column melts into the navy; its labels stay readable. */
+  .column:first-child .tile { background: none; }
+  .column:first-child :is(.tile img, .tile::after) { mask-image: linear-gradient(90deg, transparent, #000 60%); }
+  figcaption { position: absolute; z-index: 1; right: 16px; bottom: 14px; left: 16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; font-size: 15px; }
+  figcaption strong { font-weight: 600; }
+  figcaption span { color: var(--lime); font-size: 14px; }
+
+  .search { position: relative; margin-bottom: -44px; padding: 18px 20px 20px; border-radius: 22px; color: var(--ink); background: #fff; box-shadow: 0 1px 2px rgb(8 20 50 / .06), 0 24px 56px rgb(8 20 50 / .14); }
+  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
+  .filters button { min-height: 38px; flex: none; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .filters button:hover { border-color: var(--ink); color: var(--ink); }
+  .filters button[aria-pressed='true'] { border-color: var(--lime); color: #07132c; background: var(--lime); }
+  .fields { display: grid; grid-template-columns: 1.25fr 1fr 1fr auto; align-items: center; border: 1px solid var(--line); border-radius: 14px; }
+  .fields label { padding: 12px 20px; cursor: text; }
+  .fields label + label { border-left: 1px solid var(--line); }
+  .fields label:focus-within { border-radius: 13px; background: var(--soft); box-shadow: 0 0 0 2px var(--blue); }
+  .fields span { display: block; color: var(--muted); font-size: 14px; font-weight: 500; }
+  .fields :is(input, select) { width: 100%; min-width: 0; height: 28px; padding: 0; border: 0; border-radius: 0; outline: 0; color: var(--ink); background: transparent; font-size: 17px; font-weight: 500; }
+  .fields input::placeholder { color: #6d7890; font-weight: 400; opacity: 1; }
+  .fields select { appearance: none; padding-right: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2355627c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 7 4.5 4.5L13.5 7'/%3E%3C/svg%3E") no-repeat right center; cursor: pointer; }
+  .fields .button { min-height: 56px; margin: 8px; padding-inline: 32px; font-size: 17px; }
+
+  @media (max-width: 1020px) {
+    .inner { min-height: 0; padding-top: 128px; }
+    .copy { max-width: 660px; margin-block: 0; padding-block: 0 312px; }
+    .gallery { inset: auto 0 0; width: auto; height: 470px; padding-inline: var(--gutter); }
+    .gallery::before { position: absolute; z-index: 1; inset: 0 0 auto; height: 72px; background: linear-gradient(var(--navy), rgb(17 28 56 / 0)); content: ''; pointer-events: none; }
+    .column:first-child :is(.tile img, .tile::after) { mask-image: none; }
+    .fields { grid-template-columns: 1fr 1fr; }
+    .fields label:nth-child(3) { border-left: 0; }
+    .fields label:nth-child(3), .fields .button { border-top: 1px solid var(--line); }
+    .fields .button { border-color: var(--blue); }
+  }
+  @media (max-width: 620px) {
+    .inner { padding-top: 108px; }
+    .copy { padding-bottom: 268px; }
+    .copy p { font-size: 17px; }
+    h1 { margin-block: 18px 16px; }
+    .gallery { height: 560px; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .column:nth-child(3) { display: none; }
+    .set { gap: 10px; padding-bottom: 10px; }
+    .tile { height: 210px; border-radius: 14px; }
+    .tile.tall { height: 270px; }
+    .tile.short { height: 180px; }
+    figcaption { right: 12px; bottom: 10px; left: 12px; }
+    .search { padding: 14px; border-radius: 18px; }
+    .filters { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
+    .filters button { min-height: 44px; }
+    .fields { grid-template-columns: minmax(0, 1fr); }
+    .fields label { padding: 10px 14px; }
+    .fields label + label { border-top: 1px solid var(--line); border-left: 0; }
+  }
+</style>

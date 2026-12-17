@@ -3,42 +3,56 @@ interface Props {
 	id: string;
 	label: string;
 	type?: string;
-	placeholder: string;
-	autocomplete?: string;
+	placeholder?: string;
+	value?: string;
+	autocomplete?: HTMLInputElement['autocomplete'];
 	icon?: 'email' | 'lock';
 	required?: boolean;
 	disabled?: boolean;
+	minlength?: number;
 }
 
-const { id, label, type = 'text', placeholder, autocomplete, icon, required = true, disabled = false } = Astro.props;
+const { id, label, type = 'text', placeholder, value, autocomplete, icon, required = true, disabled = false, minlength } = Astro.props;
 ---
 
-<label class="field" for={id}>
-	<span class="field__label">{label}</span>
-	<span class="field__control">
-		{icon === 'email' && (
-			<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 6.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><path d="m4 7 8 6 8-6"/></svg>
-		)}
-		{icon === 'lock' && (
-			<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-		)}
-		<input id={id} name={id} type={type} placeholder={placeholder} autocomplete={autocomplete} required={required} disabled={disabled} />
+<div class="field">
+	<label for={id}>{label}</label>
+	<span class="control">
+		{icon === 'email' && <svg viewBox="0 0 24 24" width="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7.5 8 6 8-6" /></svg>}
+		{icon === 'lock' && <svg viewBox="0 0 24 24" width="20" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>}
+		<slot><input id={id} name={id} type={type} value={value} placeholder={placeholder} autocomplete={autocomplete} required={required} disabled={disabled} minlength={minlength} /></slot>
 		{type === 'password' && (
-			<button class="field__reveal" type="button" aria-label="Show password" aria-controls={id}>
-				<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+			<button type="button" aria-label="Show password" aria-pressed="false" data-reveal-password={id}>
+				<svg viewBox="0 0 24 24" width="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /><path class="slash" d="m4 4 16 16" /></svg>
 			</button>
 		)}
 	</span>
-</label>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLButtonElement>('[data-reveal-password]').forEach((button) => button.addEventListener('click', () => {
+		const input = document.getElementById(button.dataset.revealPassword ?? '');
+		if (!(input instanceof HTMLInputElement)) return;
+		const shown = input.type === 'password';
+		input.type = shown ? 'text' : 'password';
+		button.setAttribute('aria-pressed', String(shown));
+		button.setAttribute('aria-label', shown ? 'Hide password' : 'Show password');
+	}));
+</script>
 
 <style>
-	.field { display: grid; gap: 8px; }
-	.field__label { font-size: clamp(14px, 1vw, 17px); font-weight: 500; color: var(--text-label); }
-	.field__control { display: flex; align-items: center; min-height: clamp(52px, 4vw, 68px); padding: 0 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); transition: border-color 160ms ease, box-shadow 160ms ease; }
-	.field__control:focus-within { border-color: #214DFF; box-shadow: 0 0 0 3px rgb(33 77 255 / 10%); }
-	.field__control > svg, .field__reveal svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: var(--text-control-icon); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-	input { width: 100%; min-width: 0; padding: 0 10px; border: 0; outline: 0; font-size: clamp(14px, 1vw, 17px); color: var(--text-primary); background: transparent; }
-	input::placeholder { color: var(--text-control-muted); }
-	.field__reveal { display: grid; place-items: center; padding: 5px; border: 0; border-radius: 12px; background: transparent; cursor: pointer; }
-	.field__reveal:hover svg { stroke: #214DFF; }
+	.field { min-width: 0; }
+	label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 500; }
+	.control { display: flex; min-height: 52px; align-items: center; gap: 10px; padding: 0 16px; border: 1px solid var(--field); border-radius: 12px; background: var(--panel); transition: border-color .2s, box-shadow .2s; }
+	.control:hover { border-color: var(--muted); }
+	.control:focus-within { border-color: var(--blue-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue-text) 18%, transparent); }
+	svg { display: block; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+	.control :global(:is(input, select)) { width: 100%; min-width: 0; height: 50px; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font-size: 16px; }
+	.control :global(textarea) { width: 100%; min-height: 124px; padding: 14px 0; border: 0; outline: 0; resize: vertical; background: none; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.5; }
+	.control :global(select) { appearance: none; padding-right: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b88a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right center / 18px no-repeat; cursor: pointer; }
+	.control :global(select option) { background: var(--panel); }
+	.control :global(input::placeholder), .control :global(select:invalid) { color: var(--muted); opacity: 1; }
+	button { display: grid; width: 44px; height: 44px; flex: none; place-items: center; margin-right: -12px; padding: 0; border: 0; border-radius: 10px; background: none; }
+	button:hover svg { stroke: var(--ink); }
+	button[aria-pressed='false'] .slash { display: none; }
 </style>

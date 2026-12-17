@@ -1,18 +1,82 @@
 ---
-interface Business { name:string; slug:string; category:string; location:string; distance:string; rating:string; reviews:number; image:string; next:string; price:string; featured:boolean; }
+import Icon from '../home/Icon.astro';
+import { area, bookUrl, pageUrl, type Business } from '../../data/marketplace';
+
 interface Props { business: Business; horizontal?: boolean; }
 const { business, horizontal = false } = Astro.props;
 ---
 
-<article class:list={['result-card', horizontal && 'horizontal']}>
-  <a class="result-image" href="/business-profile" style={`background-image:url('${business.image}')`} aria-label={`View ${business.name}`}>
-    <span>{business.category}</span><button type="button" aria-label={`Save ${business.name}`}>♡</button>
-  </a>
-  <div class="result-content">
-    <div class="result-heading"><div><p>{business.category}</p><h2><a href="/business-profile">{business.name}</a></h2></div><strong>★ {business.rating}</strong></div>
-    <p class="result-location">{business.location} · {business.distance}</p>
-    <p class="result-reviews">{business.reviews} verified reviews · {business.price}</p>
-    <div class="result-availability"><span>Next available <strong>{business.next}</strong></span><div><a href="/slot-selection">{business.next}</a><a href="/slot-selection">12:00 PM</a><a href="/slot-selection">2:30 PM</a></div></div>
-    <a class="button button-blue result-cta" href="/business-profile">View business</a>
+<article class:list={['result', 'card', { horizontal }]} data-slots={business.slots.join('|')} data-rating={business.rating} data-distance={parseFloat(business.distance)} data-price={business.price.replace(/\D/g, '')} data-tags={[business.name, business.category, business.tags, ...business.services.map((service) => service.name)].join(' ').toLowerCase()}>
+  <div class="photo">
+    <img src={business.image} alt="" width="900" height="700" loading="lazy" style={`object-position:${business.focus}`} />
+    <button type="button" data-save={business.slug} aria-pressed="false" aria-label={`Save ${business.name}`}><Icon name="heart" size={18} /></button>
   </div>
+  <div class="text">
+    <div class="name"><h3><a href={pageUrl(business)}>{business.name}</a></h3><span class="rating"><Icon name="star" size={16} /><strong>{business.rating}</strong> ({business.reviews})</span></div>
+    <p>{business.category}, {business.price.toLowerCase()}</p>
+    <p class="place"><Icon name="pin" size={16} />{area(business)}, {business.distance}</p>
+    <div class="open">
+      <span data-open-label>Open today</span>
+      <div>{business.slots.map((time) => <a href={bookUrl(business, { time })} aria-label={`${time} at ${business.name}`}>{time}</a>)}</div>
+    </div>
+  </div>
+  <a class="button button-blue" href={pageUrl(business)} aria-label={`View business: ${business.name}`}>View business</a>
 </article>
+
+<script>
+  import { saveButtons } from '../../data/saved';
+
+  saveButtons();
+</script>
+
+<style>
+  .result { position: relative; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+  .result:hover { border-color: #b9c5da; box-shadow: 0 10px 24px rgb(13 27 54 / .08); }
+  .photo { position: relative; overflow: hidden; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: scale .6s var(--ease); }
+  .result:hover img { scale: 1.03; }
+  .photo button { position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: #fff; }
+  .photo button:is(:hover, [aria-pressed='true']) { color: var(--blue); }
+  .photo button[aria-pressed='true'] :global(svg) { fill: currentColor; }
+  .text { display: flex; min-width: 0; flex-direction: column; padding: 20px 20px 18px; }
+  .name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .result h3 { margin-bottom: 4px; font-size: 21px; }
+  /* The name's link covers the whole card; the heart, times and button sit above it. */
+  h3 a::after { position: absolute; inset: 0; content: ''; }
+  h3 a:hover { color: var(--blue); }
+  .open a, .result > .button { position: relative; z-index: 1; }
+  .rating { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--muted); font-size: 15px; }
+  .rating :global(svg) { color: #f5a800; }
+  .rating strong { color: var(--ink); font-weight: 600; }
+  p { margin: 0; color: var(--muted); font-size: 16px; }
+  .place { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .open { margin-top: auto; padding-top: 18px; }
+  .open span { display: block; margin-bottom: 10px; color: #17804a; font-size: 15px; font-weight: 600; }
+  .open div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .open a { display: grid; min-height: 42px; place-items: center; border: 1px solid #c6cfde; border-radius: 10px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .open a:hover { border-color: var(--blue); background: #eef1ff; color: var(--blue); }
+  .result > .button { margin: 0 20px 20px; }
+
+  @media (min-width: 701px) {
+    .horizontal { grid-template: 1fr / 264px minmax(0, 1fr); }
+    .horizontal img { position: absolute; inset: 0; height: 100%; }
+    .horizontal .photo { min-height: 232px; }
+    .horizontal .photo button { right: auto; left: 12px; }
+    .horizontal .text { padding: 22px 24px; }
+    .horizontal .open div { grid-template-columns: repeat(3, 100px); }
+    .horizontal > .button { position: absolute; right: 24px; bottom: 22px; margin: 0; }
+  }
+  @media (min-width: 701px) and (max-width: 1180px) {
+    .horizontal { grid-template: 1fr auto / 220px minmax(0, 1fr); }
+    .horizontal .photo { grid-row: span 2; }
+    .horizontal .text { padding: 20px 20px 12px; }
+    .horizontal > .button { position: relative; right: auto; bottom: auto; margin: 0 20px 20px; }
+    .horizontal .open div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    img { aspect-ratio: 16 / 9; }
+    .text { padding: 16px; }
+    .result > .button { margin: 0 16px 16px; }
+    .open a { min-height: 44px; }
+  }
+</style>

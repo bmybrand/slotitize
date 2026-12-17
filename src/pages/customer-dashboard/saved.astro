@@ -1,0 +1,90 @@
+---
+import Icon from '../../components/dashboard/Icon.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { area, businesses, pageUrl } from '../../data/marketplace';
+
+const byRating = [...businesses].sort((one, two) => Number(two.rating) - Number(one.rating) || two.reviews - one.reviews);
+---
+
+<Workspace workspace="customer" title="Saved businesses" lead="The places you marked with a heart." search="Search saved places">
+	<section>
+		<div class="cards" id="saved" data-group><p class="empty" data-empty hidden>No saved businesses match your search.</p></div>
+		<div class="nothing">
+			<span class="icon-tile"><Icon name="heart" size={22} /></span>
+			<h2>Nothing saved yet</h2>
+			<p>Tap the heart on a business to keep it here.</p>
+			<a class="button button-blue" href="/explore-services">Explore services</a>
+		</div>
+	</section>
+	<section>
+		<h2>Popular in Austin</h2>
+		<div class="cards" id="popular">
+			{byRating.map((business) => (
+				<article data-item>
+					<a class="photo" href={pageUrl(business)} tabindex="-1" aria-hidden="true"><img src={business.image} alt="" width="900" height="600" loading="lazy" style={`object-position:${business.focus}`} /></a>
+					<button type="button" data-save={business.slug} aria-pressed="false" aria-label={`Save ${business.name}`}><Icon name="heart" size={20} /></button>
+					<div class="text">
+						<h3><a href={pageUrl(business)}>{business.name}</a></h3>
+						<p>{business.category}, {area(business)}</p>
+						<p class="rating"><Icon name="star" size={16} /><strong>{business.rating}</strong> ({business.reviews}) <span>{business.price}</span></p>
+					</div>
+				</article>
+			))}
+		</div>
+	</section>
+</Workspace>
+
+<script>
+	import { filterLists, pageSearch } from '../../components/dashboard/filter';
+	import { savedPlaces, saveButtons } from '../../data/saved';
+
+	const saved = document.querySelector<HTMLElement>('#saved')!;
+	const popular = document.querySelector<HTMLElement>('#popular')!;
+	const none = document.querySelector<HTMLElement>('.nothing')!;
+	const cards = [...popular.querySelectorAll<HTMLElement>('[data-item]')];
+	const search = pageSearch();
+	const filter = () => {
+		filterLists(search?.value ?? '');
+		if (!savedPlaces().length) saved.querySelector<HTMLElement>('[data-empty]')!.hidden = true;
+	};
+
+	// The hearts sort the cards into the two groups, the last saved one first.
+	const sort = () => {
+		const places = savedPlaces();
+		const slug = (card: HTMLElement) => card.querySelector<HTMLElement>('[data-save]')!.dataset.save!;
+		saved.prepend(...cards.filter((card) => places.includes(slug(card))).sort((one, two) => places.indexOf(slug(two)) - places.indexOf(slug(one))));
+		popular.replaceChildren(...cards.filter((card) => !places.includes(slug(card))));
+		cards.forEach((card) => { card.hidden = false; });
+		none.hidden = places.length > 0;
+		filter();
+	};
+	saveButtons(sort);
+	sort();
+	search?.addEventListener('input', filter);
+</script>
+
+<style>
+	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+	section > h2 { margin-bottom: 16px; }
+	#popular > :nth-child(n + 4) { display: none; }
+	.empty { grid-column: 1 / -1; }
+	article { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; transition: border-color .2s, box-shadow .2s; }
+	article:hover { border-color: var(--field); box-shadow: 0 8px 24px rgb(8 20 50 / .06); }
+	.photo { display: block; overflow: hidden; }
+	img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; transition: scale .6s var(--ease); }
+	article:hover img { scale: 1.03; }
+	article button { position: absolute; top: 12px; right: 12px; display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #101a36; }
+	article button:is(:hover, [aria-pressed='true']) { color: var(--blue); }
+	article button[aria-pressed='true'] :global(svg) { fill: currentColor; }
+	.text { padding: 16px 18px 18px; }
+	h3 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+	h3 a:hover { color: var(--blue-text); }
+	.text p { margin-top: 4px; color: var(--muted); font-size: 15px; }
+	.text .rating { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+	.rating :global(svg) { color: #e39a00; fill: currentColor; }
+	.rating strong { color: var(--ink); font-weight: 600; }
+	.rating span { margin-left: auto; color: var(--ink); font-weight: 500; }
+	.nothing { display: grid; justify-items: center; padding: 44px 20px; border: 1px dashed var(--field); border-radius: 18px; text-align: center; }
+	.nothing h2 { margin-top: 16px; }
+	.nothing p { margin: 6px 0 20px; color: var(--muted); font-size: 16px; }
+</style>

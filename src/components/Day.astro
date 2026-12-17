@@ -1,0 +1,18 @@
+---
+import { dayText, type DayFormat } from '../data/dates';
+
+// A date counted from today: 1 is tomorrow, -3 is three days ago.
+interface Props { from: number; format?: DayFormat }
+const { from, format = 'full' } = Astro.props;
+---
+
+<time data-day={from} data-format={format}>{dayText(from, format)}</time>
+
+<script>
+  import { dayText, type DayFormat } from '../data/dates';
+
+  // The page may have been built days ago, so write the dates again for the visitor's today.
+  document.querySelectorAll<HTMLElement>('[data-day]').forEach((day) => {
+    day.textContent = dayText(Number(day.dataset.day), day.dataset.format as DayFormat);
+  });
+</script>

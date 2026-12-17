@@ -1,35 +1,191 @@
 ---
+import Icon from '../components/home/Icon.astro';
+import BusinessResultCard from '../components/marketplace/BusinessResultCard.astro';
 import CustomerPage from '../components/marketplace/CustomerPage.astro';
 import SearchPanel from '../components/marketplace/SearchPanel.astro';
-import BusinessResultCard from '../components/marketplace/BusinessResultCard.astro';
-import { businesses } from '../data/marketplace';
+import { businesses, earliest } from '../data/marketplace';
+
+const quick = [['today', 'Available today'], ['near', 'Within 2 miles'], ['top', 'Top rated'], ['price', 'Under $50'], ['evening', 'Open this evening']];
+const days = [['any', 'Any time'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']];
+const parts = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']];
+const ratings = [['0', 'Any rating'], ['4.8', '4.8 and above'], ['4.9', '4.9 and above']];
 ---
 
 <CustomerPage title="Search results" description="Compare local businesses and available appointment times.">
-  <section class="search-results-head"><div class="page-shell"><p class="crumbs"><a href="/">Home</a> / Search results</p><div class="results-headline"><div><span class="eyebrow">REAL-TIME AVAILABILITY</span><h1>Appointments near Austin</h1><p>Compare businesses and book the time that works for you.</p></div><div class="results-mini-stat"><span>Next opening</span><strong>10:30 AM</strong><small>at The Sunday Studio</small></div></div><SearchPanel compact /><div class="quick-result-filters"><button class="active">Available today</button><button>Within 5 miles</button><button>Top rated</button><button>Under $75</button><button>Instant confirmation</button></div></div></section>
-  <section class="section page-shell results-layout">
-    <aside class="filter-panel">
-      <div><h2>Filters</h2><button type="reset" form="result-filters">Clear all</button></div>
-      <form id="result-filters">
-        <fieldset><legend>Availability</legend><label><input type="radio" name="availability" checked /> Any time</label><label><input type="radio" name="availability" /> Today</label><label><input type="radio" name="availability" /> Tomorrow</label><label><input type="radio" name="availability" /> This weekend</label></fieldset>
-        <fieldset><legend>Time of day</legend><label><input type="checkbox" /> Morning</label><label><input type="checkbox" /> Afternoon</label><label><input type="checkbox" /> Evening</label></fieldset>
-        <fieldset><legend>Rating</legend><label><input type="checkbox" /> 4.5 and above</label><label><input type="checkbox" /> 4.0 and above</label></fieldset>
-        <fieldset><legend>Distance</legend><input type="range" min="1" max="20" value="5" /><small>Within 5 miles</small></fieldset>
-      </form>
+  <section class="page-hero">
+    <div class="page-shell">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Search results</span></nav>
+      <div class="headline">
+        <div><h1 id="results-title">Appointments near Austin</h1><p class="intro">Compare businesses and book the time that works for you.</p></div>
+        <div class="first"><span>Next opening</span><strong>{earliest.next}</strong><small>at {earliest.name}</small></div>
+      </div>
+      <SearchPanel />
+      <div class="quick" role="group" aria-label="Quick filters">{quick.map(([value, label]) => <button type="button" data-quick={value} aria-pressed="false">{label}</button>)}</div>
+    </div>
+  </section>
+
+  <section class="section page-shell layout">
+    <aside>
+      <details class="card" open>
+        <summary><h2>Filters</h2><Icon name="sliders" size={20} /></summary>
+        <form id="result-filters">
+          <fieldset><legend>Availability</legend>{days.map(([value, label], index) => <label><input type="radio" name="day" value={value} checked={index === 0} /> {label}</label>)}</fieldset>
+          <fieldset><legend>Time of day</legend>{parts.map(([value, label]) => <label><input type="checkbox" name="part" value={value} /> {label}</label>)}</fieldset>
+          <fieldset><legend>Rating</legend>{ratings.map(([value, label], index) => <label><input type="radio" name="rating" value={value} checked={index === 0} /> {label}</label>)}</fieldset>
+          <fieldset><legend>Distance</legend><input id="distance" type="range" name="distance" min="1" max="10" value="5" aria-label="Distance in miles" /><output for="distance">Within 5 miles</output></fieldset>
+          <button class="button button-outline" type="reset">Clear all</button>
+        </form>
+      </details>
     </aside>
-    <div class="results-main">
-      <div class="results-toolbar"><div><strong><span id="result-count">{businesses.length}</span> businesses found</strong><small>Showing real availability next</small></div><label>Sort by <select><option>Recommended</option><option>Earliest available</option><option>Highest rated</option><option>Nearest</option></select></label></div>
-      <div class="results-list">{businesses.map((business) => <BusinessResultCard business={business} horizontal />)}</div>
+    <div class="main">
+      <div class="toolbar"><p aria-live="polite"><strong id="result-count">{businesses.length} businesses found</strong></p><label>Sort by <select id="sort"><option value="">Recommended</option><option value="earliest">Earliest available</option><option value="rating">Highest rated</option><option value="nearest">Nearest</option></select></label></div>
+      <div class="list">{businesses.map((business) => <BusinessResultCard business={business} horizontal />)}</div>
+      <div class="none card" hidden><h3>No businesses match</h3><p>Try another time of day, or clear the filters to see every opening.</p><a class="button button-blue" href="/search-results">Show all businesses</a></div>
     </div>
   </section>
 </CustomerPage>
 
 <script>
+  import { minutes } from '../data/marketplace';
+
+  const form = document.querySelector<HTMLFormElement>('#result-filters')!;
+  const list = document.querySelector<HTMLElement>('.list')!;
+  const cards = [...list.querySelectorAll<HTMLElement>('.result')];
+  const sort = document.querySelector<HTMLSelectElement>('#sort')!;
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-quick]');
   const params = new URLSearchParams(window.location.search);
-  document.querySelectorAll<HTMLFormElement>('.market-search-panel').forEach((form) => {
-    const service = form.elements.namedItem('service') as HTMLInputElement | null;
-    const location = form.elements.namedItem('location') as HTMLInputElement | null;
-    if (service && params.get('service')) service.value = params.get('service') || '';
-    if (location && params.get('location')) location.value = params.get('location') || '';
-  });
+
+  // "Haircut & styling" matches a business tagged "hair haircut styling".
+  const skip = ['and', 'the', 'all', 'service', 'services', 'minute'];
+  const words = (text: string) => text.toLowerCase().split(/[^a-z]+/).filter((word) => word.length > 2 && !skip.includes(word));
+  const service = (params.get('service') ?? '').trim();
+  const wanted = words(service);
+  const offers = (card: HTMLElement) => !wanted.length || wanted.some((word) => words(card.dataset.tags ?? '').some((tag) => tag.startsWith(word) || word.startsWith(tag)));
+
+  const slots = (card: HTMLElement) => (card.dataset.slots ?? '').split('|').map(minutes);
+  const part = (time: number) => (time < 720 ? 'morning' : time < 1020 ? 'afternoon' : 'evening');
+  const number = (card: HTMLElement, key: string) => Number(card.dataset[key]);
+  const order: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+    earliest: (a, b) => slots(a)[0] - slots(b)[0],
+    rating: (a, b) => number(b, 'rating') - number(a, 'rating'),
+    nearest: (a, b) => number(a, 'distance') - number(b, 'distance'),
+  };
+  const openLabels: Record<string, string> = { any: 'Open today', today: 'Open today', tomorrow: 'Open tomorrow', weekend: 'Open this weekend' };
+
+  const update = () => {
+    const data = new FormData(form);
+    const parts = data.getAll('part');
+    const day = String(data.get('day'));
+    const within = Number(data.get('distance'));
+    const on = new Set([...chips].filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.dataset.quick));
+
+    const shown = cards.filter((card) => {
+      const times = slots(card);
+      const keep = offers(card)
+        && number(card, 'rating') >= Math.max(Number(data.get('rating')), on.has('top') ? 4.9 : 0)
+        && number(card, 'distance') <= (on.has('near') ? Math.min(within, 2) : within)
+        && (!on.has('price') || number(card, 'price') < 50)
+        && (!on.has('evening') || times.some((time) => part(time) === 'evening'))
+        && (!parts.length || times.some((time) => parts.includes(part(time))));
+      card.hidden = !keep;
+      card.querySelector('[data-open-label]')!.textContent = openLabels[day];
+      return keep;
+    });
+    list.append(...(order[sort.value] ? [...cards].sort(order[sort.value]) : cards));
+    form.querySelector('output')!.textContent = `Within ${within} ${within === 1 ? 'mile' : 'miles'}`;
+    document.querySelector('#result-count')!.textContent = `${shown.length} ${shown.length === 1 ? 'business' : 'businesses'} found`;
+    document.querySelector<HTMLElement>('.none')!.hidden = shown.length > 0;
+  };
+
+  const press = (chip: HTMLButtonElement, pressed: boolean) => chip.setAttribute('aria-pressed', String(pressed));
+  const chooseDay = (day: string) => {
+    const radio = form.querySelector<HTMLInputElement>(`[name="day"][value="${day}"]`);
+    if (radio) radio.checked = true;
+  };
+  const matchToday = () => press(chips[0], form.querySelector<HTMLInputElement>('[name="day"]:checked')?.value === 'today');
+
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    press(chip, chip.getAttribute('aria-pressed') !== 'true');
+    if (chip.dataset.quick === 'today') chooseDay(chip.getAttribute('aria-pressed') === 'true' ? 'today' : 'any');
+    update();
+  }));
+  form.addEventListener('input', () => { matchToday(); update(); });
+  form.addEventListener('reset', () => window.setTimeout(() => { chips.forEach((chip) => press(chip, false)); update(); }));
+  sort.addEventListener('change', update);
+
+  if (wanted.length) document.querySelector('#results-title')!.textContent = `${service.charAt(0).toUpperCase()}${service.slice(1)} near Austin`;
+  chooseDay({ Today: 'today', Tomorrow: 'tomorrow', 'This weekend': 'weekend' }[params.get('date') ?? ''] ?? 'any');
+  matchToday();
+  update();
+
+  // On small screens the filters start closed so the results come first.
+  const panel = document.querySelector<HTMLDetailsElement>('aside details')!;
+  const wide = window.matchMedia('(min-width: 901px)');
+  const fit = () => { panel.open = wide.matches; };
+  wide.addEventListener('change', fit);
+  fit();
 </script>
+
+<style>
+  .page-hero { padding-block: 128px 44px; }
+  .page-hero h1 { margin: 0 0 12px; font-size: clamp(36px, 4vw, 56px); }
+  .crumbs { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--on-navy); font-size: 15px; }
+  .crumbs a { display: inline-flex; min-height: 44px; align-items: center; }
+  .crumbs a:hover { color: #fff; }
+  .headline { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-bottom: 32px; }
+  .first { flex: none; padding: 18px 24px; border: 1px solid rgb(255 255 255 / .14); border-radius: 18px; background: var(--navy-2); }
+  .first :is(span, strong, small) { display: block; }
+  .first :is(span, small) { color: var(--on-navy); font-size: 15px; }
+  .first strong { margin-block: 2px; color: var(--lime); font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
+  .quick { display: flex; gap: 8px; margin-top: 20px; }
+  .quick button { min-height: 42px; flex: none; padding: 0 18px; border: 1px solid rgb(255 255 255 / .26); border-radius: 99px; background: none; color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .quick button:hover { border-color: #fff; }
+  .quick button[aria-pressed='true'] { border-color: var(--lime); background: var(--lime); color: #07132c; }
+
+  .layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; gap: 28px; padding-top: 48px; }
+  aside { position: sticky; top: 112px; }
+  details { padding: 22px; }
+  summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(svg) { color: var(--muted); }
+  h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.018em; }
+  fieldset { margin: 18px 0 0; padding: 18px 0 0; border: 0; border-top: 1px solid var(--line); }
+  legend { float: left; width: 100%; margin-bottom: 6px; padding: 0; font-size: 16px; font-weight: 600; }
+  fieldset label { display: flex; min-height: 34px; align-items: center; gap: 10px; clear: both; color: #43506b; font-size: 16px; cursor: pointer; }
+  fieldset input:not([type='range']) { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--blue); }
+  input[type='range'] { display: block; width: 100%; height: 34px; margin: 0; clear: both; accent-color: var(--blue); cursor: pointer; }
+  output { color: var(--muted); font-size: 15px; }
+  details .button { width: 100%; min-height: 44px; margin-top: 20px; font-size: 15px; }
+
+  .toolbar { display: flex; min-height: 44px; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .toolbar p { margin: 0; }
+  .toolbar strong { font-size: 20px; font-weight: 600; letter-spacing: -.018em; }
+  .toolbar label { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; white-space: nowrap; }
+  .toolbar select { min-height: 44px; padding: 0 40px 0 16px; border: 1px solid #c6cfde; border-radius: 12px; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2355627c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 7 4.5 4.5L13.5 7'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; }
+  .list { display: grid; gap: 16px; }
+  .list > :global([hidden]), .none[hidden] { display: none; }
+  .none { padding: 56px 24px; text-align: center; }
+  .none p { margin-bottom: 22px; color: var(--muted); }
+
+  @media (max-width: 1100px) { .page-hero { padding-top: 96px; } }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-top: 28px; }
+    aside { position: static; }
+    details { padding: 0 20px; }
+    summary { min-height: 60px; }
+    form#result-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; padding-bottom: 20px; }
+    fieldset { margin-top: 0; padding-block: 16px; }
+    :is(fieldset label, input[type='range']) { min-height: 44px; }
+    form .button { grid-column: 1 / -1; margin-top: 4px; }
+    .quick { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+    .quick button { min-height: 44px; }
+  }
+  @media (max-width: 600px) {
+    .first { display: none; }
+    .headline { margin-bottom: 24px; }
+    .page-hero { padding-bottom: 32px; }
+    .toolbar strong { font-size: 17px; }
+    .toolbar label { gap: 0; font-size: 0; }
+    form#result-filters { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

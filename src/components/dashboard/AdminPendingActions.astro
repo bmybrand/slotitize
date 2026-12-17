@@ -1,34 +1,36 @@
 ---
 import Icon from './Icon.astro';
+
 const actions = [
-	{ title: 'Business approvals', text: 'New business registrations to review', count: '18', icon: 'building', lime: true },
-	{ title: 'Reported reviews', text: 'Reviews flagged for moderation', count: '6', icon: 'star' },
-	{ title: 'Payment issues', text: 'Bookings with payment problems', count: '4', icon: 'card' },
+	{ title: 'Business approvals', text: 'New registrations', count: 18, icon: 'building', href: '/admin-dashboard/businesses?show=pending', first: true },
+	{ title: 'Reported reviews', text: 'Need moderation', count: 6, icon: 'star', href: '/admin-dashboard/reviews?show=reported' },
+	{ title: 'Payment issues', text: 'Failed or disputed', count: 4, icon: 'card', href: '/admin-dashboard/payments?show=issues' },
 ];
 ---
 
-<section class="pending-panel">
-	<h2>Pending actions</h2><p>Items that need your attention.</p>
-	<div class="pending-list">
+<section class="dash-card">
+	<h2>Pending actions</h2>
+	<p class="lead">Items that need your attention</p>
+	<div class="list">
 		{actions.map((action) => (
-			<a href="#">
-				<span class="pending-icon"><Icon name={action.icon} size={22} /></span>
+			<a href={action.href}>
+				<span class="icon-tile"><Icon name={action.icon} size={20} /></span>
 				<span><strong>{action.title}</strong><small>{action.text}</small></span>
-				<b class:list={{ lime: action.lime }}>{action.count}</b>
-				<span class="arrow">›</span>
+				<b class:list={{ first: action.first }}>{action.count}</b>
+				<Icon name="next" size={18} />
 			</a>
 		))}
 	</div>
 </section>
 
 <style>
-	.pending-panel { padding: 16px; border: 1px solid var(--admin-outline); border-radius: 16px; }
-	h2, p { margin: 0; } h2 { font-size: 18px; font-weight: 500; } p { margin-top: 5px; color: var(--dash-muted); font-size: 12px; }
-	.pending-list { display: grid; gap: 9px; margin-top: 18px; }
-	a { display: grid; min-height: 64px; grid-template-columns: 44px minmax(0, 1fr) auto 12px; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--admin-outline); border-radius: 10px; color: var(--dash-text); text-decoration: none; }
-	.pending-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 8px; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
-	strong, small { display: block; } strong { font-size: 14px; font-weight: 500; } small { margin-top: 4px; color: var(--dash-muted); font-size: 11px; }
-	a > b { display: grid; min-width: 38px; height: 26px; place-items: center; border-radius: 999px; color: #17223b; background: #fff; font-size: 13px; }
-	a > b.lime { background: #d3ff3f; }
-	.arrow { color: var(--dash-muted); font-size: 26px; }
+	.list { display: grid; gap: 10px; margin-top: 20px; }
+	a { display: grid; min-height: 72px; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+	a:hover { border-color: var(--blue-text); }
+	a > :global(svg) { color: var(--muted); }
+	strong, small { display: block; }
+	strong { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+	small { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+	b { display: grid; min-width: 36px; height: 28px; place-items: center; padding: 0 10px; border-radius: 99px; background: var(--off-tint); font-size: 14px; font-weight: 600; }
+	b.first { background: var(--lime); color: #07132c; }
 </style>

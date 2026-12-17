@@ -1,16 +1,69 @@
 ---
-import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import Icon from '../components/home/Icon.astro';
 import BookingSteps from '../components/marketplace/BookingSteps.astro';
+import CustomerPage from '../components/marketplace/CustomerPage.astro';
 ---
 
-<CustomerPage title="Booking confirmed" description="Your appointment at The Sunday Studio is confirmed.">
-  <section class="booking-page-head confirmation-head"><div class="page-shell"><BookingSteps current={3} /></div></section>
-  <section class="section page-shell confirmation-wrap">
-    <div class="confirmation-card">
-      <div class="confirmation-check">✓</div><span class="eyebrow">YOU’RE BOOKED</span><h1>Your appointment is confirmed.</h1><p>We sent the details to your email. The Sunday Studio is looking forward to seeing you.</p>
-      <div class="confirmation-details"><div><span>DATE</span><strong>Wednesday, Dec 16</strong></div><div><span>TIME</span><strong>10:30 AM</strong></div><div><span>BOOKING ID</span><strong>SLT-204816</strong></div></div>
-      <div class="confirmation-business"><img src="/images/business/sunday-studio.jpg" alt="" /><div><h2>The Sunday Studio</h2><p>Signature Haircut & Styling · 60 min</p><span>East Austin, Austin, TX</span></div><strong>$65</strong></div>
-      <div class="confirmation-actions"><a class="button button-blue" href="/customer-dashboard">View my bookings</a><a class="button button-outline" href="/explore-services">Explore more services</a></div>
+<CustomerPage title="Booking confirmed" description="Your appointment is confirmed.">
+  <BookingSteps current={3} />
+  <section class="section page-shell">
+    <div class="card">
+      <span class="done"><Icon name="check" size={34} /></span>
+      <h1>Your appointment is confirmed</h1>
+      <p>We sent the details to your email. <span data-booking="business" /> is looking forward to seeing you.</p>
+      <dl>
+        <div><dt>Date</dt><dd data-booking="date"></dd></div>
+        <div><dt>Time</dt><dd data-booking="time"></dd></div>
+        <div><dt>Booking ID</dt><dd>SLT-204816</dd></div>
+      </dl>
+      <div class="place">
+        <i data-booking="photo"></i>
+        <div><h2><a href="/search-results" data-booking="page"><span data-booking="business" /></a></h2><p><span data-booking="service" />, <span data-booking="duration" /></p><p data-booking="location"></p></div>
+        <strong data-booking="price"></strong>
+      </div>
+      <div class="actions"><a class="button button-blue" href="/customer-dashboard">View my bookings</a><a class="button button-outline" href="/explore-services">Explore more services</a></div>
     </div>
   </section>
 </CustomerPage>
+
+<script>
+  import { currentChoice, showBooking } from '../data/booking';
+
+  showBooking(currentChoice());
+</script>
+
+<style>
+  .section { padding-top: 56px; }
+  .card { max-width: 860px; margin-inline: auto; padding: 56px clamp(20px, 5vw, 56px); text-align: center; }
+  .done { display: grid; width: 76px; height: 76px; margin: 0 auto 24px; place-items: center; border-radius: 50%; background: var(--lime); color: #07132c; }
+  h1 { margin-bottom: 12px; font-size: clamp(31px, 3.6vw, 46px); font-weight: 600; line-height: 1.12; letter-spacing: -.032em; text-wrap: balance; }
+  .card > p { max-width: 48ch; margin: 0 auto 32px; color: var(--muted); font-size: 18px; }
+  dl { display: grid; grid-template-columns: 1.3fr 1fr 1fr; margin: 0; border-radius: 14px; background: #eef2fc; }
+  dl div { padding: 18px 12px; }
+  dl div + div { border-left: 1px solid #d6dff2; }
+  dt { color: var(--muted); font-size: 15px; }
+  dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+  .place { display: flex; align-items: center; gap: 18px; margin-block: 16px 32px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; text-align: left; }
+  .place i { width: 84px; height: 84px; flex: none; border-radius: 12px; background-size: cover; }
+  .place > div { flex: 1; min-width: 0; }
+  h2 { margin-bottom: 2px; font-size: 20px; font-weight: 600; letter-spacing: -.018em; }
+  h2 a:hover { color: var(--blue); }
+  .place p { margin: 0; color: var(--muted); font-size: 16px; }
+  .place > strong { font-size: 24px; font-weight: 600; letter-spacing: -.024em; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .actions .button { min-height: 52px; padding-inline: 24px; }
+  @media (max-width: 600px) {
+    .section { padding-top: 28px; }
+    .card { padding-block: 36px 20px; }
+    .card > p { font-size: 17px; }
+    dl { grid-template-columns: minmax(0, 1fr); padding-inline: 18px; }
+    dl div { display: flex; justify-content: space-between; padding: 14px 0; }
+    dl div + div { border: 0; border-top: 1px solid #d6dff2; }
+    dd { margin: 0; font-size: 16px; }
+    .place { align-items: flex-start; gap: 14px; padding: 14px; }
+    .place i { width: 60px; height: 60px; }
+    .place p { font-size: 15px; }
+    .place > strong { font-size: 20px; }
+    .actions .button { width: 100%; }
+  }
+</style>

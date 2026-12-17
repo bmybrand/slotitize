@@ -1,0 +1,24 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { bookings, totalBookings } from '../../data/admin-lists';
+import { pageUrl } from '../../data/marketplace';
+
+const rows = bookings.map(({ id, customer, business, service, from, time, status }) => ({
+	id, status, name: `Booking for ${customer}`,
+	cells: [{ title: customer, detail: id }, { title: business.name, detail: service.name, href: pageUrl(business) }, { day: from, time }, service.price],
+}));
+---
+
+<Workspace workspace="admin" title="Bookings" lead="Appointments across all businesses." search="Search bookings">
+	<DataTable
+		list="admin-bookings" label="Bookings" columns={['Customer', 'Business', 'When', 'Price']} rows={rows} empty="No bookings match."
+		note={`The ${bookings.length} latest. ${totalBookings.toLocaleString('en-US')} were made in the last 30 days.`}
+		tabs={[['all', 'All'], ['confirmed', 'Confirmed', 'confirmed'], ['completed', 'Completed', 'completed'], ['cancelled', 'Cancelled', 'cancelled']]}
+		statuses={{
+			confirmed: { label: 'Confirmed', moves: [['Cancel', 'cancelled', 'cancelled']] },
+			completed: { label: 'Completed', tone: 'ok' },
+			cancelled: { label: 'Cancelled', tone: 'off', moves: [['Restore', 'confirmed', 'restored']] },
+		}}
+	/>
+</Workspace>

@@ -1,28 +1,30 @@
 ---
+import Icon from './Icon.astro';
+
 const navigation = [
-  { label: 'Explore Services', href: '/explore-services' },
+  { label: 'Explore services', href: '/explore-services' },
   { label: 'Categories', href: '/categories' },
-  { label: 'How It Works', href: '/how-it-works' },
-  { label: 'For Businesses', href: '/for-businesses' },
+  { label: 'How it works', href: '/how-it-works' },
+  { label: 'For businesses', href: '/for-businesses' },
   { label: 'Why Slotitize', href: '/why-slotitize' },
 ];
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const bookingFlow = ['/explore-services', '/search-results', '/business-profile', '/slot-selection', '/checkout', '/confirmation'];
+const bookingFlow = ['/explore-services', '/search-results', '/slot-selection', '/checkout', '/confirmation'];
 const isActive = (href: string) => href === '/explore-services'
-  ? bookingFlow.includes(currentPath)
+  ? bookingFlow.includes(currentPath) || currentPath.startsWith('/business/')
   : currentPath === href;
 ---
 
 <header class="site-header">
-  <div class="nav-shell">
-    <a class="brand" href="/" aria-label="Slotitize home">Sloti<span>tize.</span></a>
+  <div class="nav-shell page-shell">
+    <a class="brand" href="/" aria-label="Slotitize home">Slotitize.</a>
     <nav class="desktop-nav" aria-label="Main navigation">
-      {navigation.map((item) => <a class:list={{ active: isActive(item.href) }} href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
+      {navigation.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
     </nav>
     <div class="nav-actions">
-      <a class:list={['button button-outline', currentPath === '/login' && 'active']} href="/login">Login</a>
-      <a class:list={['button button-blue', currentPath === '/register' && 'active']} href="/register">Sign Up</a>
+      <a class="button button-outline" href="/login">Log in</a>
+      <a class="button button-blue" href="/register">Sign up</a>
     </div>
     <button class="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-navigation">
       <span></span><span></span><span></span>
@@ -33,17 +35,15 @@ const isActive = (href: string) => href === '/explore-services'
 
   <aside class="mobile-drawer" id="mobile-navigation" aria-hidden="true" aria-label="Mobile navigation">
     <div class="mobile-drawer-header">
-      <a class="brand" href="/" aria-label="Slotitize home">Sloti<span>tize.</span></a>
-      <button class="drawer-close" type="button" aria-label="Close navigation menu"><span></span><span></span></button>
+      <a class="brand" href="/" aria-label="Slotitize home">Slotitize.</a>
+      <button class="drawer-close" type="button" aria-label="Close navigation menu"><Icon name="plus" size={24} /></button>
     </div>
     <nav class="mobile-nav" aria-label="Mobile navigation links">
-      {navigation.map((item, index) => (
-        <a class:list={{ active: isActive(item.href) }} href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} style={`--nav-item-index:${index}`}>{item.label}<span aria-hidden="true">&#8594;</span></a>
-      ))}
+      {navigation.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}<Icon name="arrow" size={20} /></a>)}
     </nav>
     <div class="mobile-nav-actions">
-      <a class="button button-outline" href="/login">Login</a>
-      <a class="button button-blue" href="/register">Sign Up</a>
+      <a class="button button-outline" href="/login">Log in</a>
+      <a class="button button-blue" href="/register">Sign up</a>
     </div>
   </aside>
 </header>
@@ -53,27 +53,67 @@ const isActive = (href: string) => href === '/explore-services'
   const closeButton = document.querySelector<HTMLButtonElement>('.drawer-close');
   const backdrop = document.querySelector<HTMLButtonElement>('.nav-backdrop');
   const drawer = document.querySelector<HTMLElement>('.mobile-drawer');
-  const drawerLinks = drawer?.querySelectorAll<HTMLAnchorElement>('a');
 
   const setMenu = (open: boolean) => {
     document.body.classList.toggle('nav-drawer-open', open);
     menuButton?.setAttribute('aria-expanded', String(open));
-    menuButton?.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
     drawer?.setAttribute('aria-hidden', String(!open));
-    if (open) window.setTimeout(() => closeButton?.focus(), 250);
-    else if (document.activeElement === closeButton) menuButton?.focus();
+    if (open) window.setTimeout(() => closeButton?.focus(), 60);
+    else if (drawer?.contains(document.activeElement)) menuButton?.focus();
   };
 
-  menuButton?.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+  menuButton?.addEventListener('click', () => setMenu(true));
   closeButton?.addEventListener('click', () => setMenu(false));
   backdrop?.addEventListener('click', () => setMenu(false));
-  drawerLinks?.forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  drawer?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') setMenu(false);
+    if (!document.body.classList.contains('nav-drawer-open') || !drawer) return;
+    if (event.key === 'Escape') setMenu(false);
+    if (event.key !== 'Tab') return;
+    // Keep Tab inside the open menu.
+    const stops = drawer.querySelectorAll<HTMLElement>('a, button');
+    const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement !== edge) return;
+    event.preventDefault();
+    (event.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
   });
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 1100 && menuButton?.getAttribute('aria-expanded') === 'true') setMenu(false);
-  });
+  window.matchMedia('(min-width: 1101px)').addEventListener('change', () => setMenu(false));
 </script>
 
+<style>
+  .site-header { position: fixed; z-index: 100; top: 20px; left: 0; width: 100%; pointer-events: none; }
+  .nav-shell { display: flex; min-height: 72px; align-items: center; padding: 0 14px 0 24px; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgb(8 20 50 / .08), 0 12px 32px rgb(8 20 50 / .12); pointer-events: auto; }
+  .brand { display: inline-flex; min-height: 44px; flex: none; align-items: center; color: var(--blue); font-size: 29px; font-weight: 600; letter-spacing: -.04em; }
+  .desktop-nav { display: flex; justify-content: center; gap: 4px; margin-inline: auto; }
+  .desktop-nav a { display: flex; min-height: 44px; align-items: center; padding-inline: 16px; border-radius: 10px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .desktop-nav a:hover { background: var(--soft); }
+  .desktop-nav a[aria-current] { color: var(--blue); background: #eaeeff; }
+  .nav-actions { display: flex; gap: 8px; }
+  .nav-actions .button { min-height: 44px; padding-inline: 18px; font-size: 15px; }
+  .menu-button { display: none; width: 44px; height: 44px; align-content: center; justify-items: center; gap: 5px; margin-left: auto; padding: 0; border: 0; border-radius: 10px; background: none; }
+  .menu-button span { width: 22px; height: 2px; border-radius: 2px; background: var(--ink); }
+  .nav-backdrop, .mobile-drawer { display: none; }
 
+  @media (max-width: 1100px) {
+    .site-header { top: 14px; }
+    .nav-shell { min-height: 64px; padding: 0 10px 0 20px; border-radius: 16px; }
+    .brand { font-size: 26px; }
+    .desktop-nav, .nav-actions { display: none; }
+    .menu-button { display: grid; }
+    .nav-backdrop { position: fixed; z-index: 110; inset: 0; display: block; border: 0; background: rgb(8 15 34 / .55); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+    .mobile-drawer { position: fixed; z-index: 120; top: 0; right: 0; display: flex; width: min(400px, 100%); height: 100dvh; flex-direction: column; padding: 24px; overflow-y: auto; background: #fff; translate: 100% 0; visibility: hidden; pointer-events: auto; transition: translate .3s var(--ease), visibility .3s; }
+    .mobile-drawer-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .drawer-close { display: grid; width: 44px; height: 44px; place-items: center; margin-right: -10px; padding: 0; border: 0; border-radius: 10px; color: var(--ink); background: none; }
+    .drawer-close :global(svg) { rotate: 45deg; }
+    .mobile-nav a { display: flex; min-height: 60px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); font-size: 20px; font-weight: 500; letter-spacing: -.015em; }
+    .mobile-nav a[aria-current] { color: var(--blue); }
+    .mobile-nav :global(svg) { color: var(--blue); }
+    .mobile-nav-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 28px; }
+    :global(.nav-drawer-open) { overflow: hidden; }
+    :global(.nav-drawer-open) .nav-backdrop { opacity: 1; visibility: visible; pointer-events: auto; }
+    :global(.nav-drawer-open) .mobile-drawer { translate: 0; visibility: visible; }
+  }
+  @media (max-width: 520px) {
+    .mobile-drawer { width: 100%; padding: 18px 16px 24px; }
+  }
+</style>

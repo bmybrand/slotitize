@@ -1,0 +1,18 @@
+---
+interface Props { name: string; label: string; detail?: string; checked?: boolean }
+const { name, label, detail, checked = false } = Astro.props;
+---
+
+<label class="toggle-row">
+	<span><strong>{label}</strong>{detail && <small>{detail}</small>}</span>
+	<input class="toggle" type="checkbox" role="switch" name={name} checked={checked} />
+</label>
+
+<style>
+	.toggle-row { display: flex; min-height: 64px; align-items: center; justify-content: space-between; gap: 20px; padding-block: 14px; cursor: pointer; }
+	.toggle-row:first-child { margin-top: -14px; }
+	.toggle-row + .toggle-row { border-top: 1px solid var(--line); }
+	strong, small { display: block; }
+	strong { font-size: 16px; font-weight: 500; }
+	small { margin-top: 2px; color: var(--muted); font-size: 14px; }
+</style>

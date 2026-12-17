@@ -1,37 +1,57 @@
 ---
-const rows = [
-	['Riverside Home Services', 'Home Services', 'Riverside, CA', 'Mar 31, 2025', 'Pending approval', 'Review'],
-	['Glow Beauty Studio', 'Beauty & Wellness', 'Austin, TX', 'Mar 30, 2025', 'Active', 'View'],
-	['Precision Auto Care', 'Auto Services', 'Plano, TX', 'Mar 29, 2025', 'Active', 'View'],
-	['City Paws Grooming', 'Pet Care', 'Seattle, WA', 'Mar 28, 2025', 'Pending approval', 'Review'],
-	['Fresh Start Cleaning', 'Cleaning Services', 'Denver, CO', 'Mar 27, 2025', 'Requires action', 'Resolve'],
-];
+import Day from '../Day.astro';
+import Icon from './Icon.astro';
+import { registrations } from '../../data/admin';
+
+const tone: Record<string, string> = { 'Pending approval': 'wait', 'Requires action': 'alert' };
 ---
 
-<section class="business-table-panel">
-	<div class="table-heading"><div><h2>Recent business registrations</h2><p>Latest businesses that have signed up on Slotitize.</p></div><a href="#">View all businesses&nbsp; →</a></div>
-	<div class="table-scroll">
+<section class="dash-card" id="businesses">
+	<div class="dash-head">
+		<div><h2>Recent business registrations</h2><p class="lead">The newest businesses on Slotitize</p></div>
+		<a class="text-link" href="/admin-dashboard/businesses">View all <Icon name="right" size={18} /></a>
+	</div>
+	<div data-group>
 		<table>
-			<thead><tr><th>Business name</th><th>Category</th><th>Location</th><th>Date registered</th><th>Status</th><th>Action</th><th></th></tr></thead>
-			<tbody>{rows.map((row, index) => <tr><td>{row[0]}</td><td><span class:list={['category', `category-${index}`]}>{row[1]}</span></td><td>{row[2]}</td><td>{row[3]}</td><td><span class:list={['status', { pending: row[4] === 'Pending approval', active: row[4] === 'Active', action: row[4] === 'Requires action' }]}>{row[4]}</span></td><td><button type="button">{row[5]}</button></td><td>•••</td></tr>)}</tbody>
+			<thead><tr><th scope="col">Business</th><th scope="col">Category</th><th scope="col">Area</th><th scope="col">Registered</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+			<tbody>
+				{registrations.map((row) => (
+					<tr data-item>
+						<th scope="row">{row.name}</th>
+						<td class="category">{row.category}</td>
+						<td class="area">{row.location}</td>
+						<td class="date"><Day from={row.from} format="day" /></td>
+						<td class="state"><span class:list={['pill', tone[row.status]]}>{row.status}</span></td>
+						<td class="go"><a href={row.slug ? `/business/${row.slug}` : `/admin-dashboard/businesses?q=${encodeURIComponent(row.name)}`} aria-label={`${row.action} ${row.name}`}>{row.action}</a></td>
+					</tr>
+				))}
+			</tbody>
 		</table>
+		<p class="empty" data-empty hidden>No businesses match your search.</p>
 	</div>
 </section>
 
 <style>
-	.business-table-panel { min-width: 0; padding: 16px; border: 1px solid var(--admin-outline); border-radius: 16px; }
-	.table-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-	h2, p { margin: 0; } h2 { font-size: 18px; font-weight: 500; } p { margin-top: 5px; color: var(--dash-muted); font-size: 12px; }
-	.table-heading a { padding: 9px 14px; border: 1px solid #7799ff; border-radius: 8px; color: var(--dash-confirmed-text); font-size: 12px; text-decoration: none; white-space: nowrap; }
-	.table-scroll { overflow-x: auto; margin-top: 18px; }
-	table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: 11px; }
-	thead { background: var(--dash-surface); }
-	th { padding: 10px; text-align: left; font-weight: 500; }
-	td { padding: 8px 10px; border-bottom: 1px solid var(--admin-outline); color: var(--dash-muted); white-space: nowrap; }
-	.category, .status { display: inline-flex; padding: 5px 9px; border-radius: 5px; }
-	.category { color: var(--dash-muted); background: var(--dash-confirmed-bg); }
-	.category-1 { color: #c1a9ff; background: #4c397b; } .category-3 { color: #f0ca72; background: #65551d; }
-	.status.pending { color: #715e19; background: #f8e9ad; } .status.active { color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); } .status.action { color: #efaaa4; background: #692622; }
-	td button { min-width: 60px; min-height: 28px; border: 1px solid var(--admin-outline); border-radius: 6px; color: var(--dash-confirmed-text); background: transparent; cursor: pointer; }
-	@media (prefers-color-scheme: dark) { .status.pending { color: #efca67; background: #69591f; } }
+	#businesses { scroll-margin-top: 20px; }
+	table { width: 100%; margin-top: 22px; border-collapse: collapse; font-size: 15px; }
+	thead th { padding: 0 12px 12px 0; color: var(--muted); font-size: 14px; font-weight: 500; text-align: left; white-space: nowrap; }
+	tbody :is(th, td) { height: 60px; padding: 0 12px 0 0; border-top: 1px solid var(--line); text-align: left; }
+	tbody th { font-weight: 600; letter-spacing: -.01em; }
+	td { color: var(--muted); white-space: nowrap; }
+	tr > :last-child { padding-right: 0; text-align: right; }
+	.go a { display: inline-flex; min-width: 76px; min-height: 36px; align-items: center; justify-content: center; border: 1px solid var(--field); border-radius: 10px; color: var(--ink); font-size: 14px; font-weight: 600; }
+	.go a:hover { border-color: var(--blue); background: var(--blue); color: #fff; }
+	.empty { margin-top: 16px !important; }
+	@media (min-width: 1151px) and (max-width: 1360px) { thead th:nth-child(3), .area { display: none; } }
+	@media (max-width: 1100px), (pointer: coarse) { .go a { min-height: 44px; } }
+	@media (max-width: 900px) { thead th:nth-child(3), .area { display: none; } }
+	@media (max-width: 780px) {
+		thead { display: none; }
+		table, tbody { display: block; }
+		tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding-block: 16px; border-top: 1px solid var(--line); }
+		tbody :is(th, td) { height: auto; padding: 0; border: 0; text-align: left; }
+		.state { grid-row: 1; grid-column: 2; justify-self: end; }
+		.category, .area, .date { grid-column: 1; font-size: 14px; }
+		.go { grid-row: 2 / span 2; grid-column: 2; margin-top: 6px; }
+	}
 </style>

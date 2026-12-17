@@ -4,40 +4,39 @@ interface Props {
 	status: 'confirmed' | 'available' | 'blocked';
 	title: string;
 	service: string;
+	duration: string;
+	id?: string;
 }
 
-const { time, status, title, service } = Astro.props;
+const { time, status, title, service, duration, id } = Astro.props;
 const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
 ---
 
-<article class="list-appointment" data-appointment data-status={status}>
+<article class:list={['row', status]} data-item data-id={id} data-status={status}>
 	<time>{time}</time>
-	<div class:list={['list-appointment__card', `list-appointment__card--${status}`]}>
-		<div>
-			<h3>{title}</h3>
-			<p>{service}</p>
-		</div>
-		<span>{statusLabel}</span>
+	<div>
+		<span class="what"><h3>{title}</h3><p>{service}</p></span>
+		<span class="length">{duration}</span>
+		<span class="status">{statusLabel}</span>
 	</div>
 </article>
 
 <style>
-	.list-appointment { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 18px; }
-	time { color: var(--dash-muted); font-size: 15px; white-space: nowrap; }
-	.list-appointment__card { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 22px; border-left: 5px solid; border-radius: 5px 12px 12px 5px; }
-	.list-appointment__card--confirmed { border-color: #2852ff; background: var(--dash-confirmed-bg); }
-	.list-appointment__card--available { border-color: #26a660; background: var(--dash-available-bg); }
-	.list-appointment__card--blocked { border-color: #7b879e; background: var(--dash-blocked-bg); }
-	h3, p { margin: 0; }
-	h3 { color: var(--dash-text); font-size: 15px; font-weight: 500; }
-	p { margin-top: 4px; color: var(--dash-muted); font-size: 13px; }
-	.list-appointment__card > span { font-size: 13px; }
-	.list-appointment__card--confirmed > span { color: var(--dash-confirmed-text); }
-	.list-appointment__card--available > span { color: var(--dash-available-text); }
-	.list-appointment__card--blocked > span { color: var(--dash-blocked-text); }
-	@media (max-width: 620px) {
-		.list-appointment { grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
-		.list-appointment__card { min-height: 64px; padding: 10px 12px; }
-		.list-appointment__card > span { display: none; }
+	.row { --bar: var(--blue); --fill: var(--tint); --text: var(--blue-text); display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 16px; }
+	.row.available { --bar: #23a065; --fill: var(--ok-tint); --text: var(--ok); }
+	.row.blocked { --bar: #8a96ad; --fill: var(--off-tint); --text: var(--muted); }
+	time { color: var(--muted); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.row > div { position: relative; display: grid; min-height: 72px; grid-template-columns: minmax(0, 1fr) 80px 92px; align-items: center; gap: 16px; padding: 12px 20px 12px 24px; overflow: hidden; border-radius: 14px; background: var(--fill); }
+	.row > div::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--bar); }
+	h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+	p { margin-top: 3px !important; color: var(--muted); font-size: 14px; }
+	.length { color: var(--muted); font-size: 14px; text-align: right; }
+	.status { color: var(--text); font-size: 14px; font-weight: 600; text-align: right; }
+	@media (max-width: 700px) {
+		.row { grid-template-columns: 70px minmax(0, 1fr); gap: 10px; }
+		time { font-size: 14px; }
+		.row > div { min-height: 68px; grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px 12px 18px; }
+		.length { display: none; }
+		.status { font-size: 13px; }
 	}
 </style>

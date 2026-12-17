@@ -1,0 +1,63 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import Dialog from '../../components/dashboard/Dialog.astro';
+import FormField from '../../components/auth/FormField.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { tickets } from '../../data/admin-lists';
+
+const rows = tickets.map(({ id, subject, author, who, topic, from, status }) => ({
+	id, status, name: `“${subject}”`,
+	cells: [{ title: subject, detail: `${author}, ${who.toLowerCase()}` }, topic, { day: from }],
+}));
+---
+
+<Workspace workspace="admin" title="Support" lead="Questions from customers and businesses." search="Search requests">
+	<DataTable
+		list="tickets" label="Requests" columns={['Request', 'Topic', 'Received']} rows={rows} empty="No requests here." open="Read"
+		tabs={[['open', 'Open', 'open'], ['waiting', 'Waiting for reply', 'waiting'], ['solved', 'Solved', 'solved'], ['all', 'All']]}
+		statuses={{
+			open: { label: 'Open', moves: [['Solve', 'solved', 'solved']] },
+			waiting: { label: 'Waiting for reply', tone: 'wait', moves: [['Solve', 'solved', 'solved']] },
+			solved: { label: 'Solved', tone: 'ok', moves: [['Reopen', 'open', 'opened again']] },
+		}}
+	/>
+	<Dialog id="ticket" title="Request">
+		<p class="from" data-field="from"></p>
+		<blockquote data-field="message"></blockquote>
+		<form>
+			<FormField id="reply" label="Your reply"><textarea id="reply" name="reply" maxlength="1000" required></textarea></FormField>
+			<div class="form-end"><button class="button button-outline" type="button" data-close>Close</button><button class="button button-blue" type="submit">Send reply</button></div>
+		</form>
+	</Dialog>
+</Workspace>
+
+<script>
+	import { toast } from '../../components/dashboard/toast';
+	import { tickets } from '../../data/admin-lists';
+	import { dayText } from '../../data/dates';
+
+	const dialog = document.querySelector<HTMLDialogElement>('#ticket')!;
+	const form = dialog.querySelector('form')!;
+	let author = '';
+
+	document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((button) => button.addEventListener('click', () => {
+		const ticket = tickets.find(({ id }) => id === button.dataset.open)!;
+		author = ticket.author;
+		dialog.querySelector('h2')!.textContent = ticket.subject;
+		dialog.querySelector('[data-field="from"]')!.textContent = `${ticket.author}, ${ticket.who.toLowerCase()}, ${dayText(ticket.from, 'day')}`;
+		dialog.querySelector('[data-field="message"]')!.textContent = ticket.message;
+		form.reset();
+		dialog.showModal();
+	}));
+	// There is no server yet: the reply is not sent anywhere.
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		dialog.close();
+		toast(`Reply to ${author} sent`);
+	});
+</script>
+
+<style>
+	.from { margin-top: -12px !important; color: var(--muted); font-size: 15px; }
+	blockquote { margin: 16px 0 20px; padding: 16px 18px; border-radius: 14px; background: var(--soft); font-size: 16px; line-height: 1.5; }
+</style>

@@ -1,0 +1,149 @@
+---
+import Icon from './Icon.astro';
+import { workspaces, type WorkspaceName } from '../../data/workspaces';
+
+interface Props { workspace: WorkspaceName }
+const { workspace } = Astro.props;
+const current = Astro.url.pathname.replace(/(\.html|\/)$/, '');
+const { home, title, items, account: [initials, name, detail] } = workspaces[workspace];
+---
+
+<aside class:list={['sidebar', { dark: workspace === 'business' }]} id="sidebar" aria-label={title}>
+	<div class="brand-row">
+		<a class="brand" href={home} aria-label="Slotitize dashboard">
+			<span class="mark"><svg viewBox="0 0 440 354" width="20" aria-hidden="true"><path fill="currentColor" d="M97 0C58 29 26 67 5 107C2 114 0 122 0 130C0 156 21 176.5 46 176.5H145C176 177.5 197 190 197 214C197 233 189 251 179 266C155 304 124 333 84 354H342C382 325 414 284 435 244C438 237 440 229 440 221C440 197 419 176.5 393 176.5H317C272 174 243 158 243 132C243 118 250 103 259 89C283 51 317 21 355 0Z" /></svg></span>
+			<span class="word">Slotitize.</span>
+		</a>
+		<button class="collapse" type="button" aria-label="Collapse menu" aria-expanded="true" aria-controls="sidebar"><Icon name="panel" size={20} /></button>
+	</div>
+	<p class="title">{title}</p>
+	<nav aria-label={`${title} pages`}>
+		{items.map(([label, icon, href]) => (
+			<a href={href} title={label} aria-current={href === current ? 'page' : undefined}><Icon name={icon} size={20} /><span>{label}</span></a>
+		))}
+	</nav>
+	<div class="bottom">
+		<a href="/" title="Log out"><Icon name="logout" size={20} /><span>Log out</span></a>
+		<div class="account">
+			<span class="avatar" aria-hidden="true">{initials}</span>
+			<span class="who"><strong>{name}</strong><small>{detail}</small></span>
+		</div>
+	</div>
+</aside>
+<button class="backdrop" type="button" aria-label="Close menu" tabindex="-1"></button>
+
+<nav class="tabbar" aria-label="Quick menu">
+	{items.slice(0, 4).map(([label, icon, href, short]) => (
+		<a href={href} aria-current={href === current ? 'page' : undefined}><Icon name={icon} size={22} /><span>{short ?? label}</span></a>
+	))}
+	<button type="button" data-open-menu aria-expanded="false" aria-controls="sidebar"><Icon name="menu" size={22} /><span>More</span></button>
+</nav>
+
+<script>
+	const root = document.documentElement;
+	const sidebar = document.querySelector<HTMLElement>('#sidebar');
+	const collapse = document.querySelector<HTMLButtonElement>('.collapse');
+	const more = document.querySelector<HTMLButtonElement>('[data-open-menu]');
+	const small = window.matchMedia('(max-width: 1100px)');
+
+	// Wide screens: the menu narrows to icons and stays that way. Small screens: it slides in over the page.
+	const sync = () => {
+		const open = small.matches ? root.classList.contains('menu-open') : !root.classList.contains('menu-narrow');
+		collapse?.setAttribute('aria-expanded', String(open));
+		collapse?.setAttribute('aria-label', open ? 'Collapse menu' : 'Expand menu');
+		more?.setAttribute('aria-expanded', String(open));
+	};
+	const close = () => {
+		if (!root.classList.contains('menu-open')) return;
+		root.classList.remove('menu-open');
+		sync();
+		if (sidebar?.contains(document.activeElement)) (more?.offsetParent ? more : collapse)?.focus();
+	};
+
+	if (localStorage.getItem('slotitize-menu') === 'narrow') root.classList.add('menu-narrow');
+	sync();
+
+	collapse?.addEventListener('click', () => {
+		if (small.matches) {
+			if (root.classList.contains('menu-open')) return close();
+			root.classList.add('menu-open');
+		} else {
+			localStorage.setItem('slotitize-menu', root.classList.toggle('menu-narrow') ? 'narrow' : 'wide');
+		}
+		sync();
+	});
+	more?.addEventListener('click', () => {
+		root.classList.add('menu-open');
+		sync();
+		window.setTimeout(() => collapse?.focus(), 60);
+	});
+	document.querySelector('.backdrop')?.addEventListener('click', close);
+	sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
+	small.addEventListener('change', () => { root.classList.remove('menu-open'); sync(); });
+	document.addEventListener('keydown', (event) => {
+		if (!root.classList.contains('menu-open') || !sidebar) return;
+		if (event.key === 'Escape') close();
+		if (event.key !== 'Tab') return;
+		const stops = sidebar.querySelectorAll<HTMLElement>('a, button');
+		const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+		if (document.activeElement !== edge) return;
+		event.preventDefault();
+		(event.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
+	});
+</script>
+
+<style>
+	.sidebar { --side-text: var(--muted); --side-strong: var(--ink); --side-hover: var(--soft); --side-on: var(--tint); --side-on-text: var(--blue-text); --side-line: var(--line); --logo: var(--blue-text); --tile: var(--blue); --tile-mark: #fff;
+		position: sticky; z-index: 40; top: 12px; display: flex; width: 252px; height: calc(100dvh - 24px); flex: none; flex-direction: column; padding: 18px 14px 14px; overflow: hidden auto; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--side-text); container-type: inline-size; }
+	.sidebar.dark { --side-text: #c6cfe3; --side-strong: #fff; --side-hover: rgb(255 255 255 / .07); --side-on: var(--blue); --side-on-text: #fff; --side-line: #2b3858; --logo: #fff; --tile: var(--lime); --tile-mark: var(--navy); border-color: var(--navy); background: var(--navy); }
+	.brand-row { display: flex; min-height: 40px; align-items: center; justify-content: space-between; padding-left: 4px; }
+	.brand { display: flex; align-items: center; gap: 10px; color: var(--logo); font-size: 25px; font-weight: 600; letter-spacing: -.04em; }
+	.mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 10px; background: var(--tile); color: var(--tile-mark); }
+	.collapse { display: grid; width: 40px; height: 40px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; }
+	.collapse:hover { background: var(--side-hover); color: var(--side-strong); }
+	.title { margin: 24px 14px 8px; font-size: 13px; white-space: nowrap; }
+	nav:not(.tabbar) { display: grid; gap: 2px; }
+	.sidebar a:not(.brand) { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 0 14px; border-radius: 11px; font-size: 15px; font-weight: 500; white-space: nowrap; }
+	.sidebar a:not(.brand):hover { background: var(--side-hover); color: var(--side-strong); }
+	.sidebar a[aria-current] { background: var(--side-on) !important; color: var(--side-on-text) !important; }
+	.sidebar :global(svg) { flex: none; }
+	.bottom { margin-top: auto; padding-top: 16px; }
+	.account { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 16px 4px 2px; border-top: 1px solid var(--side-line); }
+	.avatar { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 11px; background: var(--tile); color: var(--tile-mark); font-size: 14px; font-weight: 600; }
+	.who { min-width: 0; }
+	.who :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.who strong { color: var(--side-strong); font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+	.who small { margin-top: 2px; font-size: 13px; }
+	.backdrop, .tabbar { display: none; }
+
+	/* Too narrow for words: icons only, names stay for screen readers. */
+	@container (max-width: 120px) {
+		.brand-row { flex-direction: column; gap: 12px; padding: 0; }
+		.word, .title, .who { display: none; }
+		.sidebar a:not(.brand), a:not(.brand) { justify-content: center; padding: 0; }
+		a:not(.brand) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+		nav:not(.tabbar) { margin-top: 16px; }
+		.account { justify-content: center; padding-inline: 0; }
+	}
+	:global(.menu-narrow) .sidebar { width: 76px; }
+
+	@media (max-width: 1100px) {
+		.sidebar { width: 76px; }
+		.backdrop { position: fixed; z-index: 30; inset: 0; display: block; border: 0; background: rgb(8 15 34 / .55); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+		:global(.menu-open) { overflow: hidden; }
+		:global(.menu-open) .backdrop { opacity: 1; visibility: visible; }
+		:global(.menu-open) .sidebar { position: fixed; top: 12px; left: 12px; width: 272px; }
+		:global(.menu-open) body { padding-left: 0; }
+	}
+	@media (min-width: 701px) and (max-width: 1100px) {
+		:global(.menu-open .dash-main) { margin-left: 88px; }
+	}
+	@media (max-width: 700px) {
+		.sidebar, :global(.menu-narrow) .sidebar, :global(.menu-open) .sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; border-radius: 0 18px 18px 0; translate: -102% 0; visibility: hidden; transition: translate .3s var(--ease), visibility .3s; }
+		:global(.menu-open) .sidebar { translate: 0; visibility: visible; }
+		.collapse { width: 44px; height: 44px; }
+		.tabbar { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
+		.tabbar :is(a, button) { display: grid; min-width: 0; min-height: 52px; align-content: center; justify-items: center; gap: 4px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 12px; font-weight: 500; }
+		.tabbar a[aria-current] { color: var(--blue-text); }
+	}
+</style>

@@ -1,16 +1,51 @@
 ---
+import BrandLogo from './BrandLogo.astro';
 import PromoPanel from './PromoPanel.astro';
+
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
 ---
 
-<main class="auth-page">
-	<div class="auth-page__form">
-		<slot />
-	</div>
+<main class="auth">
+	<section aria-labelledby="auth-title">
+		<BrandLogo />
+		<div class="body">
+			<h1 id="auth-title">{title}</h1>
+			<p id="auth-description">{description}</p>
+			<slot />
+		</div>
+		<small>© 2026 Slotitize. All rights reserved.</small>
+	</section>
 	<PromoPanel />
 </main>
 
 <style>
-	.auth-page__form {
-		min-width: 0;
+	.auth { display: grid; min-height: 100dvh; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px; background: var(--panel); }
+	section { display: flex; min-width: 0; flex-direction: column; padding: 20px 28px 12px; }
+	.body { width: min(460px, 100%); margin: auto; padding-block: 32px; }
+	h1 { margin: 0; font-size: 38px; font-weight: 600; line-height: 1.15; letter-spacing: -.03em; }
+	p { margin: 8px 0 28px; color: var(--muted); font-size: 17px; line-height: 1.5; }
+	small { color: var(--muted); font-size: 14px; }
+
+	.body :global(form) { display: grid; gap: 18px; }
+	.body :global(form [hidden]) { display: none; }
+	.body :global(.pair) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+	.body :global(.stack) { display: grid; gap: 18px; }
+	.body :global(.button) { width: 100%; min-height: 52px; gap: 10px; font-size: 16px; }
+	.body :global(.other) { margin: 24px 0 0; color: var(--muted); font-size: 16px; text-align: center; }
+	.body :global(.other a) { color: var(--blue-text); font-weight: 600; }
+	.body :global(.other a:hover) { text-decoration: underline; text-underline-offset: 3px; }
+
+	@media (max-width: 960px) {
+		.auth { grid-template-columns: minmax(0, 1fr); }
+		section { padding: 12px 12px 20px; }
+		.body { padding-block: 40px; }
+	}
+	@media (max-width: 520px) {
+		.auth { padding: 8px; }
+		section { padding: 12px 8px 20px; }
+		h1 { font-size: 31px; }
+		p { margin-bottom: 24px; font-size: 16px; }
+		.body :global(.pair) { gap: 10px; }
 	}
 </style>

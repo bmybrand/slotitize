@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import type { Service } from '../../data/marketplace';
+
+// Without a service this is the empty row that the page's script fills in.
+interface Props { service?: Service }
+const { service } = Astro.props;
+---
+
+<article data-item>
+	<div class="text"><h2>{service?.name}</h2><p>{service?.description}</p></div>
+	<span class="length"><Icon name="clock" size={18} /><span>{service?.duration}</span></span>
+	<strong>{service?.price}</strong>
+	<label class="bookable"><span>Bookable</span><input class="toggle" type="checkbox" role="switch" checked aria-label={service && `${service.name} can be booked`} /></label>
+	<button class="small-button" type="button" data-edit aria-label={service && `Edit ${service.name}`}><Icon name="pencil" size={18} />Edit</button>
+</article>
+
+<style>
+	article { display: grid; grid-template-columns: minmax(0, 1fr) 96px 72px auto auto; align-items: center; gap: 24px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; }
+	article:hover { border-color: var(--field); }
+	h2 { font-size: 18px !important; letter-spacing: -.012em !important; }
+	.text p { margin-top: 4px; color: var(--muted); font-size: 15px; }
+	.length { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 15px; white-space: nowrap; }
+	strong { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+	.off :is(h2, strong) { color: var(--muted); }
+	.bookable { display: flex; min-height: 44px; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; cursor: pointer; }
+	@media (max-width: 900px) {
+		article { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px 20px; padding: 16px; }
+		.text { grid-column: 1 / -1; }
+		.length { grid-row: 2; }
+		.bookable { grid-column: 1 / 3; }
+		article strong { justify-self: end; grid-column: 3; }
+	}
+</style>

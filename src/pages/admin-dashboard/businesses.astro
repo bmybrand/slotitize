@@ -1,0 +1,24 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { businesses } from '../../data/admin-lists';
+
+const rows = businesses.map(({ id, name, slug, area, category, from, status }) => ({
+	id, name, status,
+	cells: [{ title: name, detail: area, href: slug && `/business/${slug}` }, category, { day: from }],
+}));
+---
+
+<Workspace workspace="admin" title="Businesses" lead="Every business on Slotitize, the newest first." search="Search businesses">
+	<DataTable
+		list="businesses" label="Businesses" columns={['Business', 'Category', 'Registered']} rows={rows} empty="No businesses match."
+		tabs={[['all', 'All'], ['active', 'Active', 'active'], ['pending', 'Pending approval', 'pending'], ['action', 'Requires action', 'action'], ['paused', 'Paused', 'paused declined']]}
+		statuses={{
+			active: { label: 'Active', moves: [['Pause', 'paused', 'paused']] },
+			pending: { label: 'Pending approval', tone: 'wait', moves: [['Decline', 'declined', 'declined'], ['Approve', 'active', 'approved']] },
+			action: { label: 'Requires action', tone: 'alert', moves: [['Resolve', 'active', 'resolved and active']] },
+			paused: { label: 'Paused', tone: 'off', moves: [['Reactivate', 'active', 'active again']] },
+			declined: { label: 'Declined', tone: 'off', moves: [['Approve', 'active', 'approved']] },
+		}}
+	/>
+</Workspace>

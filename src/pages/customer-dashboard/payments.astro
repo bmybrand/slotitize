@@ -1,0 +1,66 @@
+---
+import DataTable from '../../components/dashboard/DataTable.astro';
+import Dialog from '../../components/dashboard/Dialog.astro';
+import MetricCard from '../../components/dashboard/MetricCard.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { payments } from '../../data/customer';
+import { pageUrl } from '../../data/marketplace';
+import { amount, dollars } from '../../data/text';
+
+const total = payments.reduce((sum, { price }) => sum + amount(price), 0);
+const rows = payments.map(({ id, business, service, from, method, price }) => ({
+	id, name: business.name, status: 'paid',
+	cells: [{ title: business.name, detail: service, image: business.image, href: pageUrl(business) }, { day: from }, method, price],
+}));
+---
+
+<Workspace workspace="customer" title="Payment history" lead="What you paid, with a receipt for every visit." search="Search your payments">
+	<div class="metrics">
+		<MetricCard label="Spent in total" value={dollars(total)} icon="card" />
+		<MetricCard label="Paid visits" value={String(payments.length)} icon="bookings" />
+	</div>
+	<DataTable list="receipts" label="Payments" columns={['Business', 'Date', 'Paid with', 'Amount']} rows={rows} statuses={{ paid: { label: 'Paid', tone: 'ok' } }} empty="No payments match." open="Receipt" />
+	<Dialog id="receipt" title="Receipt">
+		<p class="from"><strong data-field="business"></strong><span data-field="location"></span></p>
+		<dl>
+			<div><dt>Receipt number</dt><dd data-field="id"></dd></div>
+			<div><dt>Date</dt><dd data-field="date"></dd></div>
+			<div><dt>Service</dt><dd data-field="service"></dd></div>
+			<div><dt>Paid with</dt><dd data-field="method"></dd></div>
+			<div class="total"><dt>Total</dt><dd data-field="price"></dd></div>
+		</dl>
+		<div class="form-end"><button class="button button-outline" type="button" data-print>Print</button><button class="button button-blue" type="button" data-close>Done</button></div>
+	</Dialog>
+</Workspace>
+
+<script>
+	import { payments } from '../../data/customer';
+	import { dayText } from '../../data/dates';
+
+	const dialog = document.querySelector<HTMLDialogElement>('#receipt')!;
+	document.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((button) => button.addEventListener('click', () => {
+		const { id, business, service, from, method, price } = payments.find((payment) => payment.id === button.dataset.open)!;
+		const fields = { id, business: business.name, location: business.location, date: dayText(from, 'year'), service, method, price };
+		Object.entries(fields).forEach(([name, value]) => { dialog.querySelector(`[data-field="${name}"]`)!.textContent = value; });
+		dialog.showModal();
+	}));
+	dialog.querySelector('[data-print]')!.addEventListener('click', () => window.print());
+</script>
+
+<style>
+	.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+	.from strong, .from span { display: block; }
+	.from strong { font-size: 18px; font-weight: 600; letter-spacing: -.012em; }
+	.from span { margin-top: 2px; color: var(--muted); font-size: 15px; }
+	dl { display: grid; margin: 16px 0 0; }
+	dl div { display: flex; justify-content: space-between; gap: 24px; padding-block: 12px; border-top: 1px solid var(--line); font-size: 16px; }
+	dt { color: var(--muted); }
+	dd { margin: 0; font-weight: 500; text-align: right; }
+	.total :is(dt, dd) { color: var(--ink); font-size: 20px; font-weight: 600; }
+	@media (max-width: 700px) { .metrics { gap: 10px; } }
+	@media print {
+		:global(body *) { visibility: hidden; }
+		:global(dialog[open]), :global(dialog[open] *) { visibility: visible; }
+		:global(dialog[open] button) { visibility: hidden; }
+	}
+</style>

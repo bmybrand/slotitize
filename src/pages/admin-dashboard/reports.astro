@@ -1,0 +1,126 @@
+---
+import Icon from '../../components/dashboard/Icon.astro';
+import MetricCard from '../../components/dashboard/MetricCard.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+import { metrics } from '../../data/admin';
+import { byCategory, topBusinesses, totalBookings } from '../../data/admin-lists';
+import { pageUrl } from '../../data/marketplace';
+
+const { bookings, value } = metrics(30);
+const most = byCategory[0].count;
+---
+
+<Workspace workspace="admin" title="Reports" lead="The last 30 days across Slotitize.">
+	<button slot="actions" class="button button-outline download" type="button" data-export="days"><Icon name="download" size={20} />Download daily figures</button>
+	<div class="metrics">
+		<MetricCard label="Total bookings" icon="calendar" {...bookings} />
+		<MetricCard label="Gross booking value" icon="card" {...value} />
+		<MetricCard label="Bookings per day" icon="reports" value={(totalBookings / 30).toFixed(1)} />
+	</div>
+	<div class="charts">
+		<section class="dash-card">
+			<div class="dash-head"><div><h2>Bookings by category</h2><p class="lead">Share of {totalBookings.toLocaleString('en-US')} bookings</p></div><button class="small-button square" type="button" data-export="categories" aria-label="Download bookings by category"><Icon name="download" size={18} /></button></div>
+			<table class="bars">
+				<thead class="sr-only"><tr><th scope="col">Category</th><th scope="col">Bookings</th><th scope="col">Share</th></tr></thead>
+				<tbody>
+					{byCategory.map(({ name, count }) => <tr><th scope="row">{name}</th><td class="bar"><i style={`--share:${count / most}`}></i><b>{count}</b></td><td>{((count / totalBookings) * 100).toFixed(0)}%</td></tr>)}
+				</tbody>
+			</table>
+		</section>
+		<section class="dash-card">
+			<h2>Busiest days</h2>
+			<p class="lead">Average bookings per weekday over the last four weeks</p>
+			<ol class="weekdays"></ol>
+		</section>
+	</div>
+	<section class="dash-card">
+		<div class="dash-head"><div><h2>Top businesses</h2><p class="lead">By bookings</p></div><button class="small-button square" type="button" data-export="businesses" aria-label="Download top businesses"><Icon name="download" size={18} /></button></div>
+		<table class="top">
+			<thead><tr><th scope="col">Business</th><th scope="col">Category</th><th scope="col">Rating</th><th scope="col">Bookings</th><th scope="col">Share</th></tr></thead>
+			<tbody>{topBusinesses.map(({ business, bookings }) => <tr><th scope="row"><a href={pageUrl(business)}>{business.name}</a></th><td>{business.group}</td><td>{business.rating}</td><td>{bookings}</td><td>{((bookings / totalBookings) * 100).toFixed(1)}%</td></tr>)}</tbody>
+		</table>
+	</section>
+</Workspace>
+
+<script>
+	import { daily } from '../../data/admin';
+	import { byCategory, topBusinesses } from '../../data/admin-lists';
+	import { dayFromNow } from '../../data/dates';
+
+	const days = daily.bookings.map((bookings, index) => ({ date: dayFromNow(index - daily.bookings.length + 1), bookings, value: daily.value[index] }));
+
+	// Four whole weeks, so every weekday counts four times.
+	const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((name, index) => {
+		const same = days.slice(-28).filter(({ date }) => date.getDay() === (index + 1) % 7);
+		return { name, average: same.reduce((sum, { bookings }) => sum + bookings, 0) / same.length };
+	});
+	const most = Math.max(...weekdays.map(({ average }) => average));
+	document.querySelector('.weekdays')!.replaceChildren(...weekdays.map(({ name, average }) => {
+		const item = document.createElement('li');
+		const bar = document.createElement('i');
+		bar.style.setProperty('--share', String(average / most));
+		item.classList.toggle('most', average === most);
+		const track = document.createElement('div');
+		track.append(Object.assign(document.createElement('b'), { textContent: average.toFixed(0) }), bar);
+		const label = document.createElement('span');
+		label.append(name.slice(0, 3), Object.assign(document.createElement('span'), { className: 'sr-only', textContent: `${name.slice(3)}, bookings on average` }));
+		item.append(track, label);
+		return item;
+	}));
+
+	const tables: Record<string, () => (string | number)[][]> = {
+		days: () => [['Date', 'Bookings', 'Value in dollars'], ...days.map(({ date, bookings, value }) => [`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`, bookings, value])],
+		categories: () => [['Category', 'Bookings'], ...byCategory.map(({ name, count }) => [name, count])],
+		businesses: () => [['Business', 'Category', 'Rating', 'Bookings'], ...topBusinesses.map(({ business, bookings }) => [business.name, business.group, business.rating, bookings])],
+	};
+	document.querySelectorAll<HTMLButtonElement>('[data-export]').forEach((button) => button.addEventListener('click', () => {
+		const name = button.dataset.export!;
+		const text = tables[name]().map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(',')).join('\r\n');
+		const link = document.createElement('a');
+		link.href = URL.createObjectURL(new Blob([`\ufeff${text}`], { type: 'text/csv' }));
+		link.download = `slotitize-${name}.csv`;
+		link.click();
+		URL.revokeObjectURL(link.href);
+	}));
+</script>
+
+<style>
+	.download { gap: 10px; }
+	.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+	.charts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-top: -12px; }
+	.charts + section { margin-top: -12px; }
+	.dash-head { align-items: flex-start; }
+	.dash-card { display: flex; flex-direction: column; }
+
+	table { width: 100%; border-collapse: collapse; font-size: 15px; }
+	.bars { margin-top: 16px; }
+	.bars :is(th, td) { height: 42px; padding: 0; text-align: left; }
+	.bars th { width: 136px; font-weight: 500; }
+	.bars td:last-child { width: 44px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+	.bar { white-space: nowrap; }
+	.bar i { display: inline-block; width: calc((100% - 44px) * var(--share)); height: 20px; border-radius: 0 4px 4px 0; background: var(--part-1); vertical-align: middle; }
+	.bar b { margin-left: 10px; font-weight: 600; font-variant-numeric: tabular-nums; vertical-align: middle; }
+
+	.weekdays { display: grid; min-height: 280px; flex: 1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+	.weekdays :global(li) { display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 14px; text-align: center; }
+	.weekdays :global(div) { display: flex; min-height: 0; flex: 1; flex-direction: column; justify-content: flex-end; border-bottom: 1px solid var(--line); }
+	.weekdays :global(b) { margin-bottom: 6px; color: var(--ink); font-size: 15px; font-weight: 600; }
+	.weekdays :global(i) { height: calc((100% - 28px) * var(--share)); flex: none; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--part-1) 38%, var(--panel)); }
+	.weekdays :global(.most i) { background: var(--part-1); }
+
+	.top { margin-top: 12px; }
+	.top :is(th, td) { height: 56px; padding: 0 16px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-weight: 400; text-align: left; }
+	.top thead th { height: 44px; border: 0; font-size: 14px; font-weight: 500; }
+	.top tbody th { color: var(--ink); font-weight: 600; letter-spacing: -.01em; }
+	.top a:hover { color: var(--blue-text); }
+	.top :is(th, td):nth-child(n + 4) { padding: 0; font-variant-numeric: tabular-nums; text-align: right; }
+	.top td:nth-child(n + 4) { color: var(--ink); }
+	@media (max-width: 1150px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+	@media (max-width: 1000px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metrics > :global(:first-child) { grid-column: 1 / -1; } }
+	@media (max-width: 700px) {
+		.metrics { gap: 10px; }
+		.bars th { width: 116px; }
+		.weekdays { min-height: 220px; gap: 8px; }
+		.top :is(th, td):nth-child(2), .top :is(th, td):nth-child(3) { display: none; }
+	}
+</style>

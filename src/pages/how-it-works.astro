@@ -1,30 +1,141 @@
 ---
+import Day from '../components/Day.astro';
+import Icon from '../components/home/Icon.astro';
+import Banner from '../components/marketplace/Banner.astro';
 import CustomerPage from '../components/marketplace/CustomerPage.astro';
+import { bookUrl, businesses } from '../data/marketplace';
+
+const steps = [
+  ['search', 'Tell us what you need', 'Search a service, choose your area and tell us when you’re free.', '“Massage tomorrow afternoon” works perfectly.'],
+  ['calendar', 'Compare real openings', 'See available times, prices, ratings and business details in one place.', 'The times you see are ready to book.'],
+  ['calendar-check', 'Choose and confirm', 'Pick the slot that fits, add your details and receive instant confirmation.', 'Your appointment stays in your dashboard.'],
+] as const;
+const openings = [['10:30 AM', businesses[0]], ['1:30 PM', businesses[1]], ['3:15 PM', businesses[2]]] as const;
+const points = ['Real appointment times', 'Clear prices and durations', 'Verified business information', 'Instant booking confirmation'];
 ---
 
 <CustomerPage title="How it works" description="See how Slotitize makes finding and booking local appointments easier.">
-  <section class="process-hero"><div class="page-shell"><div class="process-hero-copy"><span class="eyebrow">HOW SLOTITIZE WORKS</span><h1>From “I need it”<br />to <em>“it’s booked.”</em></h1><p>Start with the service and time you need. Slotitize shows real openings from trusted local businesses, so booking takes minutes—not tabs, calls or guesswork.</p><a class="button button-lime" href="/explore-services">Find an appointment</a></div><div class="process-hero-demo"><div class="demo-search"><img src="/icons/search.svg" alt="" /><span><small>LOOKING FOR</small><strong>Haircut near Austin</strong></span></div><div class="demo-result"><img src="/images/business/sunday-studio.jpg" alt="The Sunday Studio" /><span><small>NEXT AVAILABLE</small><strong>Today · 10:30 AM</strong><em>The Sunday Studio</em></span><b>✓</b></div><div class="demo-confirm"><span>BOOKED</span><strong>You’re all set.</strong><small>Confirmation sent instantly</small></div></div></div></section>
+  <section class="page-hero">
+    <div class="page-shell hero">
+      <div>
+        <span class="tag">How Slotitize works</span>
+        <h1>From “I need it” to <em>“it’s booked.”</em></h1>
+        <p class="intro">Start with the service and time you need. Slotitize shows real openings from trusted local businesses, so booking takes minutes. No tabs, calls or guesswork.</p>
+        <div class="actions"><a class="button button-lime" href="/explore-services">Find an appointment</a></div>
+      </div>
+      <div class="demo">
+        <div class="search"><span class="tile pale"><Icon name="search" size={24} /></span><div><small>Looking for</small><strong>Haircut near Austin</strong></div></div>
+        <div class="match"><img src="/images/home/sunday.webp" alt="" width="900" height="900" /><div><small>Next available</small><strong>Today at 10:30 AM</strong><span>The Sunday Studio</span></div><b><Icon name="check" size={20} /></b></div>
+        <div class="booked"><small>Booked</small><strong>You’re all set.</strong><span>Confirmation sent instantly</span></div>
+      </div>
+    </div>
+  </section>
 
-  <section class="section page-shell process-intro"><div class="section-heading"><div><span class="section-kicker">THREE SIMPLE STEPS</span><h2>Booking that starts with your time</h2><p>No phone tag. No opening ten different calendars.</p></div></div><div class="process-steps"><article><span>01</span><div class="process-icon"><img src="/icons/search.svg" alt="" /></div><h3>Tell us what you need</h3><p>Search a service, choose your area and tell us when you’re free.</p><small>“Massage tomorrow afternoon” works perfectly.</small></article><article><span>02</span><div class="process-icon"><img src="/icons/calendar.svg" alt="" /></div><h3>Compare real openings</h3><p>See available times, prices, ratings and business details in one place.</p><small>The times you see are ready to book.</small></article><article><span>03</span><div class="process-icon"><img src="/icons/check.svg" alt="" /></div><h3>Choose and confirm</h3><p>Pick the slot that fits, add your details and receive instant confirmation.</p><small>Your appointment stays in your dashboard.</small></article></div></section>
+  <section class="section page-shell">
+    <div class="section-heading" data-reveal><div><h2>Booking that starts with your time</h2><p>No phone tag. No opening ten different calendars.</p></div></div>
+    <ol class="steps" data-reveal>{steps.map(([icon, title, text, note], index) => <li class="card"><div><span class="tile"><Icon name={icon} size={24} /></span><span>Step {index + 1}</span></div><h3>{title}</h3><p>{text}</p><small>{note}</small></li>)}</ol>
+  </section>
 
-  <section class="availability-explainer"><div class="page-shell"><div class="availability-visual"><div class="week-strip"><span>MON<small>4</small></span><span>TUE<small>5</small></span><span class="active">WED<small>6</small></span><span>THU<small>7</small></span><span>FRI<small>8</small></span></div><div class="opening-list"><div><span>10:30 AM</span><strong>The Sunday Studio</strong><b>Available</b></div><div><span>12:00 PM</span><strong>Luma Wellness</strong><b>Available</b></div><div><span>2:30 PM</span><strong>Eastside Barber Co.</strong><b>Available</b></div></div></div><div class="availability-copy"><span class="eyebrow">AVAILABILITY FIRST</span><h2>See the opening before you fall in love with the business.</h2><p>Traditional directories make you choose a provider, visit their website and hunt for a time. Slotitize reverses that: start with when you’re available, then choose from businesses ready to welcome you.</p><ul><li>Real appointment times</li><li>Clear prices and durations</li><li>Verified business information</li><li>Instant booking confirmation</li></ul></div></div></section>
+  <section class="section tint">
+    <div class="page-shell explain">
+      <div class="day" data-reveal>
+        <div class="week">{Array.from({ length: 5 }, (_, index) => <span class:list={{ on: index === 0 }}>{index ? <Day from={index} format="weekday" /> : 'Today'}<strong><Day from={index} format="date" /></strong></span>)}</div>
+        {openings.map(([time, business]) => <a href={bookUrl(business, { time })}><time>{time}</time><img src={business.image} alt="" width="900" height="900" loading="lazy" /><span><strong>{business.name}</strong>{business.category}</span><em>Available</em></a>)}
+      </div>
+      <div data-reveal>
+        <span class="tag">Availability first</span>
+        <h2 class="big">See the opening before you fall in love with the business.</h2>
+        <p>Traditional directories make you choose a provider, visit their website and hunt for a time. Slotitize reverses that: start with when you’re available, then choose from businesses ready to welcome you.</p>
+        <ul>{points.map((point) => <li><Icon name="check" size={18} />{point}</li>)}</ul>
+      </div>
+    </div>
+  </section>
 
-  <section class="section page-shell process-choices"><div class="section-heading"><div><h2>Built for both sides of the appointment</h2><p>Less coordination for customers and businesses.</p></div></div><div><article class="customer-choice"><span>FOR CUSTOMERS</span><h3>Find the right time without the runaround.</h3><p>Browse, compare, save favorites and manage every appointment in one account.</p><a class="button button-blue" href="/explore-services">Explore services</a></article><article class="business-choice"><span>FOR BUSINESSES</span><h3>Turn open time into new opportunities.</h3><p>Show your availability, reach local customers and manage bookings from one workspace.</p><a class="button button-lime" href="/for-businesses">See business tools</a></article></div></section>
+  <section class="section page-shell last">
+    <div class="section-heading" data-reveal><div><h2>Built for both sides of the appointment</h2><p>Less coordination for customers and businesses.</p></div></div>
+    <div class="sides" data-reveal>
+      <article><span class="tag">For customers</span><h3>Find the right time without the runaround.</h3><p>Browse, compare, save favorites and manage every appointment in one account.</p><a class="button button-blue" href="/explore-services">Explore services</a></article>
+      <article><span class="tag">For businesses</span><h3>Turn open time into new opportunities.</h3><p>Show your availability, reach local customers and manage bookings from one workspace.</p><a class="button button-lime" href="/for-businesses">See business tools</a></article>
+    </div>
+  </section>
 
-  <section class="section page-shell"><div class="process-final"><div><span class="eyebrow">READY WHEN YOU ARE</span><h2>Your next opening could be minutes away.</h2></div><img class="process-final-mark" src="/images/brand-mark.png" alt="" aria-hidden="true" /><a class="button button-lime" href="/search-results">See what’s available</a></div></section>
+  <Banner tag="Ready when you are" title="Your next opening could be minutes away."><a class="button button-lime" href="/search-results">See what’s available</a></Banner>
 </CustomerPage>
 
 <style>
-  .process-icon img{display:none}
-  .process-icon::before{content:"";display:block;width:29px;height:29px;background:#d4ff4d;-webkit-mask:var(--process-icon) center/contain no-repeat;mask:var(--process-icon) center/contain no-repeat}
-  .process-steps article:nth-child(1) .process-icon{--process-icon:url('/icons/search.svg')}
-  .process-steps article:nth-child(2) .process-icon{--process-icon:url('/icons/calendar.svg')}
-  .process-steps article:nth-child(3) .process-icon{--process-icon:url('/icons/check.svg')}
-  .process-steps article:hover .process-icon{background:#214dff;translate:0 -2px}
-  .process-icon{transition:background-color .2s ease,translate .2s ease}
-  .process-final{position:relative;overflow:hidden;min-height:190px}
-  .process-final>div,.process-final>.button{position:relative;z-index:2}
-  .process-final-mark{position:absolute;z-index:1;top:0;right:190px;width:auto;height:100%;object-fit:contain;pointer-events:none}
-  @media(max-width:900px){.process-final-mark{right:-20px;opacity:.28}.process-final>div{max-width:72%}}
-  @media(max-width:600px){.process-final-mark{right:-70px;height:100%;opacity:.22}.process-final>div{max-width:100%}}
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 88px); }
+  .demo { position: relative; display: grid; gap: 18px; color: var(--ink); }
+  .demo > div { display: flex; align-items: center; gap: 18px; padding: 18px; border-radius: 20px; background: #fff; box-shadow: 0 22px 48px rgb(4 10 28 / .34); }
+  .demo :is(small, strong, span) { display: block; }
+  .demo small { color: var(--muted); font-size: 15px; }
+  .demo strong { font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -.022em; }
+  .demo span { color: var(--muted); font-size: 16px; }
+  .demo .tile { display: grid; color: var(--blue); }
+  .demo .search { width: 76%; rotate: -2deg; }
+  .demo .match { z-index: 1; margin-left: 8%; rotate: 1.5deg; }
+  .demo .match img { width: 116px; height: 104px; border-radius: 13px; object-fit: cover; }
+  .demo b { display: grid; width: 44px; height: 44px; flex: none; margin-left: auto; place-items: center; border-radius: 50%; background: var(--lime); color: #07132c; }
+  .demo .booked { display: block; width: 64%; padding: 22px 26px; color: #fff; background: var(--blue); rotate: -1.5deg; }
+  .booked :is(small, span) { color: #e3e9ff; }
+  .demo .booked strong { font-size: 28px; }
+
+  ol, ul { margin: 0; padding: 0; list-style: none; }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .steps li { display: flex; flex-direction: column; padding: 28px; }
+  .steps li > div { display: flex; align-items: center; justify-content: space-between; margin-bottom: 40px; color: var(--muted); font-size: 16px; font-weight: 500; }
+  .steps h3 { font-size: 22px; }
+  .steps p { margin-bottom: 24px; color: var(--muted); font-size: 17px; }
+  .steps small { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); color: var(--blue); font-size: 15px; font-weight: 500; }
+
+  .explain { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 44px clamp(32px, 6vw, 88px); }
+  .day { display: grid; gap: 10px; padding: 22px; border-radius: 24px; background: var(--navy); }
+  .week { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 6px; }
+  .week span { padding: 12px 0; border-radius: 13px; color: var(--on-navy); background: var(--navy-2); font-size: 15px; text-align: center; }
+  .week strong { display: block; color: #fff; font-size: 21px; font-weight: 600; line-height: 1.3; }
+  .week .on { color: #e3e9ff; background: var(--blue); }
+  .day a { display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 18px; border-radius: 14px; background: #fff; }
+  .day a:hover { background: #eef1ff; }
+  .day a:focus-visible { outline-color: var(--lime); }
+  .day a > time { width: 76px; flex: none; color: var(--blue); font-size: 16px; font-weight: 600; }
+  .day img { width: 46px; height: 46px; border-radius: 11px; object-fit: cover; }
+  .day a span { flex: 1; min-width: 0; color: var(--muted); font-size: 15px; }
+  .day a strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600; }
+  .day em { padding: 4px 11px; border-radius: 99px; color: #126b3d; background: #dcf5e6; font-size: 14px; font-style: normal; font-weight: 500; }
+  .explain .big { margin-top: 22px; }
+  .explain p { color: var(--muted); font-size: 17px; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; margin-top: 26px; }
+  ul li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+  ul :global(svg) { flex: none; color: var(--blue); }
+
+  .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .sides article { display: flex; min-height: 340px; flex-direction: column; align-items: flex-start; padding: clamp(24px, 3vw, 40px); border-radius: 22px; background: #e3eafd; }
+  .sides article:last-child { color: #fff; background: var(--navy); }
+  .sides h3 { max-width: 17ch; margin: auto 0 10px; padding-top: 48px; font-size: clamp(27px, 2.5vw, 34px); line-height: 1.16; letter-spacing: -.03em; }
+  .sides p { max-width: 46ch; margin-bottom: 26px; color: #43506b; font-size: 17px; }
+  .sides article:last-child p { color: var(--on-navy); }
+  .last { padding-bottom: 0; }
+
+  @media (max-width: 1020px) {
+    .hero, .explain { grid-template-columns: minmax(0, 1fr); }
+    .hero { gap: 48px; }
+    .steps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .steps li > div { margin-bottom: 22px; }
+  }
+  @media (max-width: 700px) { .sides { grid-template-columns: minmax(0, 1fr); gap: 14px; } .sides article { min-height: 280px; } }
+  @media (max-width: 600px) {
+    .demo > div { gap: 14px; padding: 14px; border-radius: 17px; }
+    .demo .search { width: 92%; }
+    .demo .match { margin-left: 0; }
+    .demo .match img { width: 78px; height: 78px; }
+    .demo strong { font-size: 18px; }
+    .demo b { width: 36px; height: 36px; }
+    .demo .booked { width: 76%; padding: 18px 20px; }
+    .steps li { padding: 22px; }
+    .day { padding: 14px; border-radius: 20px; }
+    .week { gap: 6px; }
+    .day a { gap: 12px; padding: 12px; }
+    .day a > time { width: 72px; font-size: 15px; }
+    .day img { display: none; }
+    ul { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

@@ -1,0 +1,29 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { type WorkspaceName } from '../../data/workspaces';
+import DashboardFrame from './DashboardFrame.astro';
+import Sidebar from './Sidebar.astro';
+import Topbar from './Topbar.astro';
+
+// One dashboard page: the menu, the top bar and the title. `bare` is for the overviews, which bring their own heading.
+// `search` names what the top bar searches when the page has a list of its own.
+interface Props { workspace: WorkspaceName; title: string; description?: string; lead?: string; search?: string; bare?: boolean }
+const { workspace, title, lead, description = lead, search, bare = false } = Astro.props;
+---
+
+<Layout title={`${title} | Slotitize`} description={description}>
+	<DashboardFrame help={workspace === 'customer' ? '/customer-dashboard/help' : '#'}>
+		<Sidebar slot="sidebar" workspace={workspace} />
+		<Topbar workspace={workspace} search={search} />
+		{bare ? <slot /> : (
+			<section class="dash-page">
+				<div class="dash-head page-head">
+					<div><h1>{title}</h1>{lead && <p class="lead">{lead}</p>}</div>
+					<slot name="actions" />
+				</div>
+				<slot />
+			</section>
+		)}
+	</DashboardFrame>
+	<div class="toasts" role="status"></div>
+</Layout>

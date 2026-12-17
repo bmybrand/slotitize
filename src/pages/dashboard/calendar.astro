@@ -1,0 +1,198 @@
+---
+import Dialog from '../../components/dashboard/Dialog.astro';
+import Icon from '../../components/dashboard/Icon.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+
+const hours = Array.from({ length: 10 }, (_, index) => index + 9); // 9 AM to 7 PM
+const hourText = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'}`;
+---
+
+<Workspace workspace="business" title="Calendar" lead="Select a booking to see its details.">
+	<a slot="actions" class="button button-blue" href="/dashboard/availability">Manage availability</a>
+	<div class="calendar" data-view="week">
+		<div class="bar">
+			<h2 data-range aria-live="polite">This week</h2>
+			<div class="move">
+				<button class="small-button square" type="button" data-step="-1" aria-label="Earlier"><Icon name="left" size={18} /></button>
+				<button class="small-button" type="button" data-step="0">Today</button>
+				<button class="small-button square" type="button" data-step="1" aria-label="Later"><Icon name="next" size={18} /></button>
+			</div>
+			<div class="switch" role="group" aria-label="View as">
+				<button type="button" data-set-view="week" aria-pressed="true">Week</button>
+				<button type="button" data-set-view="day" aria-pressed="false">Day</button>
+			</div>
+		</div>
+		<div class="days">{Array.from({ length: 7 }, (_, index) => <button type="button" data-day-button={index}><span></span><b></b></button>)}</div>
+		<div class="board" style={`--hours: ${hours.length}`}>
+			<div class="hours" aria-hidden="true">{hours.map((hour) => <span>{hourText(hour)}</span>)}</div>
+			{Array.from({ length: 7 }, (_, index) => <div class="column" data-column={index}></div>)}
+		</div>
+		<ul class="key"><li><i></i>Confirmed</li><li><i class="done"></i>Completed</li><li><i class="blocked"></i>Blocked or closed</li></ul>
+	</div>
+	<Dialog id="booking" title="Booking">
+		<dl>
+			<div><dt>Customer</dt><dd data-field="customer"></dd></div>
+			<div><dt>Service</dt><dd data-field="service"></dd></div>
+			<div><dt>When</dt><dd data-field="when"></dd></div>
+			<div><dt>Price</dt><dd data-field="price"></dd></div>
+			<div><dt>Booking ID</dt><dd data-field="id"></dd></div>
+		</dl>
+		<div class="form-end"><button class="button button-outline" type="button" data-cancel>Cancel booking</button><button class="button button-blue" type="button" data-close>Done</button></div>
+	</Dialog>
+</Workspace>
+
+<script>
+	import { toast } from '../../components/dashboard/toast';
+	import { bookings, studio, today, type Booking } from '../../data/bookings';
+	import { dayFromNow } from '../../data/dates';
+	import { findService, minutes } from '../../data/marketplace';
+	import { changeStatus, load, statusChanges } from '../../data/store';
+
+	const START = 9 * 60;
+	const calendar = document.querySelector<HTMLElement>('.calendar')!;
+	const dialog = document.querySelector<HTMLDialogElement>('#booking')!;
+	const dayButtons = calendar.querySelectorAll<HTMLButtonElement>('[data-day-button]');
+	const viewButtons = calendar.querySelectorAll<HTMLButtonElement>('[data-set-view]');
+	const narrow = window.matchMedia('(max-width: 900px)');
+	const closed = load<Record<string, string | boolean>>('availability', {});
+	let chosen = 0; // days from today
+	let wide: 'week' | 'day' = 'week';
+	let open: Booking | undefined;
+
+	const text = (date: Date, options: Intl.DateTimeFormatOptions) => date.toLocaleDateString('en-US', options);
+	const clock = (total: number) => `${Math.floor(total / 60) % 12 || 12}:${String(total % 60).padStart(2, '0')} ${total < 720 ? 'AM' : 'PM'}`;
+	const statusOf = (booking: Booking) => statusChanges('bookings')[booking.id] ?? booking.status;
+
+	const block = (kind: string, time: string, length: number, title: string, detail: string) => {
+		const item = document.createElement(kind === 'blocked' ? 'div' : 'button');
+		item.className = `event ${kind} ${length < 45 ? 'short' : length < 90 ? 'medium' : ''}`;
+		item.style.setProperty('--from', String((minutes(time) - START) / 60));
+		item.style.setProperty('--long', String(length / 60));
+		item.append(Object.assign(document.createElement('strong'), { textContent: title }), Object.assign(document.createElement('span'), { textContent: detail }));
+		return item;
+	};
+
+	const show = () => {
+		const view = narrow.matches ? 'day' : wide;
+		const sunday = chosen - dayFromNow(chosen).getDay();
+		const first = dayFromNow(sunday);
+		const last = dayFromNow(sunday + 6);
+		calendar.dataset.view = view;
+		viewButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.setView === view)));
+		calendar.querySelector('[data-range]')!.textContent = view === 'day'
+			? text(dayFromNow(chosen), { weekday: 'long', month: 'long', day: 'numeric' })
+			: `${text(first, { month: 'short', day: 'numeric' })} to ${text(last, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+		dayButtons.forEach((button, index) => {
+			const from = sunday + index;
+			const date = dayFromNow(from);
+			const column = calendar.querySelector<HTMLElement>(`[data-column="${index}"]`)!;
+			button.querySelector('span')!.textContent = text(date, { weekday: 'short' });
+			button.querySelector('b')!.textContent = text(date, { day: 'numeric' });
+			button.setAttribute('aria-label', text(date, { weekday: 'long', month: 'long', day: 'numeric' }));
+			button.setAttribute('aria-pressed', String(view === 'day' && from === chosen));
+			button.classList.toggle('today', from === 0);
+			column.classList.toggle('chosen', from === chosen);
+			column.classList.toggle('closed', closed[`open-${index}`] === false);
+			column.replaceChildren(...bookings.filter((booking) => booking.from === from && statusOf(booking) !== 'cancelled').map((booking) => {
+				const service = findService(studio, booking.service);
+				const item = block(from < 0 ? 'done' : 'confirmed', booking.time, parseInt(service.duration, 10), booking.customer, `${booking.time}, ${service.name}`);
+				item.addEventListener('click', () => {
+					open = booking;
+					const fields: Record<string, string> = {
+						customer: booking.customer, service: `${service.name}, ${service.duration}`, price: service.price, id: booking.id,
+						when: `${text(date, { weekday: 'long', month: 'long', day: 'numeric' })}, ${booking.time} to ${clock(minutes(booking.time) + parseInt(service.duration, 10))}`,
+					};
+					Object.entries(fields).forEach(([name, value]) => { dialog.querySelector(`[data-field="${name}"]`)!.textContent = value; });
+					dialog.querySelector<HTMLElement>('[data-cancel]')!.hidden = from < 0;
+					dialog.showModal();
+				});
+				return item;
+			}));
+			if (from !== 0) return;
+			today.filter((item) => item.status === 'blocked').forEach((item) => column.append(block('blocked', item.time, parseInt(item.duration, 10), item.title, item.time)));
+			const now = (new Date().getHours() * 60 + new Date().getMinutes() - START) / 60;
+			if (now > 0 && now < 10) {
+				const line = document.createElement('i');
+				line.style.setProperty('--from', String(now));
+				column.append(line);
+			}
+		});
+	};
+
+	calendar.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => button.addEventListener('click', () => {
+		const step = Number(button.dataset.step);
+		chosen = step ? chosen + step * (calendar.dataset.view === 'day' ? 1 : 7) : 0;
+		show();
+	}));
+	viewButtons.forEach((button) => button.addEventListener('click', () => { wide = button.dataset.setView as typeof wide; show(); }));
+	dayButtons.forEach((button, index) => button.addEventListener('click', () => {
+		chosen = chosen - dayFromNow(chosen).getDay() + index;
+		wide = 'day';
+		show();
+	}));
+	dialog.querySelector('[data-cancel]')!.addEventListener('click', () => {
+		if (!open) return;
+		const { id, customer, status } = open;
+		changeStatus('bookings', id, 'cancelled');
+		dialog.close();
+		show();
+		toast(`Booking for ${customer.replace(/\.$/, '')} cancelled`, () => { changeStatus('bookings', id, status === 'cancelled' ? 'confirmed' : status); show(); });
+	});
+	narrow.addEventListener('change', show);
+	show();
+</script>
+
+<style>
+	.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+	.bar h2 { min-width: 0; flex: 1 1 240px; }
+	.move { display: flex; gap: 8px; }
+	.days, .board { display: grid; grid-template-columns: 64px repeat(7, minmax(0, 1fr)); }
+	.days { margin-top: 20px; padding-left: 64px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+	.days button { display: flex; min-height: 52px; align-items: center; justify-content: center; gap: 8px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 15px; }
+	.days button:hover { background: var(--soft); color: var(--ink); }
+	.days b { display: grid; min-width: 32px; height: 32px; place-items: center; border-radius: 99px; color: var(--ink); font-weight: 600; }
+	.days .today b { background: var(--blue); color: #fff; }
+	.board { --hour: 68px; margin-top: 8px; border-top: 1px solid var(--line); }
+	.hours { display: grid; grid-auto-rows: var(--hour); }
+	.hours span { padding: 6px 12px 0 0; color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
+	.column { position: relative; height: calc(var(--hours) * var(--hour)); border-left: 1px solid var(--line); background: repeating-linear-gradient(transparent 0 calc(var(--hour) - 1px), var(--line) 0 var(--hour)); }
+	.column.closed { background-color: var(--off-tint); }
+	.column :global(.event) { position: absolute; top: calc(var(--from) * var(--hour) + 2px); right: 4px; left: 4px; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; height: calc(var(--long) * var(--hour) - 5px); padding: 6px 8px 6px 12px; overflow: hidden; border: 0; border-left: 4px solid var(--blue); border-radius: 8px; background: var(--tint); color: var(--ink); font-size: 13px; line-height: 1.35; text-align: left; }
+	.column :global(button.event:hover) { box-shadow: 0 0 0 2px var(--blue-text); }
+	.column :global(.event.done) { border-color: #23a065; background: var(--ok-tint); }
+	.column :global(.event.blocked) { border-color: #8a96ad; background: var(--off-tint); }
+	.column :global(.event strong) { flex: none; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+	.column :global(.event span) { color: var(--muted); }
+	.column :global(.event.medium span) { flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.column :global(.event.short) { justify-content: center; padding-block: 0; }
+	.column :global(.event.short span) { display: none; }
+	.column :global(> i) { position: absolute; top: calc(var(--from) * var(--hour)); right: 0; left: -5px; height: 2px; border-radius: 2px; background: var(--alert); pointer-events: none; }
+	.column :global(> i::before) { content: ''; position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
+	.key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0; padding: 0; color: var(--muted); font-size: 14px; list-style: none; }
+	.key li { display: flex; align-items: center; gap: 8px; }
+	.key i { width: 12px; height: 12px; border-radius: 4px; background: var(--blue); }
+	.key .done { background: #23a065; }
+	.key .blocked { background: #8a96ad; }
+
+	[data-view='day'] .board { grid-template-columns: 64px minmax(0, 1fr); }
+	[data-view='day'] .column:not(.chosen) { display: none; }
+	[data-view='day'] .days { padding-left: 0; }
+	[data-view='day'] .days button[aria-pressed='true'] { background: var(--tint); color: var(--blue-text); }
+
+	dl { display: grid; margin: 0; }
+	dl div { display: flex; justify-content: space-between; gap: 24px; padding-block: 12px; border-top: 1px solid var(--line); font-size: 16px; }
+	dl div:first-child { border-top: 0; padding-top: 0; }
+	dt { color: var(--muted); }
+	dd { margin: 0; font-weight: 500; text-align: right; }
+
+	@media (max-width: 900px) {
+		.bar .switch { display: none; }
+		.days button { min-height: 64px; flex-direction: column; gap: 2px; font-size: 14px; }
+		.board { --hour: 64px; grid-template-columns: 64px minmax(0, 1fr); }
+		/* One day at a time, also before the script has picked it */
+		[data-view='week'] .column:nth-child(n + 3) { display: none; }
+		.days { padding-left: 0; }
+	}
+	@media (max-width: 700px) { .move { width: 100%; } .move button:nth-child(2) { flex: 1; } .bar h2 { flex-basis: 100%; } }
+</style>

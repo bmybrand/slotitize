@@ -1,0 +1,139 @@
+---
+import FormField from '../../components/auth/FormField.astro';
+import Icon from '../../components/dashboard/Icon.astro';
+import Setting from '../../components/dashboard/Setting.astro';
+import Toggle from '../../components/dashboard/Toggle.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+
+// Numbered like the days of a JavaScript date, Sunday is 0.
+const days = [[1, 'Monday'], [2, 'Tuesday'], [3, 'Wednesday'], [4, 'Thursday'], [5, 'Friday'], [6, 'Saturday'], [0, 'Sunday']] as const;
+const times = Array.from({ length: 33 }, (_, index) => 360 + index * 30)
+	.map((total) => `${Math.floor(total / 60) % 12 || 12}:${String(total % 60).padStart(2, '0')} ${total < 720 ? 'AM' : 'PM'}`);
+const rules = [
+	{ id: 'gap', label: 'Time between appointments', options: ['None', '10 minutes', '15 minutes', '30 minutes'], value: '15 minutes' },
+	{ id: 'notice', label: 'Shortest notice', options: ['1 hour', '2 hours', '4 hours', '1 day'], value: '2 hours' },
+	{ id: 'ahead', label: 'How far ahead', options: ['2 weeks', '1 month', '2 months', '3 months'], value: '2 months' },
+];
+---
+
+<Workspace workspace="business" title="Availability" lead="Customers only see times that fit these hours.">
+	<form data-remember="availability">
+		<Setting title="Weekly hours" text="Switch a day off to close it. Bookings you already have stay in your calendar.">
+			<div class="week">
+				{days.map(([day, name]) => (
+					<div class="day">
+						<label><input class="toggle" type="checkbox" role="switch" name={`open-${day}`} checked /><span>{name}</span></label>
+						<div class="hours">
+							<select name={`from-${day}`} aria-label={`${name}, opens at`}>{times.map((time) => <option selected={time === '9:00 AM'}>{time}</option>)}</select>
+							<span>to</span>
+							<select name={`to-${day}`} aria-label={`${name}, closes at`}>{times.map((time) => <option selected={time === (day ? '7:00 PM' : '5:00 PM')}>{time}</option>)}</select>
+						</div>
+						<span class="shut">Closed</span>
+					</div>
+				))}
+			</div>
+		</Setting>
+		<Setting title="Booking rules" text="Keep enough room between appointments and avoid last-minute surprises.">
+			<div class="fields rules">
+				{rules.map(({ id, label, options, value }) => <FormField id={id} label={label}><select id={id} name={id}>{options.map((option) => <option selected={option === value}>{option}</option>)}</select></FormField>)}
+			</div>
+			<div class="toggles"><Toggle name="refill" label="Offer cancelled times again" detail="A cancelled slot goes straight back on your page." checked /><Toggle name="approve" label="Approve every booking yourself" detail="New bookings wait until you accept them." /></div>
+		</Setting>
+		<div class="form-end"><button class="button button-blue" type="submit">Save availability</button></div>
+	</form>
+	<section class="off">
+		<Setting title="Time off" text="Holidays and days away. Nobody can book you on these dates.">
+			<ul id="time-off"></ul>
+			<form id="add-time-off">
+				<FormField id="off-from" label="First day" type="date" />
+				<FormField id="off-to" label="Last day" type="date" />
+				<button class="button button-outline" type="submit">Add time off</button>
+			</form>
+			<template id="off-row"><li><span class="icon-tile"><Icon name="calendar" size={20} /></span><strong></strong><button class="small-button square" type="button"><Icon name="trash" size={18} /></button></li></template>
+		</Setting>
+	</section>
+</Workspace>
+
+<script>
+	import { rememberForms } from '../../components/dashboard/forms';
+	import { toast } from '../../components/dashboard/toast';
+	import { minutes } from '../../data/marketplace';
+	import { load, save } from '../../data/store';
+
+	const week = document.querySelector<HTMLFormElement>('form[data-remember]')!;
+	// A day has to close after it opens. Checked before the form is saved.
+	const check = () => week.querySelectorAll<HTMLElement>('.day').forEach((day) => {
+		const [from, to] = day.querySelectorAll('select');
+		const open = day.querySelector('input')!.checked;
+		[from, to].forEach((select) => { select.disabled = !open; });
+		to.setCustomValidity(open && minutes(to.value) <= minutes(from.value) ? 'Choose a closing time after the opening time.' : '');
+	});
+	rememberForms();
+	week.addEventListener('change', check);
+	check();
+
+	interface Off { from: string; to: string }
+	const list = document.querySelector<HTMLElement>('#time-off')!;
+	const row = document.querySelector<HTMLTemplateElement>('#off-row')!;
+	const form = document.querySelector<HTMLFormElement>('#add-time-off')!;
+	const [from, to] = form.querySelectorAll('input');
+	let days = load<Off[]>('time-off', []);
+
+	const text = (value: string) => new Date(`${value}T12:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+	const change = (next: Off[]) => {
+		days = next.sort((one, two) => one.from.localeCompare(two.from));
+		save('time-off', days);
+		show();
+	};
+	const show = () => list.replaceChildren(...days.map((off) => {
+		const item = (row.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+		const label = off.from === off.to ? text(off.from) : `${text(off.from)} to ${text(off.to)}`;
+		item.querySelector('strong')!.textContent = label;
+		item.querySelector('button')!.setAttribute('aria-label', `Remove ${label}`);
+		item.querySelector('button')!.addEventListener('click', () => {
+			const before = days;
+			change(days.filter((other) => other !== off));
+			toast('Time off removed', () => change(before));
+		});
+		return item;
+	}));
+
+	const now = new Date();
+	from.min = to.min = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+	from.addEventListener('change', () => { to.min = from.value; if (!to.value || to.value < from.value) to.value = from.value; });
+	form.addEventListener('submit', (event) => {
+		event.preventDefault();
+		change([...days, { from: from.value, to: to.value }]);
+		form.reset();
+		toast('Time off added');
+	});
+	show();
+</script>
+
+<style>
+	form :global(.setting:first-child) { border-top: 0; padding-top: 0; }
+	.day { display: grid; min-height: 64px; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 8px 16px; padding-block: 10px; }
+	.day:first-child { margin-top: -10px; }
+	.day + .day { border-top: 1px solid var(--line); }
+	.day label { display: flex; min-height: 44px; align-items: center; gap: 14px; font-size: 16px; font-weight: 500; cursor: pointer; }
+	.hours { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 15px; }
+	.hours select { width: 136px; min-width: 0; min-height: 44px; padding: 0 32px 0 14px; border: 1px solid var(--field); border-radius: 10px; appearance: none; background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b88a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 10px center / 18px no-repeat; color: var(--ink); font-size: 15px; cursor: pointer; }
+	.hours select:hover { border-color: var(--muted); }
+	.shut { display: none; color: var(--muted); font-size: 15px; }
+	.day:has(input:not(:checked)) .hours { display: none; }
+	.day:has(input:not(:checked)) .shut { display: block; }
+	.rules { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+	.toggles { margin-top: 34px; }
+	ul { display: grid; gap: 10px; margin: 0 0 16px; padding: 0; list-style: none; }
+	ul:empty { display: none; }
+	li { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+	li strong { flex: 1; font-size: 15px; font-weight: 500; }
+	#add-time-off { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 12px; }
+	#add-time-off .button { min-height: 52px; }
+	@media (max-width: 700px) {
+		.day { grid-template-columns: minmax(0, 1fr) auto; }
+		.hours { grid-column: 1 / -1; }
+		.hours select { flex: 1; }
+		#add-time-off { grid-template-columns: 1fr; }
+	}
+</style>

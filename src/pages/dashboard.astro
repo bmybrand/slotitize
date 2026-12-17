@@ -1,15 +1,8 @@
 ---
 import DashboardOverview from '../components/dashboard/DashboardOverview.astro';
-import DashboardFrame from '../components/dashboard/DashboardFrame.astro';
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.astro';
-import DashboardTopbar from '../components/dashboard/DashboardTopbar.astro';
-import Layout from '../layouts/Layout.astro';
+import Workspace from '../components/dashboard/Workspace.astro';
 ---
 
-<Layout title="Business Dashboard — Slotitize" description="Manage your Slotitize bookings, services, and availability.">
-	<DashboardFrame>
-		<DashboardSidebar slot="sidebar" />
-		<DashboardTopbar />
-		<DashboardOverview />
-	</DashboardFrame>
-</Layout>
+<Workspace workspace="business" title="Business dashboard" description="Manage your Slotitize bookings, services, and availability." bare>
+	<DashboardOverview />
+</Workspace>

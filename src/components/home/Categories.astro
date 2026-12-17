@@ -1,9 +1,29 @@
 ---
-const categories = [['Hair','crop-hair'],['Barbers','crop-barber'],['Nails','crop-nails'],['Beauty','crop-beauty'],['Spa','crop-spa'],['Massage','crop-massage'],['Wellness','crop-wellness'],['Fitness','crop-fitness'],['Yoga & Pilates','crop-yoga']];
+import Icon from './Icon.astro';
+
+const categories = [['Hair', 'hair'], ['Barbers', 'barbers'], ['Nails', 'nails'], ['Beauty', 'beauty'], ['Spa', 'spa'], ['Massage', 'massage'], ['Wellness', 'wellness'], ['Fitness', 'fitness'], ['Yoga & Pilates', 'yoga']];
 ---
-<section class="section categories-section page-shell" id="categories">
-  <div class="section-heading"><div><h2>Explore Categories</h2><p>Find the service you need, then choose a time that works.</p></div><a class="text-link" href="/categories">View all categories <span>→</span></a></div>
-  <div class="category-grid">{categories.map(([name,crop]) => <a class="category-card" href={`/search-results?service=${encodeURIComponent(name)}`}><div class={`photo-crop ${crop}`}></div><strong>{name}</strong></a>)}</div>
+
+<section class="categories page-shell" id="categories">
+  <div class="section-heading" data-reveal><div><h2>Explore categories</h2><p>Find the service you need, then choose a time that works.</p></div><a class="text-link" href="/categories">View all categories <Icon name="arrow" size={18} /></a></div>
+  <div class="grid" data-reveal>
+    {categories.map(([name, image]) => (
+      <a class="card" href={`/search-results?service=${encodeURIComponent(name)}`}><span><img src={`/images/home/cat-${image}.webp`} alt="" width="420" height="420" loading="lazy" /></span><strong>{name}</strong></a>
+    ))}
+  </div>
 </section>
 
-
+<style>
+  .categories { padding-block: calc(44px + clamp(64px, 7vw, 100px)) clamp(60px, 6.6vw, 96px); }
+  .grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 14px; }
+  .card { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-align: center; }
+  .card:hover { border-color: #b9c5da; box-shadow: 0 10px 24px rgb(13 27 54 / .08); }
+  .card span { display: block; overflow: hidden; }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: scale .5s var(--ease); }
+  .card:hover img { scale: 1.04; }
+  strong { display: block; padding: 14px 4px 15px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: none; grid-auto-columns: 136px; grid-auto-flow: column; margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: var(--gutter); scrollbar-width: none; }
+    .card { scroll-snap-align: start; }
+  }
+</style>
