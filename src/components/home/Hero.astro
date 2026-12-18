@@ -2,19 +2,19 @@
 // Three columns of photos that drift past each other in a loop.
 const columns = [
   [
-    { image: 'hair-extensions', title: 'Beauty & hair', service: 'Beauty', focus: '50% 30%' },
-    { image: 'yoga', title: 'Yoga', service: 'Yoga & Pilates', size: 'tall', focus: '50% 45%' },
-    { image: 'massage', title: 'Massage', service: 'Massage', focus: '50% 30%' },
-  ],
-  [
-    { image: 'nails', title: 'Nails', service: 'Nails', size: 'short', focus: '50% 30%' },
-    { image: 'spa', title: 'Spa', service: 'Spa', size: 'tall', focus: '50% 45%' },
-    { image: 'wellness-studio', title: 'Wellness', service: 'Wellness', size: 'short', focus: '50% 60%' },
-  ],
-  [
-    { image: 'barbershop', title: 'Barbershop', service: 'Barbers', focus: '50% 55%' },
-    { image: 'fitness', title: 'Fitness', service: 'Fitness', size: 'tall', focus: '50% 35%' },
+    { image: 'hair-extensions', title: 'Beauty & hair', service: 'Beauty', focus: '50% 28%' },
+    { image: 'restaurant', title: 'Restaurant', service: 'Restaurant', size: 'tall', focus: '50% 42%' },
     { image: 'beauty', title: 'Beauty', service: 'Beauty', focus: '50% 30%' },
+  ],
+  [
+    { image: 'restaurant', title: 'Restaurant', service: 'Restaurant', size: 'short', focus: '55% 38%' },
+    { image: 'spa', title: 'Spa', service: 'Spa', size: 'tall', focus: '50% 42%' },
+    { image: 'spa', title: 'Spa', service: 'Spa', size: 'short', focus: '50% 78%' },
+  ],
+  [
+    { image: 'barbershop', title: 'Barbershop', service: 'Barbers', focus: '50% 48%' },
+    { image: 'fitness', title: 'Fitness', service: 'Fitness', size: 'tall', focus: '50% 28%' },
+    { image: 'massage', title: 'Massage', service: 'Massage', focus: '50% 30%' },
   ],
 ];
 const filters = [['next', 'Next available'], ['today', 'Available today'], ['near', 'Near me'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']];
@@ -129,18 +129,11 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
   .tile.tall { height: 430px; }
   .tile.short { height: 250px; }
   .tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .tile::after { position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .82)); content: ''; opacity: 0; transition: opacity .28s ease; }
-  .caption { position: absolute; z-index: 1; right: 16px; bottom: 14px; left: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; opacity: 0; font-size: 15px; transform: translateY(18px); transition: opacity .28s ease, transform .34s var(--ease); }
+  .tile::after { position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .78)); content: ''; }
+  .caption { position: absolute; z-index: 1; right: 16px; bottom: 14px; left: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: 15px; }
   .caption strong { font-weight: 600; }
   .caption span { color: #fff; font-size: 13px; }
-  .tile:is(:hover, :focus-visible)::after, .tile:is(:hover, :focus-visible) .caption { opacity: 1; }
-  .tile:is(:hover, :focus-visible) .caption { transform: none; }
   .tile:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
-
-  @media (hover: none) {
-    .tile::after, .caption { opacity: 1; }
-    .caption { transform: none; }
-  }
 
   .search { position: relative; z-index: 3; margin-top: auto; margin-bottom: -56px; padding: 28px 28px 30px; border-radius: 22px; color: var(--ink); background: #fff; box-shadow: 0 18px 48px rgb(8 20 50 / .14); pointer-events: auto; }
   .filters { display: flex; gap: 8px; margin-bottom: 18px; }
