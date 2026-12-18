@@ -5,11 +5,11 @@ import { bookUrl, businesses, pageUrl } from '../../data/marketplace';
 // [business, photo, which part of the photo to show]
 const cards = [
   ['sunday-studio', '/images/home/sunday.webp', '58% 48%'],
-  ['luma-wellness', '/images/home/luma.webp', '72% 18%'],
-  ['eastside-barber', '/images/home/cat-barbers.webp', '50% 45%'],
+  ['luma-wellness', '/images/hero/spa.jpg', '100% 38%'],
+  ['eastside-barber', '/images/home/cat-barbers.webp', '42% 48%'],
   ['polished-studio', '/images/gallery/polished-studio-5.webp', '50% 48%'],
-  ['glow-house', '/images/home/glow.webp', '42% 50%'],
-  ['form-and-flow', '/images/gallery/form-and-flow-5.webp', '50% 62%'],
+  ['glow-house', '/images/home/glow.webp', '48% 46%'],
+  ['form-and-flow', '/images/gallery/form-and-flow-6.webp', '62% 72%'],
 ].map(([slug, photo, focus]) => ({ ...businesses.find((business) => business.slug === slug)!, photo, focus }));
 ---
 
@@ -20,7 +20,7 @@ const cards = [
       {cards.map((business) => (
         <article>
           <div class="photo">
-            <img src={business.photo} alt="" width="900" height="900" loading="lazy" style={`object-position:${business.focus}`} />
+            <img class:list={{ towels: business.slug === 'luma-wellness' }} src={business.photo} alt="" width="900" height="900" loading="lazy" style={`object-position:${business.focus}`} />
             <span class="badge">{business.category}</span>
             <button type="button" data-save={business.slug} aria-pressed="false" aria-label={`Save ${business.name}`}><Icon name="heart" size={16} /></button>
           </div>
@@ -45,41 +45,43 @@ const cards = [
 </script>
 
 <style>
-  .available { padding-block: 72px 80px; color: #fff; background: #0b1733; }
+  .available { padding-block: 72px 80px; color: #fff; background: #121d37; }
   .section-heading { margin-bottom: 22px; }
   .section-heading h2 { margin-bottom: 6px; font-size: 28px; }
   .section-heading p { color: #b7c1d6; font-size: 14px; }
   .section-heading .text-link { color: var(--lime); font-size: 14px; }
-  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  article { position: relative; display: grid; overflow: hidden; grid-template-columns: 180px minmax(0, 1fr); min-height: 228px; border: 1px solid rgb(255 255 255 / .1); border-radius: 16px; background: #13203d; transition: border-color .2s; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  article { position: relative; display: grid; overflow: hidden; grid-template-columns: 204px minmax(0, 1fr); min-height: 232px; border: 1px solid rgb(255 255 255 / .08); border-radius: 16px; background: #232d45; transition: border-color .2s; }
   article:hover { border-color: rgb(255 255 255 / .32); }
   .photo { position: relative; overflow: hidden; }
   .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: scale .6s var(--ease); }
+  .photo img.towels { inset: auto 0 0 auto; width: 168%; height: 168%; }
   article:hover .photo img { scale: 1.03; }
   .badge { position: absolute; z-index: 1; top: 10px; left: 10px; padding: 4px 8px; border-radius: 99px; color: #1b2744; background: #fff; font-size: 10px; font-weight: 600; }
-  .photo button { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #1b2744; background: #fff; }
-  .photo button:is(:hover, [aria-pressed='true']) { color: var(--blue); }
+  .photo button { position: absolute; z-index: 2; top: 10px; right: 10px; display: grid; width: 26px; height: 26px; place-items: center; padding: 0; border: 1px solid rgb(255 255 255 / .28); border-radius: 50%; color: #fff; background: rgb(11 23 51 / .55); }
+  .photo button:is(:hover, [aria-pressed='true']) { color: var(--lime); border-color: var(--lime); }
   .photo button[aria-pressed='true'] :global(svg) { fill: currentColor; }
-  .info { display: flex; flex-direction: column; padding: 16px 16px 14px; }
-  h3 { margin-bottom: 6px; font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
+  .info { display: flex; flex-direction: column; padding: 28px 16px 16px; }
+  h3 { margin-bottom: 12px; font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; }
   h3 a::after { position: absolute; inset: 0; content: ''; }
   h3 a:hover { color: var(--lime); }
   .info p { margin: 0; color: #b7c1d6; font-size: 12px; line-height: 1.4; }
   .place, .rating, .next { display: flex; align-items: center; gap: 5px; }
-  .place { margin-bottom: 4px; }
-  .rating { margin-bottom: 8px; }
+  .info .place { margin-bottom: 8px; }
+  .info .rating { margin-bottom: 12px; }
   .rating :global(svg) { color: #ffc53d; }
-  .rating strong, .next strong { color: #fff; font-weight: 600; }
-  .next { margin-bottom: 8px; }
+  .rating strong { color: #fff; font-weight: 600; }
+  .info .next { margin-bottom: 12px; }
+  .next strong { color: var(--lime); font-weight: 600; }
   .times, .button { position: relative; z-index: 1; }
-  .times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-  .times a { display: grid; min-height: 28px; place-items: center; border: 1px solid rgb(255 255 255 / .18); border-radius: 8px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .times a { display: grid; min-height: 30px; place-items: center; border: 1px solid rgb(255 255 255 / .14); border-radius: 8px; background: rgb(8 16 36 / .45); font-size: 11px; font-weight: 500; white-space: nowrap; }
   .times a:hover { border-color: var(--lime); color: var(--lime); }
-  .button { width: 100%; min-height: 38px; margin-top: auto; border-radius: 9px; font-size: 13px; }
+  .button { width: 100%; min-height: 38px; margin-top: auto; border-radius: 8px; font-size: 13px; }
   .available :is(a, button):focus-visible { outline-color: var(--lime); }
   @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 700px) {
     .grid { grid-template-columns: minmax(0, 1fr); }
-    article { grid-template-columns: 124px minmax(0, 1fr); min-height: 210px; }
+    article { grid-template-columns: 132px minmax(0, 1fr); min-height: 220px; }
   }
 </style>

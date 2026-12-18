@@ -115,6 +115,9 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
   .actions .text-link { min-height: 44px; font-size: 15px; font-weight: 500; }
 
   .gallery { position: absolute; z-index: 1; inset: 0 0 0 auto; display: grid; width: 46vw; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; overflow: hidden; isolation: isolate; }
+  .gallery::before, .gallery::after { position: absolute; z-index: 2; right: 0; left: 0; content: ''; pointer-events: none; }
+  .gallery::before { top: 0; height: 230px; background: linear-gradient(#0b1733 0 104px, rgb(11 23 51 / 0)); }
+  .gallery::after { bottom: 0; height: 250px; background: linear-gradient(rgb(11 23 51 / 0), #0b1733 58%, #0b1733); }
   .column { min-width: 0; overflow: hidden; }
   .track { animation: drift 56s linear infinite; will-change: transform; }
   .column:nth-child(2) .track { animation-duration: 64s; animation-direction: reverse; }
@@ -127,8 +130,6 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
   .tile.short { height: 250px; }
   .tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .tile::after { position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .82)); content: ''; opacity: 0; transition: opacity .28s ease; }
-  .column:first-child .tile { background: none; }
-  .column:first-child :is(.tile img, .tile::after) { mask-image: linear-gradient(90deg, transparent, #000 60%); }
   .caption { position: absolute; z-index: 1; right: 16px; bottom: 14px; left: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; opacity: 0; font-size: 15px; transform: translateY(18px); transition: opacity .28s ease, transform .34s var(--ease); }
   .caption strong { font-weight: 600; }
   .caption span { color: #fff; font-size: 13px; }
@@ -158,8 +159,8 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
     .inner { min-height: 0; padding-top: 112px; }
     .copy { max-width: 660px; margin-block: 0; padding-block: 0 312px; }
     .gallery { inset: auto 0 0; width: auto; height: 470px; padding-inline: var(--gutter); }
-    .gallery::before { position: absolute; z-index: 1; inset: 0 0 auto; height: 72px; background: linear-gradient(#0b1733, rgb(17 28 56 / 0)); content: ''; pointer-events: none; }
-    .column:first-child :is(.tile img, .tile::after) { mask-image: none; }
+    .gallery::before { height: 96px; background: linear-gradient(#0b1733, rgb(11 23 51 / 0)); }
+    .gallery::after { height: 380px; background: linear-gradient(rgb(11 23 51 / 0), #0b1733 32%, #0b1733); }
     .fields { grid-template-columns: 1fr 1fr; }
     .fields .button { grid-column: 1 / -1; }
   }
