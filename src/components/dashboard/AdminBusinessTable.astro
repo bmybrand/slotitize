@@ -18,7 +18,7 @@ const tone: Record<string, string> = { 'Pending approval': 'wait', 'Requires act
 				{registrations.map((row) => (
 					<tr data-item>
 						<th scope="row">{row.name}</th>
-						<td class="category">{row.category}</td>
+						<td class="category"><span class="cat-pill">{row.category}</span></td>
 						<td class="area">{row.location}</td>
 						<td class="date"><Day from={row.from} format="day" /></td>
 						<td class="state"><span class:list={['pill', tone[row.status]]}>{row.status}</span></td>
@@ -33,14 +33,20 @@ const tone: Record<string, string> = { 'Pending approval': 'wait', 'Requires act
 
 <style>
 	#businesses { scroll-margin-top: 20px; }
-	table { width: 100%; margin-top: 22px; border-collapse: collapse; font-size: 15px; }
-	thead th { padding: 0 12px 12px 0; color: var(--muted); font-size: 14px; font-weight: 500; text-align: left; white-space: nowrap; }
-	tbody :is(th, td) { height: 60px; padding: 0 12px 0 0; border-top: 1px solid var(--line); text-align: left; }
-	tbody th { font-weight: 600; letter-spacing: -.01em; }
+	#businesses .text-link { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }
+	#businesses .text-link:hover { border-color: var(--blue-text); }
+	table { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 14px; }
+	thead th { padding: 10px 12px; background: var(--soft); color: var(--ink); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
+	thead th:first-child { border-radius: 8px 0 0 8px; }
+	thead th:last-child { border-radius: 0 8px 8px 0; }
+	tbody :is(th, td) { height: 56px; padding: 0 12px; border-top: 1px solid var(--line); text-align: left; }
+	tbody tr:first-child :is(th, td) { border-top: 0; }
+	tbody th { font-weight: 500; letter-spacing: -.01em; }
 	td { color: var(--muted); white-space: nowrap; }
-	tr > :last-child { padding-right: 0; text-align: right; }
-	.go a { display: inline-flex; min-height: 36px; align-items: center; color: var(--blue-text); font-size: 14px; font-weight: 600; }
-	.go a:hover { text-decoration: underline; }
+	.cat-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px; background: var(--tint); color: var(--blue-text); font-size: 12px; font-weight: 500; }
+	tr > :last-child { text-align: right; }
+	.go a { display: inline-flex; min-height: 30px; align-items: center; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--blue-text); font-size: 13px; font-weight: 500; }
+	.go a:hover { border-color: var(--blue); background: var(--blue); color: #fff; text-decoration: none; }
 	.more { margin-left: 10px; color: var(--muted); letter-spacing: 2px; }
 	.empty { margin-top: 16px !important; }
 	@media (min-width: 1151px) and (max-width: 1360px) { thead th:nth-child(3), .area { display: none; } }

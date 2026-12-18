@@ -23,6 +23,8 @@ const { bookings } = metrics(30);
 <style>
 	#activity { scroll-margin-top: 20px; }
 	.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+	.heading .switch { background: var(--panel); }
+	.heading .switch button[aria-pressed='true'] { background: var(--blue); color: #fff; box-shadow: none; }
 	.chart { position: relative; margin-top: 20px; border-radius: 8px; touch-action: pan-y; }
 	.chart:focus-visible { outline: 3px solid var(--blue-text); outline-offset: 4px; }
 	.chart :global(svg) { display: block; }
