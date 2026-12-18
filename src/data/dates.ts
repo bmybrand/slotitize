@@ -1,6 +1,7 @@
 // Sample appointments are counted from today, so the pages never show dates that have passed.
 const formats = {
   full: { weekday: 'long', month: 'short', day: 'numeric' },
+  long: { month: 'long', day: 'numeric' },
   short: { weekday: 'short', month: 'short', day: 'numeric' },
   day: { month: 'short', day: 'numeric' },
   year: { month: 'short', day: 'numeric', year: 'numeric' },

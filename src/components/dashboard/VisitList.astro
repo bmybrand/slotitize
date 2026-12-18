@@ -39,7 +39,7 @@ const shown = only ?? tabs?.[0][2];
 			card.querySelector('img')!.src = business.image;
 			card.querySelector('h3')!.textContent = business.name;
 			card.querySelector('.about p')!.textContent = service;
-			card.querySelector('.when span')!.textContent = `${dayText(from)} at ${time}`;
+			card.querySelector('.when span')!.textContent = `${dayText(from, 'long')} · ${time}`;
 			link('details', `/confirmation?${new URLSearchParams({ business: slug, service, time, day: String(from) })}`);
 			link('move', `${bookUrl(business, { service })}&moves=${id}`);
 			link('page', pageUrl(business));

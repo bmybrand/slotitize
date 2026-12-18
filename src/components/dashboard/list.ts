@@ -44,7 +44,7 @@ const startList = (root: HTMLElement, search: HTMLInputElement | null, wanted: s
     }
     document.querySelectorAll<HTMLElement>('[data-count]').forEach((count) => {
       const counted = count.dataset.count!.split(' ');
-      count.textContent = String([...document.querySelectorAll<HTMLElement>('[data-item]')].filter((item) => counted.includes(item.dataset.status!)).length);
+      count.textContent = String([...document.querySelectorAll<HTMLElement>('[data-item]')].filter((item) => counted.includes(item.dataset.status!)).length).padStart(2, '0');
     });
   };
 

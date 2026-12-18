@@ -7,7 +7,7 @@ const { bookings } = metrics(30);
 
 <section class="dash-card" id="activity">
 	<div class="heading">
-		<div><h2>Booking activity</h2><p class="lead" data-chart-note>{bookings.value} bookings in the last 30 days</p></div>
+		<div><h2>Booking activity</h2><p class="lead" data-chart-note>Total bookings in the selected period: {bookings.value} ({bookings.growth})</p></div>
 		<div class="switch" role="group" aria-label="Show in the chart">
 			<button type="button" data-series="bookings" aria-pressed="true">Bookings</button>
 			<button type="button" data-series="value" aria-pressed="false">Gross value</button>

@@ -14,7 +14,7 @@ const { workspace, title, lead, description = lead, search, bare = false } = Ast
 <Layout title={`${title} | Slotitize`} description={description}>
 	<DashboardFrame help={workspace === 'customer' ? '/customer-dashboard/help' : '#'}>
 		<Sidebar slot="sidebar" workspace={workspace} />
-		<Topbar workspace={workspace} search={search} />
+		<Topbar workspace={workspace} search={search} title={title} />
 		{bare ? <slot /> : (
 			<section class="dash-page">
 				<div class="dash-head page-head">

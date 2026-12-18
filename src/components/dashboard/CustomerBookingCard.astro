@@ -19,7 +19,7 @@ const status = from < 0 ? 'completed' : 'confirmed';
 		<p>{service}</p>
 		<span class:list={['pill', { ok: status === 'completed' }]} data-pill>{visitStatus[status].label}</span>
 	</div>
-	<p class="when"><Icon name="calendar" size={18} /><span><Day from={from} format="full" /> at {time}</span></p>
+	<p class="when"><Icon name="calendar" size={18} /><span><Day from={from} format="long" /> · {time}</span></p>
 	<div class="actions">
 		<a class="button button-outline main" href={details} data-link="details" data-when="confirmed" hidden={status !== 'confirmed'}>View details</a>
 		<a class="button button-outline" href={`${bookUrl(business, { service })}&moves=${id}`} data-link="move" data-when="confirmed" hidden={status !== 'confirmed'}>Reschedule</a>

@@ -6,7 +6,7 @@ const gap = .7;
 let start = 0;
 const parts = onboarding.map((part, index) => {
 	const share = (part.count / total) * 100;
-	const arc = { ...part, share: `${share.toFixed(1)}%`, color: `var(--part-${index + 1})`, length: share - gap, offset: -start };
+	const arc = { ...part, share: `${share.toFixed(1)}%`, color: index === 2 ? 'var(--muted)' : `var(--part-${index + 1})`, length: share - gap, offset: -start };
 	start += share;
 	return arc;
 });
@@ -14,7 +14,7 @@ const parts = onboarding.map((part, index) => {
 
 <section class="dash-card onboarding">
 	<h2>Business onboarding</h2>
-	<p class="lead">Where all {total} registrations stand</p>
+	<p class="lead">Status of business registrations (total: {total})</p>
 	<div class="content">
 		<div class="donut">
 			<svg viewBox="0 0 42 42" aria-hidden="true">
