@@ -4,10 +4,10 @@ const { help = '#' } = Astro.props;
 ---
 
 <script is:inline>
-	// Desktop layouts are drawn at 1440 wide, like the design scaled from 1920, and scaled to fill the screen.
+	// Desktop layouts stay a little smaller than the window so the type and cards stay easy to scan.
 	(() => {
 		const root = document.documentElement;
-		const fit = () => root.style.setProperty('--dash-zoom', innerWidth > 1100 ? String(Math.min(root.clientWidth, 2560) / 1440) : '1');
+		const fit = () => root.style.setProperty('--dash-zoom', innerWidth > 1100 ? String(root.clientWidth / 1600) : '1');
 		fit();
 		new ResizeObserver(() => requestAnimationFrame(fit)).observe(root);
 	})();
