@@ -2,11 +2,11 @@
 import Icon from './Icon.astro';
 
 // `count` names the statuses this number counts in the list below it, so it follows changes there.
-interface Props { label: string; value: string; icon: string; growth?: string; id?: string; count?: string }
-const { label, value, icon, growth, id, count } = Astro.props;
+interface Props { label: string; value: string; icon: string; growth?: string; id?: string; count?: string; variant?: string }
+const { label, value, icon, growth, id, count, variant } = Astro.props;
 ---
 
-<article class="metric" data-metric={id}>
+<article class:list={['metric', variant]} data-metric={id}>
 	<span class="icon-tile"><Icon name={icon} size={20} /></span>
 	<div><p>{label}</p><strong data-value data-count={count}>{value}</strong></div>
 	{growth && <small><Icon name="up" size={16} /><b data-growth>{growth}</b> <span data-versus>vs prior 30 days</span></small>}
@@ -19,6 +19,10 @@ const { label, value, icon, growth, id, count } = Astro.props;
 	small { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 2px 5px; color: var(--muted); font-size: 14px; }
 	small :global(svg) { color: var(--ok); }
 	b { color: var(--ok); font-weight: 600; }
+	.metric.business-overview { min-height: 85px; grid-template-columns: auto minmax(0, 1fr); align-items: flex-start; gap: 12px; padding: 16px; border-color: var(--dash-border); border-radius: 11px; background: var(--dash-surface); }
+	.metric.business-overview .icon-tile { width: 27px; height: 27px; border-radius: 7px; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
+	.metric.business-overview p { margin: 1px 0 8px; color: var(--dash-muted); font-size: 18px; font-weight: 400; }
+	.metric.business-overview strong { margin: 0; color: var(--dash-heading); font-size: 41px; font-weight: 500; line-height: 1; }
 	@media (max-width: 700px) {
 		.metric { gap: 12px; padding: 16px; }
 		strong { font-size: 28px; }
