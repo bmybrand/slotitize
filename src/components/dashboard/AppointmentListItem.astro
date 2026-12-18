@@ -33,6 +33,14 @@ const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
 	.list-appointment__card--confirmed > span { color: var(--dash-confirmed-text); }
 	.list-appointment__card--available > span { color: var(--dash-available-text); }
 	.list-appointment__card--blocked > span { color: var(--dash-blocked-text); }
+	@media (min-width: 1101px) {
+		.list-appointment { grid-template-columns: 97px minmax(0, 1fr); }
+		time { font-size: 13px; }
+		.list-appointment__card { min-height: 60px; padding: 10px 22px; }
+		h3 { font-size: 14px; font-weight: 400; }
+		p { margin-top: 3px !important; font-size: 12px; }
+		.list-appointment__card > span { font-size: 12px; }
+	}
 	@media (max-width: 620px) {
 		.list-appointment { grid-template-columns: 72px minmax(0, 1fr); gap: 8px; }
 		.list-appointment__card { min-height: 64px; padding: 10px 12px; }

@@ -122,6 +122,24 @@ const filters = [['all', 'All appointments'], ['confirmed', 'Confirmed'], ['avai
 	.overview .switch button[aria-pressed='true'] { color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); box-shadow: none; }
 	.overview .list { gap: 12px; padding-top: 14px; border-top: 1px solid var(--dash-border); }
 	.overview .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 14px; }
+	@media (min-width: 1101px) {
+		.overview { padding: 16px 24px 24px; }
+		.overview :global(h1) { font-weight: 400; line-height: 1.1; }
+		.overview .list { gap: 14px; }
+		.overview .lead { font-size: 14px; }
+		.overview .top .button { min-height: 42px; margin-top: -4px; padding-inline: 17px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+		.overview .metrics { gap: 14px; }
+		.overview .schedule > .dash-head :global(h2) { font-size: 25px; font-weight: 400; }
+		.overview .schedule > .dash-head .text-link { gap: 6px; font-size: 13px; font-weight: 500; }
+		.overview .schedule > .dash-head .text-link :global(svg) { width: 15px; height: 15px; }
+		.overview .schedule { margin-top: 23px; }
+		.overview .tools { margin: 14px 0 13px; }
+		.overview .filters { gap: 0; }
+		.overview .filters button { min-height: 32px; padding-inline: 22px; font-size: 13px; font-weight: 400; }
+		.overview .switch { padding: 2px; }
+		.overview .switch button { min-height: 22px; gap: 5px; padding: 2px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 400; }
+		.overview .switch button :global(svg) { width: 14px; height: 14px; }
+	}
 
 	@media (prefers-color-scheme: dark) {
 		.overview {

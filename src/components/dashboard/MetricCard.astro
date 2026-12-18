@@ -24,6 +24,11 @@ const { label, value, icon, growth, id, count, variant } = Astro.props;
 	.metric.business-overview .icon-tile { width: 27px; height: 27px; border-radius: 7px; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
 	.metric.business-overview p { margin: 1px 0 8px; color: var(--dash-muted); font-size: 15px; font-weight: 400; }
 	.metric.business-overview strong { margin: 0; color: var(--dash-heading); font-size: 32px; font-weight: 500; line-height: 1; }
+	@media (min-width: 1101px) {
+		.metric.business-overview { min-height: 98px; padding: 15px 16px; }
+		.metric.business-overview .icon-tile { width: 28px; height: 28px; }
+		.metric.business-overview p { margin: 6px 0 6px; font-size: 13px; }
+	}
 	@media (max-width: 700px) {
 		.metric { gap: 12px; padding: 16px; }
 		strong { font-size: 28px; }

@@ -10,7 +10,7 @@ import { metrics } from '../../data/admin';
 const now = metrics(30);
 ---
 
-<section class="dash-page">
+<section class="dash-page admin-home">
 	<div class="dash-head top">
 		<div><h1>Marketplace overview</h1><p class="lead">Monitor activity across Slotitize.</p></div>
 		<label class="period">
@@ -77,8 +77,32 @@ const now = metrics(30);
 	.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 	.charts { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
 	.lists { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.4fr); gap: 16px; margin-top: -12px; }
-	@media (max-width: 1320px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	@media (max-width: 1150px) { .charts, .lists { grid-template-columns: minmax(0, 1fr); } }
+	@media (min-width: 1101px) {
+		.admin-home { gap: 15px; padding-top: 16px; }
+		.top { margin-bottom: 3px; }
+		.period { min-height: 34px; }
+		.period :global(svg) { left: 12px; width: 15px; height: 15px; }
+		select { width: 153px; min-height: 34px; padding: 0 30px 0 36px; border-radius: 8px; font-size: 12px; font-weight: 400; }
+		.metrics { gap: 15px; margin-bottom: 43px; }
+		.metrics :global(.metric) { min-height: 108px; gap: 6px 15px; padding: 19px 12px 9px; border-radius: 12px; }
+		.metrics :global(.metric .icon-tile) { width: 30px; height: 30px; border-radius: 7px; }
+		.metrics :global(.metric .icon-tile svg) { width: 18px; height: 18px; }
+		.metrics :global(.metric p) { margin-top: 3px; font-size: 13.5px; font-weight: 400; }
+		.metrics :global(.metric strong) { margin-top: 7px; font-size: 29px; font-weight: 500; }
+		.metrics :global(.metric small) { grid-column: 2; gap: 2px 7px; font-size: 10.5px; }
+		.metrics :global(.metric b) { font-size: 10.5px; font-weight: 500; }
+		.metrics :global(.metric b span[aria-hidden]) { font-size: 8px; }
+		.charts { grid-template-columns: minmax(0, 1.456fr) minmax(0, 1fr); gap: 15px; }
+		.lists { grid-template-columns: minmax(0, .465fr) minmax(0, 1fr); gap: 17px; margin-top: 0; }
+		.admin-home :global(.dash-card) { padding: 14px; border-radius: 14px; }
+		.admin-home :global(.dash-card h2) { font-size: 15.5px; font-weight: 500; }
+		.admin-home :global(.dash-card .lead) { margin-top: 3px; font-size: 11px; }
+	}
+	@media (max-width: 1100px) {
+		.metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.charts, .lists { grid-template-columns: minmax(0, 1fr); }
+		.lists { margin-top: 0; }
+	}
 	@media (max-width: 700px) {
 		.top { align-items: stretch; flex-direction: column; }
 		select { width: 100%; }

@@ -10,7 +10,7 @@ const actions = [
 
 <section class="dash-card">
 	<h2>Pending actions</h2>
-	<p class="lead">Items that need your attention</p>
+	<p class="lead">Items that need your attention.</p>
 	<div class="list">
 		{actions.map((action) => (
 			<a href={action.href}>
@@ -33,5 +33,16 @@ const actions = [
 	small { margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 1.35; }
 	b { display: grid; min-width: 36px; height: 28px; place-items: center; padding: 0 10px; border-radius: 99px; background: var(--off-tint); font-size: 14px; font-weight: 600; }
 	b.first { background: var(--lime); color: #07132c; }
+	@media (min-width: 1101px) {
+		.list { gap: 9px; margin-top: 15px; }
+		a { min-height: 53px; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 9px; }
+		a > span:not(.icon-tile) { white-space: nowrap; }
+		a > :global(svg) { width: 16px; height: 16px; }
+		.icon-tile { width: 34px; height: 34px; border-radius: 7px; }
+		.icon-tile :global(svg) { width: 19px; height: 19px; }
+		strong { font-size: 11.5px; font-weight: 500; }
+		small { margin-top: 2px; font-size: 9px; }
+		b { min-width: 33px; height: 20px; padding: 0 8px; font-size: 11px; font-weight: 500; }
+	}
 	@media (prefers-color-scheme: dark) { b:not(.first) { background: #fff; color: #07132c; } }
 </style>

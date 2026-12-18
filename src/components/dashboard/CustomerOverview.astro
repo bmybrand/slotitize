@@ -6,7 +6,7 @@ import { past, upcoming } from '../../data/customer';
 
 ---
 
-<section class="dash-page">
+<section class="dash-page customer-home">
 	<header><h1>Welcome back, Sarah!</h1><p class="lead">Make more time for the things you love.</p></header>
 	<section class="cta">
 		<h2>Ready for your next appointment?</h2>
@@ -34,6 +34,22 @@ import { past, upcoming } from '../../data/customer';
 	.cta .button { position: relative; }
 	.cta img { position: absolute; top: -16%; right: 32px; width: auto; height: 132%; }
 	.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+	@media (min-width: 1101px) {
+		.customer-home { gap: 18px; padding-top: 23px; }
+		.customer-home > header { margin-bottom: 6px; }
+		.cta { min-height: 131px; gap: 12px; padding: 18px 23px; border-radius: 12px; }
+		.cta h2 { font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
+		.cta .button { min-height: 43px; padding-inline: 34px; border-radius: 7px; font-size: 13.5px; font-weight: 500; }
+		.cta img { top: -6%; right: 8px; height: 112%; }
+		.metrics { gap: 19px; }
+		.metrics :global(.metric) { min-height: 101px; gap: 11px; padding: 17px 23px; border-radius: 12px; }
+		.metrics :global(.metric .icon-tile) { width: 32px; height: 32px; border-radius: 8px; }
+		.metrics :global(.metric p) { font-size: 18px; font-weight: 400; }
+		.metrics :global(.metric strong) { margin-top: 2px; font-size: 36px; font-weight: 500; }
+		.customer-home > section :global(.dash-head) { margin-top: 10px; }
+		.customer-home > section :global(.dash-head h2) { font-size: 24px; font-weight: 400; letter-spacing: -.01em; }
+		.customer-home > section :global(.dash-head .text-link) { gap: 6px; font-size: 13px; font-weight: 400; }
+	}
 	@media (max-width: 700px) {
 		.cta { min-height: 0; padding: 22px 20px; }
 		.cta h2 { max-width: 12em; font-size: 24px; }

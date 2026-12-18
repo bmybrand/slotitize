@@ -3,6 +3,15 @@ interface Props { help?: string }
 const { help = '#' } = Astro.props;
 ---
 
+<script is:inline>
+	// Desktop layouts are drawn at 1440 wide, like the design scaled from 1920, and scaled to fill the screen.
+	(() => {
+		const root = document.documentElement;
+		const fit = () => root.style.setProperty('--dash-zoom', innerWidth > 1100 ? String(Math.min(root.clientWidth, 2560) / 1440) : '1');
+		fit();
+		new ResizeObserver(() => requestAnimationFrame(fit)).observe(root);
+	})();
+</script>
 <div class="dash">
 	<slot name="sidebar" />
 	<main class="dash-main">
@@ -15,13 +24,17 @@ const { help = '#' } = Astro.props;
 </div>
 
 <style>
-	.dash { display: flex; min-height: 100dvh; gap: 12px; max-width: 1720px; margin-inline: auto; padding: 12px; }
+	.dash { display: flex; min-height: 100dvh; gap: 12px; padding: 12px; }
 	.dash-main { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 	.dash-main > :global(.dash-page) { flex: 1 0 auto; align-content: start; }
 	footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 24px; margin-top: 12px; padding: 14px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--muted); font-size: 13px; }
 	.links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 	.links a { display: inline-flex; min-height: 36px; align-items: center; }
 	.links a:hover { color: var(--blue-text); }
+	@media (min-width: 1101px) {
+		.dash { zoom: var(--dash-zoom, 1); min-height: calc(100dvh / var(--dash-zoom, 1)); gap: 18px; padding: 18px; }
+		footer { margin-top: 18px; padding: 18px 24px; border-radius: 20px; font-size: 11px; }
+	}
 	@media (max-width: 1100px), (pointer: coarse) { .links a { min-height: 44px; } }
 	@media (max-width: 700px) {
 		.dash { padding: 8px 8px 88px; }

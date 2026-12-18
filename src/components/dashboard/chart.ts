@@ -2,9 +2,8 @@ import { daily, format, type Period, type Series } from '../../data/admin';
 import { dayText } from '../../data/dates';
 
 const edge = { top: 12, right: 24, bottom: 30, left: 46 };
-const height = 264;
 
-const measure = (series: Series, period: Period, width: number) => {
+const measure = (series: Series, period: Period, width: number, height = 264) => {
   const values = daily[series].slice(-period);
   const steps = [5, 10, 20, 50, 100, 200, 500, 1000, 2000];
   const step = steps.find((size) => Math.max(...values) / size <= 8) ?? 5000;
@@ -15,8 +14,8 @@ const measure = (series: Series, period: Period, width: number) => {
 };
 
 /** The chart as SVG text, so the page is drawn before any script runs and can be redrawn at any width. */
-export const chartSvg = (series: Series, period: Period, width: number) => {
-  const { values, step, top, x, y, day } = measure(series, period, width);
+export const chartSvg = (series: Series, period: Period, width: number, height = 264) => {
+  const { values, step, top, x, y, day } = measure(series, period, width, height);
   const line = values.map((value, index) => {
     if (!index) return `M${x(0)} ${y(value)}`;
     const middle = (x(index - 1) + x(index)) / 2;
@@ -44,9 +43,10 @@ export const bookingChart = (host: HTMLElement, tip: HTMLElement, table: HTMLEle
   let series: Series = 'bookings';
   let period: Period = 30;
   let active = -1;
+  const tall = () => parseFloat(getComputedStyle(host).getPropertyValue('--chart-height')) || 264;
 
   const point = (index: number) => {
-    const { values, x, y, day } = measure(series, period, host.clientWidth);
+    const { values, x, y, day } = measure(series, period, host.clientWidth, tall());
     active = index;
     const at = index < 0 ? values.length - 1 : index;
     host.querySelector('.cross')?.setAttribute('d', index < 0 ? '' : `M${x(at)} ${edge.top}V${y(0)}`);
@@ -63,13 +63,15 @@ export const bookingChart = (host: HTMLElement, tip: HTMLElement, table: HTMLEle
   };
   const draw = () => {
     host.querySelector('svg')?.remove();
-    host.insertAdjacentHTML('afterbegin', chartSvg(series, period, host.clientWidth));
+    host.insertAdjacentHTML('afterbegin', chartSvg(series, period, host.clientWidth, tall()));
     table.innerHTML = chartRows(series, period);
     point(-1);
   };
 
   host.addEventListener('pointermove', (event) => {
-    const left = event.clientX - host.getBoundingClientRect().left;
+    const box = host.getBoundingClientRect();
+    const zoom = 'currentCSSZoom' in host ? 1 : parseFloat(getComputedStyle(host).getPropertyValue('--dash-zoom')) || 1;
+    const left = ((event.clientX / zoom - box.left) / box.width) * host.clientWidth;
     const share = (left - edge.left) / (host.clientWidth - edge.left - edge.right);
     point(Math.round(Math.min(Math.max(share, 0), 1) * (period - 1)));
   });

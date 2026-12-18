@@ -21,7 +21,7 @@ const parts = onboarding.map((part, index) => {
 			<svg viewBox="0 0 42 42" aria-hidden="true">
 				{parts.map((part) => <circle cx="21" cy="21" r="15.9155" style={`stroke:${part.color}`} stroke-dasharray={`${part.length} ${100 - part.length}`} stroke-dashoffset={part.offset} />)}
 			</svg>
-			<p><strong>{total}</strong><span>businesses</span></p>
+			<p><strong>{total}</strong><span>Businesses</span></p>
 		</div>
 		<ul>{parts.map((part) => <li><i style={`background:${part.color}`}></i><span>{part.label}</span><b>{part.count} <small>({part.share})</small></b></li>)}</ul>
 	</div>
@@ -43,5 +43,16 @@ const parts = onboarding.map((part, index) => {
 	i { width: 10px; height: 10px; border-radius: 50%; }
 	b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 	small { color: var(--muted); font-size: 14px; font-weight: 400; }
+	@media (min-width: 1101px) {
+		.content { grid-template-columns: 158px minmax(0, 1fr); gap: 26px; margin-top: 12px; padding-right: 6px; }
+		li span { white-space: nowrap; }
+		circle { stroke-width: 7.5; }
+		.donut strong { font-size: 25px; font-weight: 500; }
+		.donut span { font-size: 12px; }
+		li { min-height: 37px; grid-template-columns: 9px minmax(0, 1fr) auto; gap: 11px; font-size: 12.5px; }
+		i { width: 9px; height: 9px; }
+		b { font-weight: 400; }
+		small { color: inherit; font-size: 12.5px; }
+	}
 	@media (max-width: 520px) { .content { grid-template-columns: 1fr; gap: 16px; margin-top: 20px; } .donut { width: 176px; justify-self: center; } }
 </style>

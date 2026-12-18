@@ -40,6 +40,19 @@ const status = from < 0 ? 'completed' : 'confirmed';
 	.actions .button { min-height: 44px; padding-inline: 18px; font-size: 15px; }
 	.actions .main { border-color: var(--blue-text); color: var(--blue-text); }
 	.actions .main:hover { border-color: var(--blue); background: var(--blue); color: #fff; }
+	@media (min-width: 1101px) {
+		.booking { gap: 0 11px; padding: 24px; border-color: var(--field); border-radius: 25px; }
+		img { width: 138px; height: 114px; border-radius: 16px; }
+		.about { align-self: start; padding-top: 6px; }
+		h3 { font-size: 19px; font-weight: 500; }
+		.about p { margin: 4px 0 12px; color: var(--ink); font-size: 16px; opacity: .78; }
+		.about .pill { min-height: 20px; padding: 0 12px; font-size: 10.5px; }
+		.when { margin-top: 28px; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 400; }
+		.when :global(svg) { width: 17px; height: 17px; color: var(--muted); }
+		.actions { gap: 11px; margin-top: 15px; }
+		.actions .button { min-height: 41px; padding-inline: 23px; border-radius: 11px; font-size: 14px; font-weight: 400; }
+		.actions .button:not(.main) { border-color: var(--muted); color: var(--ink); opacity: .9; }
+	}
 	@media (max-width: 480px) {
 		.booking { gap: 14px; padding: 14px; }
 		img { width: 88px; height: 88px; }
