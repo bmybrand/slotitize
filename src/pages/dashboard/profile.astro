@@ -5,21 +5,45 @@ import Setting from '../../components/dashboard/Setting.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { studio } from '../../data/bookings';
 import { categories, pageUrl } from '../../data/marketplace';
+import { photosOf } from '../../data/gallery';
 import { profiles } from '../../data/profiles';
 
-const { about, amenities, photos } = profiles[studio.slug];
+const { about, amenities } = profiles[studio.slug];
+const photos = photosOf(studio.slug);
+const MAX_PHOTOS = 20;
 const offers = [...new Set([...amenities, 'Free Wi-Fi', 'Card and cash accepted', 'Evening appointments', 'Walk-ins welcome', 'Child friendly', 'Dog friendly'])];
 ---
 
 <Workspace workspace="business" title="Business profile" lead="What customers see on your Slotitize page.">
 	<a slot="actions" class="button button-outline" href={pageUrl(studio)}>View public page</a>
 	<form data-remember="profile">
-		<Setting title="Photos" text="The first photo is the large one. Wide photos with good light work best.">
-			<div class="photos">
-				{photos.map((alt, index) => (
-					<label><img src={`/images/business/${studio.slug}-${index + 1}.webp`} alt={alt} width="600" height="400" /><input class="sr-only" type="file" accept="image/*" aria-label={`Replace photo ${index + 1}`} /><span><Icon name="camera" size={18} />Replace</span></label>
+		<Setting title="Photos" text="The first photo is your cover. Customers see the first three at the top of your page, and all of them in your gallery. Wide photos with good light work best.">
+			<ul class="photos" data-photos data-max={MAX_PHOTOS}>
+				{photos.map((photo) => (
+					<li data-photo={photo.src}>
+						<img src={photo.thumb} alt={photo.alt} width="480" height="320" />
+						<span class="cover">Cover</span>
+						<div class="tools">
+							<button class="tool" type="button" data-move="-1" aria-label={`Move earlier: ${photo.alt}`}><Icon name="left" size={18} /></button>
+							<button class="tool" type="button" data-move="1" aria-label={`Move later: ${photo.alt}`}><Icon name="next" size={18} /></button>
+							<button class="tool" type="button" data-remove aria-label={`Remove: ${photo.alt}`}><Icon name="trash" size={18} /></button>
+						</div>
+					</li>
 				))}
-			</div>
+				<li class="add"><label><input class="sr-only" type="file" accept="image/*" multiple data-add /><Icon name="camera" size={22} /><span>Add photos</span></label></li>
+			</ul>
+			<p class="note" data-photo-note>{photos.length} of {MAX_PHOTOS} photos</p>
+			<template id="added-photo">
+				<li>
+					<img alt="A photo you added" width="480" height="320" />
+					<span class="cover">Cover</span>
+					<div class="tools">
+						<button class="tool" type="button" data-move="-1" aria-label="Move earlier: a photo you added"><Icon name="left" size={18} /></button>
+						<button class="tool" type="button" data-move="1" aria-label="Move later: a photo you added"><Icon name="next" size={18} /></button>
+						<button class="tool" type="button" data-remove aria-label="Remove: a photo you added"><Icon name="trash" size={18} /></button>
+					</div>
+				</li>
+			</template>
 		</Setting>
 		<Setting title="About your business" text="A few plain sentences work better than a long story.">
 			<div class="fields">
@@ -46,24 +70,118 @@ const offers = [...new Set([...amenities, 'Free Wi-Fi', 'Card and cash accepted'
 <script>
 	import { rememberForms } from '../../components/dashboard/forms';
 	import { toast } from '../../components/dashboard/toast';
+	import { keepFile, keepOnly, readFile } from '../../data/photo-files';
+	import { load, save } from '../../data/store';
 
 	rememberForms();
-	document.querySelectorAll<HTMLInputElement>('.photos input').forEach((input) => input.addEventListener('change', () => {
-		const [file] = input.files ?? [];
-		if (!file) return;
-		input.parentElement!.querySelector('img')!.src = URL.createObjectURL(file);
-		toast('Photo replaced. It stays until you leave this page.');
-	}));
+
+	// Photos: the order is remembered in this browser, and so are the files of added photos.
+	const list = document.querySelector<HTMLElement>('[data-photos]')!;
+	const addTile = list.querySelector<HTMLElement>('.add')!;
+	const adder = addTile.querySelector<HTMLInputElement>('[data-add]')!;
+	const note = document.querySelector<HTMLElement>('[data-photo-note]')!;
+	const added = document.querySelector<HTMLTemplateElement>('#added-photo')!;
+	const MAX = Number(list.dataset.max);
+	const tiles = new Map([...list.querySelectorAll<HTMLElement>('[data-photo]')].map((tile) => [tile.dataset.photo!, tile]));
+	let order = load<string[]>('photos', [...tiles.keys()]);
+
+	const addedTile = (id: string, file: Blob) => {
+		const tile = (added.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+		tile.dataset.photo = id;
+		tile.querySelector('img')!.src = URL.createObjectURL(file);
+		tiles.set(id, tile);
+	};
+	const show = (focus?: string) => {
+		order = order.filter((id) => tiles.has(id));
+		list.replaceChildren(...order.map((id) => tiles.get(id)!), addTile);
+		order.forEach((id, index) => {
+			const tile = tiles.get(id)!;
+			tile.querySelector<HTMLButtonElement>('[data-move="-1"]')!.disabled = index === 0;
+			tile.querySelector<HTMLButtonElement>('[data-move="1"]')!.disabled = index === order.length - 1;
+		});
+		addTile.hidden = order.length >= MAX;
+		note.textContent = `${order.length} of ${MAX} photos`;
+		if (focus) list.querySelector<HTMLElement>(focus)?.focus();
+	};
+	const change = (next: string[], focus?: string) => {
+		order = next;
+		save('photos', order);
+		show(focus);
+	};
+
+	list.addEventListener('click', (event) => {
+		const button = (event.target as Element).closest<HTMLButtonElement>('button');
+		const id = button?.closest<HTMLElement>('[data-photo]')?.dataset.photo;
+		if (!button || !id) return;
+		const index = order.indexOf(id);
+		if (button.dataset.move) {
+			const to = index + Number(button.dataset.move);
+			const next = [...order];
+			[next[index], next[to]] = [next[to], next[index]];
+			change(next);
+			// Stay on the photo that moved, on the same arrow while it can go further.
+			const tile = tiles.get(id)!;
+			(tile.querySelector<HTMLButtonElement>(`[data-move="${button.dataset.move}"]:not(:disabled)`) ?? tile.querySelector<HTMLButtonElement>('[data-move]:not(:disabled)'))?.focus();
+			return;
+		}
+		if (order.length === 1) { toast('Your page needs at least one photo'); return; }
+		const before = order;
+		const after = order[index + 1] ?? order[index - 1];
+		change(order.filter((item) => item !== id));
+		tiles.get(after)?.querySelector<HTMLElement>('[data-remove]')?.focus();
+		toast('Photo removed', () => change(before));
+	});
+
+	adder.addEventListener('change', async () => {
+		const room = MAX - order.length;
+		const files = [...(adder.files ?? [])].filter((file) => file.type.startsWith('image/'));
+		adder.value = '';
+		if (!files.length) return;
+		const ids: string[] = [];
+		try {
+			for (const file of files.slice(0, room)) {
+				const id = `added-${Date.now()}-${ids.length}`;
+				await keepFile(id, file);
+				addedTile(id, file);
+				ids.push(id);
+			}
+		} catch {
+			toast('This browser could not keep the photo');
+		}
+		if (!ids.length) return;
+		change([...order, ...ids]);
+		const more = files.length > room ? ` Only ${room} fitted, ${MAX} is the most.` : '';
+		toast(`${ids.length === 1 ? 'Photo' : `${ids.length} photos`} added, in this browser only.${more}`);
+	});
+
+	// Bring back the photos added on an earlier visit, then forget files no longer in the list.
+	Promise.all(order.filter((id) => id.startsWith('added-')).map(async (id) => {
+		const file = await readFile(id).catch(() => undefined);
+		if (file) addedTile(id, file);
+	})).then(() => {
+		show();
+		keepOnly(order).catch(() => undefined);
+	});
 </script>
 
 <style>
 	form :global(.setting:first-child) { border-top: 0; padding-top: 0; }
-	.photos { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
-	.photos label { position: relative; overflow: hidden; border-radius: 14px; cursor: pointer; }
-	.photos label:first-child { grid-row: span 2; }
-	.photos img { display: block; width: 100%; height: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-	.photos span { position: absolute; right: 10px; bottom: 10px; display: flex; min-height: 40px; align-items: center; gap: 8px; padding: 0 14px; border-radius: 10px; background: #fff; color: #101a36; font-size: 14px; font-weight: 600; }
-	.photos label:hover span { background: var(--blue); color: #fff; }
-	.photos label:focus-within { outline: 3px solid var(--blue-text); outline-offset: 3px; }
-	@media (max-width: 560px) { .photos { grid-template-columns: 1fr 1fr; } .photos label:first-child { grid-row: auto; grid-column: span 2; } }
+	.photos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+	.photos li { position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 12px; background: var(--soft); }
+	.photos li:first-child { grid-row: span 2; grid-column: span 2; aspect-ratio: auto; border-radius: 14px; }
+	.photos img { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.cover { position: absolute; top: 10px; left: 10px; display: none; min-height: 28px; align-items: center; padding: 0 10px; border-radius: 8px; background: var(--lime); color: #101a36; font-size: 13px; font-weight: 600; }
+	li:first-child .cover { display: flex; }
+	.tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+	.tool { display: grid; width: 40px; height: 40px; place-items: center; padding: 0; border: 0; border-radius: 10px; background: #fff; color: #101a36; box-shadow: 0 2px 8px rgb(8 20 50 / .2); transition: background-color .2s, color .2s; }
+	.tool:hover:not(:disabled) { background: var(--blue); color: #fff; }
+	.tool:disabled { display: none; }
+	.tool:focus-visible { outline: 3px solid var(--blue-text); outline-offset: 2px; }
+	.photos .add { background: none; }
+	.add label { display: flex; height: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed var(--field); border-radius: 12px; color: var(--blue-text); font-size: 15px; font-weight: 600; cursor: pointer; transition: border-color .2s, background-color .2s; }
+	.add label:hover { border-color: var(--blue-text); background: var(--tint); }
+	.add:focus-within { outline: 3px solid var(--blue-text); outline-offset: 3px; }
+	.note { margin-top: 12px !important; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+	@media (max-width: 1100px), (pointer: coarse) { .tool { width: 44px; height: 44px; } }
+	@media (max-width: 700px) { .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

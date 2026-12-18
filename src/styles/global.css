@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap');
 
 :root {
-  --navy: #111c38;
+  --navy: #0b1733;
   --navy-2: #1b2847;
   --blue: #214dff;
   --blue-deep: #173bd0;
@@ -12,7 +12,7 @@
   --muted: #55627c;
   --on-navy: #b9c3d9;
   --line: #dfe5ef;
-  --soft: #f6f8fc;
+  --soft: #fbfcff;
   --white: #fff;
   --gutter: 32px;
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -24,7 +24,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 108px; }
+html { scroll-behavior: smooth; scroll-padding-top: 128px; }
 html, body { overflow-x: clip; }
 body { margin: 0; min-width: 320px; background: var(--soft); }
 h1, h2, h3, p { margin-top: 0; }
@@ -35,7 +35,7 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, box-s
 :is(a, button, summary):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 /* The header, every section and the footer share these edges. */
-.page-shell { width: min(1320px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.page-shell { width: min(1492px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .section { padding-block: clamp(60px, 6.6vw, 96px); }
 
 .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 22px; border: 1px solid transparent; border-radius: 12px; font-weight: 600; white-space: nowrap; }
@@ -54,7 +54,7 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, box-s
 .text-link:hover :is(span, svg) { translate: 4px 0; }
 
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
-.section-heading h2 { margin-bottom: 8px; font-size: 40px; font-weight: 600; line-height: 1.15; letter-spacing: -.026em; }
+.section-heading h2 { margin-bottom: 8px; font-size: 28px; font-weight: 650; line-height: 1.15; letter-spacing: -.026em; }
 .section-heading > .text-link { min-height: 44px; margin-block: -12px; white-space: nowrap; }
 .section-heading p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
 

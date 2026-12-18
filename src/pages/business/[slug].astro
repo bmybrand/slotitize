@@ -1,6 +1,8 @@
 ---
 import Icon from '../../components/home/Icon.astro';
 import CustomerPage from '../../components/marketplace/CustomerPage.astro';
+import PhotoViewer from '../../components/marketplace/PhotoViewer.astro';
+import { photosOf } from '../../data/gallery';
 import { area, bookUrl, businesses, type Business } from '../../data/marketplace';
 import { profiles } from '../../data/profiles';
 import { initials } from '../../data/text';
@@ -9,13 +11,15 @@ export const getStaticPaths = () => businesses.map((business) => ({ params: { sl
 
 interface Props { business: Business }
 const { business } = Astro.props;
-const { about, amenities, team, review, photos } = profiles[business.slug];
+const { about, amenities, team, review } = profiles[business.slug];
+const photos = photosOf(business.slug);
 ---
 
 <CustomerPage title={business.name} description={`Services, prices, reviews and open appointment times at ${business.name}, ${business.category.toLowerCase()} in ${area(business)}.`}>
   <section class="gallery">
     <div class="page-shell">
-      {photos.map((alt, index) => <img src={`/images/business/${business.slug}-${index + 1}.webp`} alt={alt} width="1500" height="1000" />)}
+      {photos.slice(0, 3).map((photo, index) => <button class="shot" type="button" data-open-photo={index} aria-label={`Open photo ${index + 1} of ${photos.length}: ${photo.alt}`}><img src={photo.src} alt="" width={photo.width} height={photo.height} /></button>)}
+      <button class="all" type="button" data-open-photo="0"><Icon name="photos" size={18} />Show all {photos.length} photos</button>
     </div>
   </section>
 
@@ -67,6 +71,8 @@ const { about, amenities, team, review, photos } = profiles[business.slug];
       <small>Free cancellation up to 24 hours before.</small>
     </aside>
   </section>
+
+  <PhotoViewer name={business.name} photos={photos} />
 </CustomerPage>
 
 <script>
@@ -77,9 +83,15 @@ const { about, amenities, team, review, photos } = profiles[business.slug];
 
 <style>
   .gallery { padding-top: 112px; background: linear-gradient(var(--navy) 320px, transparent 0); }
-  .gallery .page-shell { display: grid; height: clamp(380px, 36vw, 500px); grid-template: 1fr 1fr / 2.2fr 1fr; gap: 14px; }
-  .gallery img { width: 100%; height: 100%; min-height: 0; border-radius: 18px; object-fit: cover; object-position: 50% 35%; }
-  .gallery img:first-child { grid-row: span 2; border-radius: 22px; }
+  .gallery .page-shell { position: relative; display: grid; height: clamp(380px, 36vw, 500px); grid-template: 1fr 1fr / 2.2fr 1fr; gap: 14px; }
+  .shot { min-height: 0; overflow: hidden; padding: 0; border: 0; border-radius: 18px; background: var(--navy-2); cursor: zoom-in; }
+  .shot:first-child { grid-row: span 2; border-radius: 22px; }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transition: scale .6s var(--ease); }
+  .shot:hover img { scale: 1.03; }
+  .shot:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .all { position: absolute; right: 16px; bottom: 16px; display: inline-flex; min-height: 44px; align-items: center; gap: 8px; padding: 0 16px; border: 0; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 4px 16px rgb(8 20 50 / .18); font-size: 15px; font-weight: 600; transition: background-color .2s, color .2s; }
+  .all:hover { background: var(--blue); color: #fff; }
+  .all:active { scale: .97; }
 
   .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-block: 20px 32px; border-bottom: 1px solid var(--line); }
   .head nav { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; }
@@ -151,8 +163,9 @@ const { about, amenities, team, review, photos } = profiles[business.slug];
   @media (max-width: 700px) {
     .gallery { background: linear-gradient(var(--navy) 240px, transparent 0); }
     .gallery .page-shell { height: 380px; grid-template: 1fr 116px / 1fr 1fr; gap: 10px; }
-    .gallery img { border-radius: 14px; }
-    .gallery img:first-child { grid-row: auto; grid-column: span 2; border-radius: 18px; }
+    .shot { border-radius: 14px; }
+    .shot:first-child { grid-row: auto; grid-column: span 2; border-radius: 18px; }
+    .all { right: 10px; bottom: 136px; padding: 0 14px; font-size: 14px; }
     .head { flex-direction: column; align-items: stretch; padding-block: 12px 24px; }
     .tabs { justify-content: space-between; gap: 12px; }
     ul, .team { grid-template-columns: minmax(0, 1fr); }

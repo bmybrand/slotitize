@@ -1,0 +1,119 @@
+---
+import Icon from '../home/Icon.astro';
+import type { Photo } from '../../data/gallery';
+
+// All photos of a business, one at a time over the page. Opened by any button with data-open-photo="<index>".
+interface Props { name: string; photos: Photo[] }
+const { name, photos } = Astro.props;
+const list = photos.map(({ src, alt, width, height }) => ({ src, alt, width, height }));
+---
+
+<dialog class="viewer" id="photos" aria-labelledby="photos-title" data-photos={JSON.stringify(list)}>
+	<div class="bar">
+		<h2 id="photos-title">{name}</h2>
+		<span class="count" data-count aria-live="polite"></span>
+		<button class="round" type="button" data-close aria-label="Close photos"><Icon name="close" size={22} /></button>
+	</div>
+	<div class="stage" data-stage>
+		<img data-big alt="" />
+		<button class="round turn" type="button" data-turn="-1" aria-label="Previous photo"><Icon name="left" size={24} /></button>
+		<button class="round turn" type="button" data-turn="1" aria-label="Next photo"><Icon name="right" size={24} /></button>
+	</div>
+	<div class="strip">
+		{photos.map((photo, index) => <button type="button" data-show={index} aria-label={`Photo ${index + 1}, ${photo.alt}`}><img src={photo.thumb} alt="" width="120" height="80" loading="lazy" /></button>)}
+	</div>
+</dialog>
+
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('#photos');
+	if (dialog) {
+		const photos: { src: string; alt: string; width: number; height: number }[] = JSON.parse(dialog.dataset.photos ?? '[]');
+		const big = dialog.querySelector<HTMLImageElement>('[data-big]')!;
+		const count = dialog.querySelector<HTMLElement>('[data-count]')!;
+		const stage = dialog.querySelector<HTMLElement>('[data-stage]')!;
+		const strip = dialog.querySelector<HTMLElement>('.strip')!;
+		const thumbs = [...dialog.querySelectorAll<HTMLButtonElement>('[data-show]')];
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+		const wrap = (index: number) => (index + photos.length) % photos.length;
+		let at = 0;
+
+		const show = async (index: number) => {
+			at = wrap(index);
+			const photo = photos[at];
+			count.textContent = `${at + 1} of ${photos.length}`;
+			thumbs.forEach((thumb, place) => thumb.setAttribute('aria-current', String(place === at)));
+			// Keep the current thumbnail in the middle of the row, not cut off at its edge.
+			const thumb = thumbs[at];
+			strip.scrollTo({ left: thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: still.matches ? 'auto' : 'smooth' });
+			// The old photo stays until the new one is ready, so the view never flashes empty.
+			const next = new Image();
+			next.src = photo.src;
+			await next.decode().catch(() => undefined);
+			if (photos[at] !== photo) return;
+			Object.assign(big, { src: photo.src, alt: photo.alt, width: photo.width, height: photo.height });
+			[1, -1].forEach((step) => { new Image().src = photos[wrap(at + step)].src; });
+		};
+
+		document.querySelectorAll<HTMLElement>('[data-open-photo]').forEach((button) => button.addEventListener('click', () => {
+			dialog.showModal();
+			show(Number(button.dataset.openPhoto));
+		}));
+		dialog.querySelectorAll<HTMLElement>('[data-turn]').forEach((button) => button.addEventListener('click', () => show(at + Number(button.dataset.turn))));
+		thumbs.forEach((thumb, index) => thumb.addEventListener('click', () => show(index)));
+		dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+		dialog.addEventListener('keydown', (event) => {
+			const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+			if (step) { event.preventDefault(); show(at + step); }
+		});
+		// The dark space around the photo closes it, like the button.
+		stage.addEventListener('click', (event) => { if (event.target === stage) dialog.close(); });
+		// Swipe left or right on a touch screen.
+		let startX: number | undefined;
+		stage.addEventListener('pointerdown', (event) => { startX = event.pointerType === 'mouse' ? undefined : event.clientX; });
+		stage.addEventListener('pointerup', (event) => {
+			if (startX === undefined) return;
+			const moved = event.clientX - startX;
+			if (Math.abs(moved) > 40) show(at + (moved < 0 ? 1 : -1));
+			startX = undefined;
+		});
+	}
+</script>
+
+<style>
+	.viewer { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: #0a1124; color: #fff; }
+	.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; animation: appear .2s ease-out; }
+	.viewer::backdrop { background: #0a1124; }
+	@keyframes appear { from { opacity: 0; } }
+	:global(html:has(.viewer[open])) { overflow: hidden; }
+
+	.bar { display: flex; align-items: center; gap: 16px; padding: 16px clamp(16px, 3vw, 32px); }
+	h2 { margin: 0; overflow: hidden; font-size: 18px; font-weight: 600; letter-spacing: -.012em; text-overflow: ellipsis; white-space: nowrap; }
+	.count { flex: none; margin-right: auto; color: var(--on-navy); font-size: 15px; font-variant-numeric: tabular-nums; }
+	.round { display: grid; width: 48px; height: 48px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .1); color: #fff; transition: background-color .2s; }
+	/* Only a real pointer hovers: on a touch screen a tapped arrow would keep this paler look. */
+	@media (hover: hover) { .round:hover { background: rgb(255 255 255 / .2); } }
+	.round:active { scale: .96; }
+	:is(.round, .strip button):focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+
+	.stage { position: relative; display: flex; min-height: 0; align-items: center; justify-content: center; padding: 0 clamp(16px, 8vw, 112px); touch-action: pan-y; }
+	.stage img { display: block; width: auto; max-width: 100%; height: auto; max-height: 100%; border-radius: 12px; user-select: none; -webkit-user-drag: none; }
+	.turn { position: absolute; top: 50%; translate: 0 -50%; }
+	.turn[data-turn='-1'] { left: clamp(12px, 2.5vw, 36px); }
+	.turn[data-turn='1'] { right: clamp(12px, 2.5vw, 36px); }
+
+	.strip { position: relative; display: flex; gap: 8px; justify-content: safe center; padding: 16px clamp(16px, 3vw, 32px) 20px; overflow-x: auto; scrollbar-width: none; }
+	.strip button { flex: none; padding: 0; border: 0; border-radius: 10px; background: none; opacity: .5; transition: opacity .2s; }
+	@media (hover: hover) { .strip button:hover { opacity: .85; } }
+	.strip button[aria-current='true'] { opacity: 1; box-shadow: 0 0 0 2px #fff; }
+	.strip img { display: block; width: 96px; height: 64px; border-radius: 10px; object-fit: cover; }
+
+	@media (max-width: 700px) {
+		.bar { gap: 12px; padding: 12px 12px 12px 16px; }
+		h2 { font-size: 16px; }
+		.stage { padding: 0; }
+		.stage img { border-radius: 0; }
+		.turn { width: 44px; height: 44px; background: rgb(10 17 36 / .6); }
+		.strip img { width: 72px; height: 48px; }
+	}
+	@media (prefers-reduced-motion: reduce) { .viewer[open] { animation: none; } }
+</style>

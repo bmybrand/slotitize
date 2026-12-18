@@ -1,22 +1,17 @@
 ---
-import Icon from './Icon.astro';
-
-// Three columns of photos that drift past each other.
 const columns = [
   [
-    { image: 'hair-extensions', title: 'Beauty & hair', subtitle: 'Make tonight happen', focus: '50% 30%' },
-    { image: 'yoga', title: 'Yoga', subtitle: 'Make tonight happen', size: 'tall', focus: '50% 45%' },
-    { image: 'massage', title: 'Massage', subtitle: 'Make tonight happen', focus: '50% 30%' },
+    { image: 'hair-extensions', title: 'Beauty & hair', size: 'mid', focus: '50% 28%' },
+    { image: 'yoga', title: 'Yoga', size: 'wide', focus: '50% 45%' },
   ],
   [
-    { image: 'nails', title: 'Nails', subtitle: 'Make tonight happen', size: 'short', focus: '50% 30%' },
-    { image: 'spa', title: 'Spa', subtitle: 'Make tonight happen', size: 'tall', focus: '50% 45%' },
-    { image: 'wellness-studio', title: 'Wellness', subtitle: 'Make tonight happen', size: 'short', focus: '50% 60%' },
+    { image: 'restaurant', title: 'Restaurant', size: 'short', focus: '50% 45%' },
+    { image: 'spa', title: 'Spa', size: 'tall', focus: '50% 42%' },
+    { image: 'wellness-studio', title: 'Wellness', size: 'short', focus: '50% 60%' },
   ],
   [
-    { image: 'barbershop', title: 'Barbershop', subtitle: 'Make tonight happen', focus: '50% 55%' },
-    { image: 'fitness', title: 'Fitness', subtitle: 'Make tonight happen', size: 'tall', focus: '50% 35%' },
-    { image: 'beauty', title: 'Beauty', subtitle: 'Make tonight happen', focus: '50% 30%' },
+    { image: 'barbershop', title: 'Barbershop', size: 'mid', focus: '50% 55%' },
+    { image: 'fitness', title: 'Fitness', size: 'tall', focus: '50% 30%' },
   ],
 ];
 const filters = [['next', 'Next available'], ['today', 'Available today'], ['near', 'Near me'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']];
@@ -26,18 +21,14 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
 <section class="hero" id="services">
   <div class="gallery" aria-hidden="true">
     {columns.map((tiles) => (
-      <div class="column"><div class="track">
-        {[0, 1].map(() => (
-          <div class="set">
-            {tiles.map((tile) => (
-              <figure class:list={['tile', tile.size]}>
-                <img src={`/images/hero/${tile.image}.jpg`} alt="" width="720" height="1080" style={`object-position:${tile.focus}`} />
-                <figcaption><strong>{tile.title}</strong><span>{tile.subtitle}</span></figcaption>
-              </figure>
-            ))}
-          </div>
+      <div class="column">
+        {tiles.map((tile) => (
+          <figure class:list={['tile', tile.size]}>
+            <img src={`/images/hero/${tile.image}.jpg`} alt="" width="720" height="1080" style={`object-position:${tile.focus}`} />
+            <figcaption><strong>{tile.title}</strong><span>Make tonight happen</span></figcaption>
+          </figure>
         ))}
-      </div></div>
+      </div>
     ))}
   </div>
 
@@ -48,7 +39,7 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
       <p>Discover local services with appointments that fit your schedule. Find an opening, compare available times and book with confidence.</p>
       <div class="actions">
         <a class="button button-lime" href="#available">Find your next opening</a>
-        <a class="text-link light" href="/how-it-works">See how it works <Icon name="arrow" size={18} /></a>
+        <a class="text-link light" href="/how-it-works">See how it works</a>
       </div>
     </div>
 
@@ -57,10 +48,10 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
         {filters.map(([value, label], index) => <button type="button" data-filter={value} aria-pressed={String(index === 0)}>{label}</button>)}
       </div>
       <div class="fields">
-        <label><span>What</span><input id="search-what" name="service" type="search" list="service-suggestions" placeholder="Haircut, massage, nails" autocomplete="off" /></label>
+        <label><span>What</span><input id="search-what" name="service" type="search" list="service-suggestions" placeholder="Haircut, massage, nails..." autocomplete="off" /></label>
         <label><span>Where</span><input id="search-where" name="location" type="text" value="Austin, TX" autocomplete="address-level2" /></label>
         <label><span>When</span><select id="search-when" name="date"><option value="any">Any available date</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This weekend</option><option value="week">Next 7 days</option></select></label>
-        <button class="button button-blue" type="submit">Find a slot</button>
+        <button class="button button-blue" type="submit">Find a Slot</button>
       </div>
       <datalist id="service-suggestions">{suggestions.map((name) => <option value={name}></option>)}</datalist>
     </form>
@@ -105,87 +96,74 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
 </script>
 
 <style>
-  .hero { position: relative; z-index: 1; color: #fff; background: var(--navy); }
-  .inner { position: relative; display: flex; min-height: clamp(660px, calc(100svh - 60px), 900px); flex-direction: column; padding-top: 108px; pointer-events: none; }
-  .copy { max-width: min(660px, 50vw); margin-block: auto; padding-block: 28px; pointer-events: auto; }
-  .tagline { display: inline-block; padding: 8px 16px; border-radius: 99px; background: var(--blue); font-size: 15px; font-weight: 600; }
-  h1 { margin: 24px 0 20px; font-size: clamp(42px, 5.1vw, 76px); font-weight: 600; line-height: 1.08; letter-spacing: -.034em; }
+  .hero { position: relative; z-index: 1; color: #fff; background: #0b1733; }
+  .inner { position: relative; z-index: 2; display: flex; min-height: 858px; flex-direction: column; padding-top: 148px; pointer-events: none; }
+  .copy { max-width: min(640px, 42vw); margin-block: 96px 72px; pointer-events: auto; }
+  .tagline { display: inline-block; padding: 8px 16px; border-radius: 99px; background: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { margin: 32px 0 18px; font-size: clamp(40px, 3.4vw, 64px); font-weight: 650; line-height: 1.08; letter-spacing: -.034em; }
   h1 em { display: block; color: var(--lime); font-style: normal; }
-  .copy p { max-width: 33em; margin-bottom: 30px; color: var(--on-navy); font-size: 18px; line-height: 1.6; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
-  .actions .button { min-height: 52px; padding-inline: 24px; }
-  .actions .text-link { min-height: 44px; }
+  .copy p { max-width: 36em; margin-bottom: 64px; color: #c5cde0; font-size: 16px; line-height: 1.55; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+  .actions .button { min-height: 48px; padding-inline: 22px; border-radius: 10px; font-size: 15px; }
+  .actions .text-link { min-height: 44px; font-size: 15px; font-weight: 500; }
 
-  .gallery { position: absolute; inset: 0 0 0 auto; display: grid; width: 46vw; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; overflow: hidden; isolation: isolate; }
-  .column { min-width: 0; overflow: hidden; }
-  .track { animation: drift 56s linear infinite; will-change: transform; }
-  .column:nth-child(2) .track { animation-duration: 64s; animation-direction: reverse; }
-  .column:nth-child(3) .track { animation-duration: 60s; }
-  .column:hover .track { animation-play-state: paused; }
-  @keyframes drift { to { transform: translateY(-50%); } }
-  .set { display: grid; gap: 16px; padding-bottom: 16px; }
-  .tile { position: relative; height: 310px; overflow: hidden; margin: 0; border-radius: 18px; background: var(--navy-2); }
-  .tile.tall { height: 430px; }
-  .tile.short { height: 250px; }
+  .gallery { position: absolute; z-index: 1; top: 0; right: 24px; display: grid; width: 886px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 111px 0 0; overflow: hidden; min-height: 858px; }
+  .column { display: grid; align-content: start; gap: 24px; min-width: 0; }
+  .column:nth-child(3) { margin-top: -97px; }
+  .tile { position: relative; overflow: hidden; margin: 0; border-radius: 20px; background: #162445; }
+  .tile.short { height: 63px; }
+  .tile.mid { height: 292px; }
+  .tile.wide { height: 322px; }
+  .tile.tall { height: 322px; }
+  .column:nth-child(2) .tile.tall { height: 437px; }
+  .column:nth-child(2) .tile.short:last-child { height: 93px; }
+  .column:nth-child(3) .tile.mid { height: 393px; }
   .tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .tile::after { position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .82)); content: ''; opacity: 0; transition: opacity .28s ease; }
-  /* The first column melts into the navy; its labels stay readable. */
+  .tile::after { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .78)); content: ''; }
   .column:first-child .tile { background: none; }
-  .column:first-child :is(.tile img, .tile::after) { mask-image: linear-gradient(90deg, transparent, #000 60%); }
-  figcaption { position: absolute; z-index: 1; right: 16px; bottom: 14px; left: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; opacity: 0; font-size: 15px; transform: translateY(18px); transition: opacity .28s ease, transform .34s var(--ease); }
+  .column:first-child :is(.tile img, .tile::after) { mask-image: linear-gradient(90deg, transparent, #000 58%); }
+  figcaption { position: absolute; z-index: 1; right: 12px; bottom: 10px; left: 12px; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
   figcaption strong { font-weight: 600; }
-  figcaption span { color: #fff; font-size: 13px; }
-  .tile:hover::after { opacity: 1; }
-  .tile:hover figcaption { opacity: 1; transform: translateY(0); }
+  figcaption span { color: #d7deee; font-size: 11px; }
 
-  @media (hover: none) {
-    .tile::after, figcaption { opacity: 1; }
-    figcaption { transform: none; }
-  }
-
-  .search { position: relative; margin-bottom: -44px; padding: 18px 20px 20px; border-radius: 22px; color: var(--ink); background: #fff; box-shadow: 0 1px 2px rgb(8 20 50 / .06), 0 24px 56px rgb(8 20 50 / .14); pointer-events: auto; }
-  .filters { display: flex; gap: 8px; margin-bottom: 14px; }
-  .filters button { min-height: 38px; flex: none; padding: 0 16px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  .search { position: relative; z-index: 3; margin-top: auto; margin-bottom: -56px; padding: 28px 28px 30px; border-radius: 22px; color: var(--ink); background: #fff; box-shadow: 0 18px 48px rgb(8 20 50 / .14); pointer-events: auto; }
+  .filters { display: flex; gap: 8px; margin-bottom: 18px; }
+  .filters button { min-height: 36px; flex: none; padding: 0 16px; border: 1px solid #e4e9f2; border-radius: 99px; color: #5b6780; background: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
   .filters button:hover { border-color: var(--ink); color: var(--ink); }
   .filters button[aria-pressed='true'] { border-color: var(--lime); color: #07132c; background: var(--lime); }
-  .fields { display: grid; grid-template-columns: 1.25fr 1fr 1fr auto; align-items: center; border: 1px solid var(--line); border-radius: 14px; }
-  .fields label { padding: 12px 20px; cursor: text; }
-  .fields label + label { border-left: 1px solid var(--line); }
-  .fields label:focus-within { border-radius: 13px; background: var(--soft); box-shadow: 0 0 0 2px var(--blue); }
-  .fields span { display: block; color: var(--muted); font-size: 14px; font-weight: 500; }
-  .fields :is(input, select) { width: 100%; min-width: 0; height: 28px; padding: 0; border: 0; border-radius: 0; outline: 0; color: var(--ink); background: transparent; font-size: 17px; font-weight: 500; }
-  .fields input::placeholder { color: #6d7890; font-weight: 400; opacity: 1; }
-  .fields select { appearance: none; padding-right: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2355627c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 7 4.5 4.5L13.5 7'/%3E%3C/svg%3E") no-repeat right center; cursor: pointer; }
-  .fields .button { min-height: 56px; margin: 8px; padding-inline: 32px; font-size: 17px; }
+  .fields { display: grid; grid-template-columns: 1.3fr 1fr 1.15fr auto; align-items: end; gap: 22px; }
+  .fields label { min-width: 0; cursor: text; }
+  .fields span { display: block; margin-bottom: 6px; color: #8a94a8; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .fields :is(input, select) { width: 100%; min-width: 0; height: 32px; padding: 0; border: 0; border-radius: 0; outline: 0; color: var(--ink); background: transparent; font-size: 16px; font-weight: 500; }
+  .fields input::placeholder { color: #8b95a8; font-weight: 400; opacity: 1; }
+  .fields select { appearance: none; padding-right: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2355627c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.5 7 4.5 4.5L13.5 7'/%3E%3C/svg%3E") no-repeat right center; cursor: pointer; }
+  .fields .button { min-height: 52px; padding-inline: 28px; border-radius: 12px; font-size: 16px; }
 
+  @media (max-width: 1400px) {
+    .gallery { right: 12px; width: min(720px, 52vw); }
+  }
   @media (max-width: 1020px) {
-    .inner { min-height: 0; padding-top: 128px; }
-    .copy { max-width: 660px; margin-block: 0; padding-block: 0 312px; }
-    .gallery { inset: auto 0 0; width: auto; height: 470px; padding-inline: var(--gutter); }
-    .gallery::before { position: absolute; z-index: 1; inset: 0 0 auto; height: 72px; background: linear-gradient(var(--navy), rgb(17 28 56 / 0)); content: ''; pointer-events: none; }
+    .inner { min-height: 0; padding-top: 112px; }
+    .copy { max-width: 660px; margin-block: 0; padding-block: 0 292px; }
+    .gallery { inset: auto 0 0; width: auto; height: 430px; min-height: 0; padding: 0 var(--gutter) 78px; gap: 10px; }
+    .gallery::before { position: absolute; z-index: 1; inset: 0 0 auto; height: 72px; background: linear-gradient(#0b1733, rgb(17 28 56 / 0)); content: ''; pointer-events: none; }
+    .column { gap: 10px; }
+    .column:nth-child(3) { margin-top: 0; }
+    .tile.short, .tile.mid, .tile.wide, .tile.tall, .column:nth-child(2) .tile.tall, .column:nth-child(2) .tile.short:last-child, .column:nth-child(3) .tile.mid { height: 168px; }
     .column:first-child :is(.tile img, .tile::after) { mask-image: none; }
     .fields { grid-template-columns: 1fr 1fr; }
-    .fields label:nth-child(3) { border-left: 0; }
-    .fields label:nth-child(3), .fields .button { border-top: 1px solid var(--line); }
-    .fields .button { border-color: var(--blue); }
+    .fields .button { grid-column: 1 / -1; }
   }
   @media (max-width: 620px) {
-    .inner { padding-top: 108px; }
-    .copy { padding-bottom: 268px; }
-    .copy p { font-size: 17px; }
-    h1 { margin-block: 18px 16px; }
-    .gallery { height: 560px; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .inner { padding-top: 100px; }
+    .copy { padding-bottom: 250px; }
+    h1 { margin-block: 16px 12px; }
+    .gallery { height: 500px; min-height: 0; grid-template-columns: 1fr 1fr; gap: 10px; }
     .column:nth-child(3) { display: none; }
-    .set { gap: 10px; padding-bottom: 10px; }
-    .tile { height: 210px; border-radius: 14px; }
-    .tile.tall { height: 270px; }
-    .tile.short { height: 180px; }
-    figcaption { right: 12px; bottom: 10px; left: 12px; }
+    .tile.short, .tile.mid, .tile.wide, .tile.tall, .column:nth-child(2) .tile.tall, .column:nth-child(2) .tile.short:last-child, .column:nth-child(3) .tile.mid { height: 150px; }
     .search { padding: 14px; border-radius: 18px; }
     .filters { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
-    .filters button { min-height: 44px; }
-    .fields { grid-template-columns: minmax(0, 1fr); }
-    .fields label { padding: 10px 14px; }
-    .fields label + label { border-top: 1px solid var(--line); border-left: 0; }
+    .filters button { min-height: 40px; }
+    .fields { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   }
 </style>
