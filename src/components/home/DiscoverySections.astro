@@ -100,6 +100,7 @@ const faqs = [
 
   .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
   .slots a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; border: 1px solid #e7ecf4; border-radius: 14px; background: #fff; }
+  .slots a { transition: border-color .2s, box-shadow .2s; }
   .slots a:hover { border-color: var(--blue); box-shadow: 0 10px 24px rgb(13 27 54 / .08); }
   .slot-icon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 12px; color: var(--lime); background: #0b1733; }
   .slots strong, .slots small { display: block; }
@@ -108,9 +109,11 @@ const faqs = [
 
   .featured { background: transparent; }
   .places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .places article { position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); overflow: hidden; min-height: 132px; border: 1px solid #e7ecf4; border-radius: 16px; background: #fff; }
+  .places article { position: relative; display: grid; grid-template-columns: 132px minmax(0, 1fr); overflow: hidden; min-height: 132px; border: 1px solid #e7ecf4; border-radius: 16px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+  .places article:hover { border-color: #c9d3e4; box-shadow: 0 10px 24px rgb(13 27 54 / .08); }
   .places .photo { overflow: hidden; }
-  .places img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+  .places img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: scale .6s var(--ease); }
+  .places article:hover img { scale: 1.03; }
   .places .text { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 14px 14px 12px; }
   .places h3 { margin: 0; font-size: 16px; }
   .places h3 a::after { position: absolute; inset: 0; content: ''; }
@@ -122,7 +125,8 @@ const faqs = [
 
   .how { padding-block: 44px 52px; }
   ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-  ol li { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 92px; padding: 16px; border: 1px solid #e7ecf4; border-radius: 16px; background: #fff; }
+  ol li { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 92px; padding: 16px; border: 1px solid #e7ecf4; border-radius: 16px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+  ol li:hover { border-color: #c9d3e4; box-shadow: 0 10px 24px rgb(13 27 54 / .08); }
   .step-icon { position: relative; display: grid; width: 48px; height: 48px; place-items: center; border-radius: 14px; color: var(--blue); background: #e6ebff; }
   .step-icon b { position: absolute; top: -7px; right: -7px; display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; color: #07132c; background: var(--lime); font-size: 11px; font-weight: 700; }
   ol h3 { margin: 0 0 4px; font-size: 15px; }
@@ -137,7 +141,8 @@ const faqs = [
   .why h2 + p { display: none; }
   .why-content { min-width: 0; }
   .reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-  .reasons article { min-height: 148px; padding: 18px; border: 1px solid rgb(255 255 255 / .1); border-radius: 14px; background: #13203d; }
+  .reasons article { min-height: 148px; padding: 18px; border: 1px solid rgb(255 255 255 / .1); border-radius: 14px; background: #13203d; transition: border-color .2s; }
+  .reasons article:hover { border-color: rgb(255 255 255 / .32); }
   .reasons article > :global(svg) { display: block; margin-bottom: 14px; color: var(--lime); }
   .reasons h3 { margin-bottom: 6px; font-size: 14px; }
   .reasons p { max-width: 26ch; font-size: 12px; line-height: 1.45; }
@@ -162,7 +167,8 @@ const faqs = [
   .faq h2 { font-size: 28px; }
   .faq > div > p { max-width: 28ch; margin: 0; font-size: 14px; }
   .answers { display: grid; gap: 10px; }
-  details { border: 1px solid #e4eaf3; border-radius: 12px; background: #fff; }
+  details { border: 1px solid #e4eaf3; border-radius: 12px; background: #fff; transition: border-color .2s; }
+  details:hover { border-color: #c9d3e4; }
   summary { display: flex; min-height: 52px; align-items: center; justify-content: space-between; gap: 20px; padding: 0 16px; font-size: 14px; font-weight: 600; line-height: 1.35; list-style: none; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
   summary :global(svg) { flex: none; color: #7b879c; transition: rotate .25s var(--ease); }

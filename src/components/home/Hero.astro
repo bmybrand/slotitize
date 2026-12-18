@@ -1,17 +1,17 @@
 ---
 const columns = [
   [
-    { image: 'hair-extensions', title: 'Beauty & hair', size: 'mid', focus: '50% 28%' },
-    { image: 'yoga', title: 'Yoga', size: 'wide', focus: '50% 45%' },
+    { image: 'hair-extensions', title: 'Beauty & hair', service: 'Beauty', size: 'mid', focus: '50% 28%' },
+    { image: 'yoga', title: 'Yoga', service: 'Yoga & Pilates', size: 'wide', focus: '50% 45%' },
   ],
   [
-    { image: 'restaurant', title: 'Restaurant', size: 'short', focus: '50% 45%' },
-    { image: 'spa', title: 'Spa', size: 'tall', focus: '50% 42%' },
-    { image: 'wellness-studio', title: 'Wellness', size: 'short', focus: '50% 60%' },
+    { image: 'restaurant', title: 'Restaurant', service: 'Restaurant', size: 'short', focus: '50% 45%' },
+    { image: 'spa', title: 'Spa', service: 'Spa', size: 'tall', focus: '50% 42%' },
+    { image: 'wellness-studio', title: 'Wellness', service: 'Wellness', size: 'short', focus: '50% 60%' },
   ],
   [
-    { image: 'barbershop', title: 'Barbershop', size: 'mid', focus: '50% 55%' },
-    { image: 'fitness', title: 'Fitness', size: 'tall', focus: '50% 30%' },
+    { image: 'barbershop', title: 'Barbershop', service: 'Barbers', size: 'mid', focus: '50% 55%' },
+    { image: 'fitness', title: 'Fitness', service: 'Fitness', size: 'tall', focus: '50% 30%' },
   ],
 ];
 const filters = [['next', 'Next available'], ['today', 'Available today'], ['near', 'Near me'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']];
@@ -19,14 +19,14 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
 ---
 
 <section class="hero" id="services">
-  <div class="gallery" aria-hidden="true">
+  <div class="gallery">
     {columns.map((tiles) => (
       <div class="column">
         {tiles.map((tile) => (
-          <figure class:list={['tile', tile.size]}>
+          <a class:list={['tile', tile.size]} href={`/search-results?service=${encodeURIComponent(tile.service)}`}>
             <img src={`/images/hero/${tile.image}.jpg`} alt="" width="720" height="1080" style={`object-position:${tile.focus}`} />
-            <figcaption><strong>{tile.title}</strong><span>Make tonight happen</span></figcaption>
-          </figure>
+            <span class="caption"><strong>{tile.title}</strong><span>Make tonight happen</span></span>
+          </a>
         ))}
       </div>
     ))}
@@ -98,7 +98,8 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
 <style>
   .hero { position: relative; z-index: 1; color: #fff; background: #0b1733; }
   .inner { position: relative; z-index: 2; display: flex; min-height: 858px; flex-direction: column; padding-top: 148px; pointer-events: none; }
-  .copy { max-width: min(640px, 42vw); margin-block: 96px 72px; pointer-events: auto; }
+  .copy { max-width: min(640px, 42vw); margin-block: 96px 72px; pointer-events: none; }
+  .actions { pointer-events: auto; }
   .tagline { display: inline-block; padding: 8px 16px; border-radius: 99px; background: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   h1 { margin: 32px 0 18px; font-size: clamp(40px, 3.4vw, 64px); font-weight: 650; line-height: 1.08; letter-spacing: -.034em; }
   h1 em { display: block; color: var(--lime); font-style: normal; }
@@ -110,7 +111,7 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
   .gallery { position: absolute; z-index: 1; top: 0; right: 24px; display: grid; width: 886px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 111px 0 0; overflow: hidden; min-height: 858px; }
   .column { display: grid; align-content: start; gap: 24px; min-width: 0; }
   .column:nth-child(3) { margin-top: -97px; }
-  .tile { position: relative; overflow: hidden; margin: 0; border-radius: 20px; background: #162445; }
+  .tile { position: relative; display: block; overflow: hidden; margin: 0; border-radius: 20px; color: #fff; background: #162445; }
   .tile.short { height: 63px; }
   .tile.mid { height: 292px; }
   .tile.wide { height: 322px; }
@@ -118,13 +119,21 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
   .column:nth-child(2) .tile.tall { height: 437px; }
   .column:nth-child(2) .tile.short:last-child { height: 93px; }
   .column:nth-child(3) .tile.mid { height: 393px; }
-  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .tile::after { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .78)); content: ''; }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .45s var(--ease); }
+  .tile::after { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .78)); content: ''; opacity: 0; transition: opacity .28s ease; }
   .column:first-child .tile { background: none; }
   .column:first-child :is(.tile img, .tile::after) { mask-image: linear-gradient(90deg, transparent, #000 58%); }
-  figcaption { position: absolute; z-index: 1; right: 12px; bottom: 10px; left: 12px; display: flex; flex-direction: column; gap: 1px; font-size: 13px; }
-  figcaption strong { font-weight: 600; }
-  figcaption span { color: #d7deee; font-size: 11px; }
+  .caption { position: absolute; z-index: 1; right: 12px; bottom: 10px; left: 12px; display: flex; flex-direction: column; gap: 1px; opacity: 0; font-size: 13px; transform: translateY(14px); transition: opacity .28s ease, transform .34s var(--ease); }
+  .caption strong { font-weight: 600; }
+  .caption span { color: #d7deee; font-size: 11px; }
+  .tile:is(:hover, :focus-visible)::after, .tile:is(:hover, :focus-visible) .caption { opacity: 1; }
+  .tile:is(:hover, :focus-visible) .caption { transform: none; }
+  .tile:is(:hover, :focus-visible) img { scale: 1.04; }
+  .tile:focus-visible { outline: 3px solid var(--lime); outline-offset: -3px; }
+  @media (hover: none), (max-width: 1020px) {
+    .tile::after, .caption { opacity: 1; }
+    .caption { transform: none; }
+  }
 
   .search { position: relative; z-index: 3; margin-top: auto; margin-bottom: -56px; padding: 28px 28px 30px; border-radius: 22px; color: var(--ink); background: #fff; box-shadow: 0 18px 48px rgb(8 20 50 / .14); pointer-events: auto; }
   .filters { display: flex; gap: 8px; margin-bottom: 18px; }
