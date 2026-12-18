@@ -29,7 +29,7 @@ const parts = onboarding.map((part, index) => {
 
 <style>
 	.onboarding { --donut-rest: #d5dbe5; display: flex; flex-direction: column; }
-	@media (prefers-color-scheme: dark) { .onboarding { --donut-rest: #ffffff; } }
+	:global(:root[data-theme="dark"]) .onboarding { --donut-rest: #ffffff; }
 	.content { display: grid; flex: 1; grid-template-columns: 168px minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 16px; }
 	.donut { position: relative; display: grid; place-items: center; }
 	svg { width: 100%; rotate: -90deg; }

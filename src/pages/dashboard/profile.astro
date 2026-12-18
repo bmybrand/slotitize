@@ -4,7 +4,7 @@ import Icon from '../../components/dashboard/Icon.astro';
 import Setting from '../../components/dashboard/Setting.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { studio } from '../../data/bookings';
-import { categories, pageUrl } from '../../data/marketplace';
+import { categories } from '../../data/marketplace';
 import { photosOf } from '../../data/gallery';
 import { profiles } from '../../data/profiles';
 
@@ -15,7 +15,6 @@ const offers = [...new Set([...amenities, 'Free Wi-Fi', 'Card and cash accepted'
 ---
 
 <Workspace workspace="business" title="Business profile" lead="What customers see on your Slotitize page.">
-	<a slot="actions" class="button button-outline" href={pageUrl(studio)}>View public page</a>
 	<form data-remember="profile">
 		<Setting title="Photos" text="The first photo is your cover. Customers see the first three at the top of your page, and all of them in your gallery. Wide photos with good light work best.">
 			<ul class="photos" data-photos data-max={MAX_PHOTOS}>

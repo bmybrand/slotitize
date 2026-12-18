@@ -23,7 +23,7 @@ const hue: Record<string, string> = { 'Nail Services': 'pink', Beauty: 'purple',
 						<td class="area">{row.location}</td>
 						<td class="date"><Day from={row.from} format="year" /></td>
 						<td class="state"><span class:list={['pill', tone[row.status]]}>{row.status}</span></td>
-						<td class="go"><a href={row.slug ? `/business/${row.slug}` : `/admin-dashboard/businesses?q=${encodeURIComponent(row.name)}`} aria-label={`${row.action} ${row.name}`}>{row.action}</a><span class="more" aria-hidden="true">···</span></td>
+						<td class="go"><a href={`/admin-dashboard/businesses?q=${encodeURIComponent(row.name)}`} aria-label={`${row.action} ${row.name}`}>{row.action}</a><span class="more" aria-hidden="true">···</span></td>
 					</tr>
 				))}
 			</tbody>
@@ -50,12 +50,10 @@ const hue: Record<string, string> = { 'Nail Services': 'pink', Beauty: 'purple',
 	.cat-pill.orange { background: #fff0dc; color: #b45c09; }
 	.cat-pill.green { background: #e2f5ea; color: #17804a; }
 	.state .pill { min-height: 24px; padding: 0 8px; border-radius: 5px; font-size: 12px; }
-	@media (prefers-color-scheme: dark) {
-		.cat-pill.pink { background: #4a1f37; color: #f7a8cc; }
-		.cat-pill.purple { background: #3b2660; color: #cfb0ff; }
-		.cat-pill.orange { background: #4a3014; color: #ffc27a; }
-		.cat-pill.green { background: #15372f; color: #7fdca7; }
-	}
+	:global(:root[data-theme="dark"]) .cat-pill.pink { background: #4a1f37; color: #f7a8cc; }
+	:global(:root[data-theme="dark"]) .cat-pill.purple { background: #3b2660; color: #cfb0ff; }
+	:global(:root[data-theme="dark"]) .cat-pill.orange { background: #4a3014; color: #ffc27a; }
+	:global(:root[data-theme="dark"]) .cat-pill.green { background: #15372f; color: #7fdca7; }
 	tr > :last-child { text-align: right; }
 	.go a { display: inline-flex; min-height: 26px; align-items: center; padding: 0 10px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); color: var(--blue-text); font-size: 12px; font-weight: 500; }
 	.go a:hover { border-color: var(--blue); background: var(--blue); color: #fff; text-decoration: none; }

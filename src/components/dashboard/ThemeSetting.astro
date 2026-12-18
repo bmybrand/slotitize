@@ -1,0 +1,26 @@
+---
+import Setting from './Setting.astro';
+---
+
+<Setting title="Appearance" text="Switch the dashboard between light and dark.">
+	<div class="switch" role="group" aria-label="Theme">
+		<button type="button" data-theme-choice="light" aria-pressed="true">Light</button>
+		<button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+	</div>
+</Setting>
+
+<script>
+	const root = document.documentElement;
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-choice]');
+	const paint = () => {
+		const theme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+		buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme)));
+	};
+	paint();
+	buttons.forEach((button) => button.addEventListener('click', () => {
+		const theme = button.dataset.themeChoice === 'dark' ? 'dark' : 'light';
+		root.dataset.theme = theme;
+		localStorage.setItem('slotitize-theme', theme);
+		paint();
+	}));
+</script>

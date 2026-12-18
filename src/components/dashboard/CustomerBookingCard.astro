@@ -1,14 +1,13 @@
 ---
 import Day from '../Day.astro';
 import { visitStatus } from '../../data/customer';
-import { bookUrl, findBusiness, pageUrl } from '../../data/marketplace';
+import { findBusiness } from '../../data/marketplace';
 import Icon from './Icon.astro';
 
 // `manage` adds the Cancel button. The parts marked data-when belong to a status, list.ts shows and hides them.
 interface Props { id: string; slug: string; service: string; from: number; time: string; manage?: boolean; hidden?: boolean }
 const { id, slug, service, from, time, manage = false, hidden = false } = Astro.props;
 const business = findBusiness(slug);
-const details = `/confirmation?${new URLSearchParams({ business: slug, service, time, day: String(from) })}`;
 const status = from < 0 ? 'completed' : 'confirmed';
 ---
 
@@ -21,10 +20,10 @@ const status = from < 0 ? 'completed' : 'confirmed';
 	</div>
 	<p class="when"><Icon name="calendar" size={18} /><span><Day from={from} format="long" /> · {time}</span></p>
 	<div class="actions">
-		<a class="button button-outline main" href={details} data-link="details" data-when="confirmed" hidden={status !== 'confirmed'}>View details</a>
-		<a class="button button-outline" href={`${bookUrl(business, { service })}&moves=${id}`} data-link="move" data-when="confirmed" hidden={status !== 'confirmed'}>Reschedule</a>
+		<button class="button button-outline main" type="button" data-when="confirmed" hidden={status !== 'confirmed'}>View details</button>
+		<button class="button button-outline" type="button" data-when="confirmed" hidden={status !== 'confirmed'}>Reschedule</button>
 		{manage && <button class="button button-outline" type="button" data-when="confirmed" data-to="cancelled" data-done="cancelled" hidden={status !== 'confirmed'}>Cancel</button>}
-		<a class="button button-outline" href={pageUrl(business)} data-link="page" data-when="completed cancelled" hidden={status !== 'completed'}>Book again</a>
+		<button class="button button-outline" type="button" data-when="completed cancelled" hidden={status !== 'completed'}>Book again</button>
 	</div>
 </article>
 

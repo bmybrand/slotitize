@@ -3,9 +3,9 @@ import DataTable from '../../components/dashboard/DataTable.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { businesses } from '../../data/admin-lists';
 
-const rows = businesses.map(({ id, name, slug, area, category, from, status }) => ({
+const rows = businesses.map(({ id, name, area, category, from, status }) => ({
 	id, name, status,
-	cells: [{ title: name, detail: area, href: slug && `/business/${slug}` }, category, { day: from }],
+	cells: [{ title: name, detail: area }, category, { day: from }],
 }));
 ---
 

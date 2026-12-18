@@ -141,14 +141,12 @@ const filters = [['all', 'All appointments'], ['confirmed', 'Confirmed'], ['avai
 		.overview .switch button :global(svg) { width: 14px; height: 14px; }
 	}
 
-	@media (prefers-color-scheme: dark) {
-		.overview {
-			--dash-panel: #151f35; --dash-surface: #202d45; --dash-border: transparent;
-			--dash-text: #eef3ff; --dash-heading: #f6f8ff; --dash-muted: #9aa9c2;
-			--dash-confirmed-bg: #233967; --dash-confirmed-text: #91abff;
-			--dash-available-bg: #173d36; --dash-available-text: #77dca3;
-			--dash-blocked-bg: #303b50; --dash-blocked-text: #aab5ca;
-		}
+	:global(:root[data-theme="dark"]) .overview {
+		--dash-panel: #151f35; --dash-surface: #202d45; --dash-border: transparent;
+		--dash-text: #eef3ff; --dash-heading: #f6f8ff; --dash-muted: #9aa9c2;
+		--dash-confirmed-bg: #233967; --dash-confirmed-text: #91abff;
+		--dash-available-bg: #173d36; --dash-available-text: #77dca3;
+		--dash-blocked-bg: #303b50; --dash-blocked-text: #aab5ca;
 	}
 	@media (max-width: 720px) { .overview .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 620px) {

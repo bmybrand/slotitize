@@ -2,11 +2,9 @@
 import DataTable from '../../components/dashboard/DataTable.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { bookings, totalBookings } from '../../data/admin-lists';
-import { pageUrl } from '../../data/marketplace';
-
 const rows = bookings.map(({ id, customer, business, service, from, time, status }) => ({
 	id, status, name: `Booking for ${customer}`,
-	cells: [{ title: customer, detail: id }, { title: business.name, detail: service.name, href: pageUrl(business) }, { day: from, time }, service.price],
+	cells: [{ title: customer, detail: id }, { title: business.name, detail: service.name }, { day: from, time }, service.price],
 }));
 ---
 

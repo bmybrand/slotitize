@@ -2,7 +2,7 @@
 import DataTable from '../../components/dashboard/DataTable.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { bookings, studio } from '../../data/bookings';
-import { bookUrl, findService } from '../../data/marketplace';
+import { findService } from '../../data/marketplace';
 import { initials } from '../../data/text';
 
 const rows = bookings.map((booking) => {
@@ -22,7 +22,7 @@ const rows = bookings.map((booking) => {
 ---
 
 <Workspace workspace="business" title="Bookings" lead="Every appointment at your studio, the next one first." search="Search bookings">
-	<a slot="actions" class="button button-blue" href={bookUrl(studio)}>New booking</a>
+	<button slot="actions" class="button button-blue" type="button">New booking</button>
 	<DataTable
 		list="bookings" label="Bookings" columns={['Customer', 'Service', 'When', 'Price']} rows={rows} empty="No bookings match."
 		tabs={[['upcoming', 'Upcoming', 'confirmed'], ['completed', 'Completed', 'completed'], ['cancelled', 'Cancelled', 'cancelled'], ['all', 'All']]}

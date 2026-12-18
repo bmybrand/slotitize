@@ -4,7 +4,6 @@ import MetricCard from '../../components/dashboard/MetricCard.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { metrics } from '../../data/admin';
 import { byCategory, topBusinesses, totalBookings } from '../../data/admin-lists';
-import { pageUrl } from '../../data/marketplace';
 
 const { bookings, value } = metrics(30);
 const most = byCategory[0].count;
@@ -37,7 +36,7 @@ const most = byCategory[0].count;
 		<div class="dash-head"><div><h2>Top businesses</h2><p class="lead">By bookings</p></div><button class="small-button square" type="button" data-export="businesses" aria-label="Download top businesses"><Icon name="download" size={18} /></button></div>
 		<table class="top">
 			<thead><tr><th scope="col">Business</th><th scope="col">Category</th><th scope="col">Rating</th><th scope="col">Bookings</th><th scope="col">Share</th></tr></thead>
-			<tbody>{topBusinesses.map(({ business, bookings }) => <tr><th scope="row"><a href={pageUrl(business)}>{business.name}</a></th><td>{business.group}</td><td>{business.rating}</td><td>{bookings}</td><td>{((bookings / totalBookings) * 100).toFixed(1)}%</td></tr>)}</tbody>
+			<tbody>{topBusinesses.map(({ business, bookings }) => <tr><th scope="row">{business.name}</th><td>{business.group}</td><td>{business.rating}</td><td>{bookings}</td><td>{((bookings / totalBookings) * 100).toFixed(1)}%</td></tr>)}</tbody>
 		</table>
 	</section>
 </Workspace>

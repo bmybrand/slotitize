@@ -8,5 +8,5 @@
 	button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 16px; font-weight: 600; }
 	button:hover { color: var(--ink); }
 	button[aria-pressed='true'] { background: var(--panel); color: var(--blue-text); box-shadow: 0 1px 3px rgb(8 20 50 / .14); }
-	@media (prefers-color-scheme: dark) { button[aria-pressed='true'] { background: var(--tint); } }
+	:global(:root[data-theme="dark"]) button[aria-pressed='true'] { background: var(--tint); }
 </style>

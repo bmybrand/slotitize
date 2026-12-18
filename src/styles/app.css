@@ -19,31 +19,31 @@
   --part-3: #e2571b;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root.app {
-    color-scheme: dark;
-    --ink: #eef2ff;
-    --muted: #a5b1c9;
-    --line: #26324c;
-    --soft: #0c1426;
-    --panel: #141d33;
-    --blue-text: #9db2ff;
-    --tint: #22315f;
-    --ok: #7fdca7;
-    --ok-tint: #15372f;
-    --wait: #d8ee7d;
-    --wait-tint: #333d14;
-    --alert: #ffb08a;
-    --alert-tint: #47241a;
-    --off-tint: #212c45;
-    --field: #3a4866;
-    --part-1: #5b7cff;
-    --part-2: #93b70f;
-    --part-3: #e8632a;
-  }
+:root.app[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #eef2ff;
+  --muted: #a5b1c9;
+  --line: #26324c;
+  --soft: #0c1426;
+  --panel: #141d33;
+  --blue-text: #9db2ff;
+  --tint: #22315f;
+  --ok: #7fdca7;
+  --ok-tint: #15372f;
+  --wait: #d8ee7d;
+  --wait-tint: #333d14;
+  --alert: #ffb08a;
+  --alert-tint: #47241a;
+  --off-tint: #212c45;
+  --field: #3a4866;
+  --part-1: #5b7cff;
+  --part-2: #93b70f;
+  --part-3: #e8632a;
 }
 
+.app { color: var(--ink); background: var(--soft); }
 .app body, .app :is(button, input, select, textarea) { font-family: 'Google Sans Flex', Inter, Arial, sans-serif; }
+.app body { color: var(--ink); background: var(--soft); }
 .app .button-outline { border-color: var(--field); }
 .app .button-outline:hover { border-color: var(--ink); }
 .app .text-link { color: var(--blue-text); }

@@ -19,7 +19,7 @@ const { label, value, icon, growth, id, count, variant } = Astro.props;
 	small { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--muted); font-size: 12px; }
 	b { color: var(--ok); font-size: 13px; font-weight: 600; }
 	b span[aria-hidden] { font-size: 10px; }
-	@media (prefers-color-scheme: dark) { .metric { background: #1e2943; } }
+	:global(:root[data-theme="dark"]) .metric { background: #1e2943; }
 	.metric.business-overview { min-height: 85px; grid-template-columns: auto minmax(0, 1fr); align-items: flex-start; gap: 12px; padding: 16px; border-color: transparent; border-radius: 11px; background: var(--dash-surface); }
 	.metric.business-overview .icon-tile { width: 27px; height: 27px; border-radius: 7px; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
 	.metric.business-overview p { margin: 1px 0 8px; color: var(--dash-muted); font-size: 15px; font-weight: 400; }
