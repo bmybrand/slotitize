@@ -94,14 +94,14 @@ const { home, title, items, account: [initials, name, detail] } = workspaces[wor
 </script>
 
 <style>
-	.sidebar { --side-text: var(--muted); --side-strong: var(--ink); --side-hover: var(--soft); --side-on: var(--tint); --side-on-text: var(--blue-text); --side-line: var(--line); --logo: var(--blue-text); --tile: var(--blue); --tile-mark: #fff;
+	.sidebar { --side-text: var(--muted); --side-strong: var(--ink); --side-hover: var(--soft); --side-on: var(--tint); --side-on-text: var(--blue-text); --side-line: var(--line); --logo: var(--ink); --tile: var(--blue); --tile-mark: #fff;
 		position: sticky; z-index: 40; top: 12px; display: flex; width: 252px; height: calc(100dvh - 24px); flex: none; flex-direction: column; padding: 18px 14px 14px; overflow: hidden auto; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--side-text); container-type: inline-size; }
 	.sidebar.dark { --side-text: #c6cfe3; --side-strong: #fff; --side-hover: rgb(255 255 255 / .07); --side-on: var(--blue); --side-on-text: #fff; --side-line: #2b3858; --logo: #fff; --tile: var(--lime); --tile-mark: var(--navy); border-color: var(--navy); background: var(--navy); }
-	:global(:root[data-theme="dark"]) .sidebar:not(.dark) { --side-on: #22325c; --side-on-text: #fff; }
+	:global(:root[data-theme="dark"]) .sidebar:not(.dark) { --side-on: #22325c; --side-on-text: #fff; --logo: #fff; --tile: var(--lime); --tile-mark: var(--navy); }
 	.brand-row { display: flex; min-height: 40px; align-items: center; justify-content: space-between; padding-left: 4px; }
 	.brand { display: flex; align-items: center; gap: 10px; color: var(--logo); font-size: 25px; font-weight: 600; letter-spacing: -.04em; }
-	.brand em { font-style: normal; }
-	.sidebar.dark .brand em { color: var(--lime); }
+	.brand em { font-style: normal; color: var(--blue-text); }
+	.sidebar.dark .brand em, :global(:root[data-theme="dark"]) .sidebar:not(.dark) .brand em { color: var(--lime); }
 	.mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 10px; background: var(--tile); color: var(--tile-mark); }
 	.collapse { display: grid; width: 40px; height: 40px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; }
 	.collapse:hover { background: var(--side-hover); color: var(--side-strong); }

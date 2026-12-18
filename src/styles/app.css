@@ -42,7 +42,7 @@
 }
 
 .app { color: var(--ink); background: var(--soft); }
-.app body, .app :is(button, input, select, textarea) { font-family: 'Google Sans Flex', Inter, Arial, sans-serif; }
+.app body, .app :is(button, input, select, textarea) { font-family: 'Google Sans Flex', Arial, sans-serif; }
 .app body { color: var(--ink); background: var(--soft); }
 .app .button-outline { border-color: var(--field); }
 .app .button-outline:hover { border-color: var(--ink); }

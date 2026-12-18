@@ -65,7 +65,7 @@ const hourText = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'
 
 	const block = (kind: string, time: string, length: number, title: string, detail: string) => {
 		const item = document.createElement(kind === 'blocked' ? 'div' : 'button');
-		item.className = `event ${kind} ${length < 45 ? 'short' : length < 90 ? 'medium' : ''}`;
+		item.className = `event ${kind} ${length < 45 ? 'short' : length < 60 ? 'medium' : ''}`;
 		item.style.setProperty('--from', String((minutes(time) - START) / 60));
 		item.style.setProperty('--long', String(length / 60));
 		item.append(Object.assign(document.createElement('strong'), { textContent: title }), Object.assign(document.createElement('span'), { textContent: detail }));
@@ -96,7 +96,8 @@ const hourText = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'
 			column.classList.toggle('closed', closed[`open-${index}`] === false);
 			column.replaceChildren(...bookings.filter((booking) => booking.from === from && statusOf(booking) !== 'cancelled').map((booking) => {
 				const service = findService(studio, booking.service);
-				const item = block(from < 0 ? 'done' : 'confirmed', booking.time, parseInt(service.duration, 10), booking.customer, `${booking.time}, ${service.name}`);
+				const length = parseInt(service.duration, 10);
+				const item = block(from < 0 ? 'done' : 'confirmed', booking.time, length, booking.customer, length < 45 ? booking.time : `${booking.time} · ${service.name}`);
 				item.addEventListener('click', () => {
 					open = booking;
 					const fields: Record<string, string> = {
@@ -153,7 +154,7 @@ const hourText = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'
 	.days button:hover { background: var(--soft); color: var(--ink); }
 	.days b { display: grid; min-width: 32px; height: 32px; place-items: center; border-radius: 99px; color: var(--ink); font-weight: 600; }
 	.days .today b { background: var(--blue); color: #fff; }
-	.board { --hour: 68px; margin-top: 8px; border-top: 1px solid var(--line); }
+	.board { --hour: 76px; margin-top: 8px; border-top: 1px solid var(--line); }
 	.hours { display: grid; grid-auto-rows: var(--hour); }
 	.hours span { padding: 6px 12px 0 0; color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; }
 	.column { position: relative; height: calc(var(--hours) * var(--hour)); border-left: 1px solid var(--line); background: repeating-linear-gradient(transparent 0 calc(var(--hour) - 1px), var(--line) 0 var(--hour)); }
@@ -163,10 +164,11 @@ const hourText = (hour: number) => `${hour % 12 || 12} ${hour < 12 ? 'AM' : 'PM'
 	.column :global(.event.done) { border-color: #23a065; background: var(--ok-tint); }
 	.column :global(.event.blocked) { border-color: #8a96ad; background: var(--off-tint); }
 	.column :global(.event strong) { flex: none; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-	.column :global(.event span) { color: var(--muted); }
-	.column :global(.event.medium span) { flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-	.column :global(.event.short) { justify-content: center; padding-block: 0; }
-	.column :global(.event.short span) { display: none; }
+	.column :global(.event span) { overflow: hidden; color: var(--muted); }
+	.column :global(.event:not(.short):not(.medium) span) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+	.column :global(.event.medium span) { flex: none; text-overflow: ellipsis; white-space: nowrap; }
+	.column :global(.event.short) { flex-direction: row; align-items: center; gap: 6px; padding-block: 0; }
+	.column :global(.event.short span) { flex: none; }
 	.column :global(> i) { position: absolute; top: calc(var(--from) * var(--hour)); right: 0; left: -5px; height: 2px; border-radius: 2px; background: var(--alert); pointer-events: none; }
 	.column :global(> i::before) { content: ''; position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: inherit; }
 	.key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 20px 0 0; padding: 0; color: var(--muted); font-size: 14px; list-style: none; }

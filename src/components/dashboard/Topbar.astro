@@ -72,7 +72,7 @@ const dashboards = [
 	.dash-switch a { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 0 12px; border-radius: 8px; color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; }
 	.dash-switch a:hover { color: var(--ink); }
 	.dash-switch a[aria-current] { background: var(--panel); color: var(--blue-text); box-shadow: 0 1px 3px rgb(8 20 50 / .14); }
-	form { min-width: 0; flex: 0 1 360px; }
+	form { min-width: 0; flex: 1 1 280px; }
 	.search { display: flex; height: 42px; align-items: center; gap: 10px; padding: 0 10px 0 14px; border: 1px solid transparent; border-radius: 12px; background: var(--soft); color: var(--muted); }
 	.search:focus-within { border-color: var(--blue-text); background: var(--panel); }
 	.search input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font-size: 15px; }
@@ -106,13 +106,13 @@ const dashboards = [
 	.links a:hover { background: var(--soft); }
 	@media (min-width: 1101px) {
 		.topbar { padding: 0 18px 0 21px; border-radius: 20px; }
-		form { flex: 0 1 510px; }
+		form { flex: 1 1 420px; max-width: 560px; }
 		.search { gap: 8px; padding: 0 16px; border-radius: 99px; }
 		.search input { font-size: 14px; }
 		.name { font-size: 12.5px; font-weight: 400; }
 		.account summary { gap: 8px; padding: 0 2px 0 4px; }
 		.account { margin-left: 10px; padding-left: 14px; }
-		.topbar.admin form { flex: 0 1 510px; margin: 0 26px 0 auto; }
+		.topbar.admin form { flex: 1 1 280px; max-width: 520px; margin: 0 16px 0 auto; }
 		.topbar.admin .search { padding-right: 8px; }
 		.topbar.admin .search input { font-size: 13px; }
 		.topbar.admin kbd { width: 34px; height: 22px; border-radius: 5px; font-size: 10.5px; }

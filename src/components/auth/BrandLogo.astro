@@ -1,6 +1,13 @@
-<a class="brand" href="/" aria-label="Slotitize home">Slotitize.</a>
+<a class="brand" href="/" aria-label="Slotitize home">
+	<span class="mark"><svg viewBox="0 0 440 354" width="20" aria-hidden="true"><path fill="currentColor" d="M97 0C58 29 26 67 5 107C2 114 0 122 0 130C0 156 21 176.5 46 176.5H145C176 177.5 197 190 197 214C197 233 189 251 179 266C155 304 124 333 84 354H342C382 325 414 284 435 244C438 237 440 229 440 221C440 197 419 176.5 393 176.5H317C272 174 243 158 243 132C243 118 250 103 259 89C283 51 317 21 355 0Z" /></svg></span>
+	<span>Slot<em>itize.</em></span>
+</a>
 
 <style>
-	.brand { align-self: flex-start; padding-block: 4px; color: var(--blue-text); font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+	.brand { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; padding-block: 4px; color: var(--ink); font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.04em; }
+	.brand em { font-style: normal; color: var(--blue-text); }
+	.mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 10px; background: var(--blue); color: #fff; }
 	:global(:root[data-theme="dark"]) .brand { color: #fff; }
+	:global(:root[data-theme="dark"]) .brand em { color: var(--lime); }
+	:global(:root[data-theme="dark"]) .mark { background: var(--lime); color: var(--navy); }
 </style>

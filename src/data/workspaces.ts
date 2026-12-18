@@ -47,7 +47,7 @@ export const workspaces = {
     settings: '/admin-dashboard/settings',
     account: ['AU', 'Admin User', 'admin@slotitize.com'],
     topbar: ['AU', 'Admin User'],
-    search: ['Search businesses, customers, bookings...', '/admin-dashboard/businesses'],
+    search: ['Search marketplace', '/admin-dashboard/businesses'],
     notes: [['New registration', 'Riverside Nail Bar is waiting for approval'], ['Reported review', 'A review was flagged by a customer']],
   },
 } satisfies Record<string, Workspace>;
