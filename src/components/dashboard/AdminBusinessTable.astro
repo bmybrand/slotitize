@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import { registrations } from '../../data/admin';
 
 const tone: Record<string, string> = { 'Pending approval': 'wait', 'Requires action': 'alert' };
+const hue: Record<string, string> = { 'Nail Services': 'pink', Beauty: 'purple', Barbers: 'blue', Massage: 'orange', 'Yoga & Pilates': 'green' };
 ---
 
 <section class="dash-card" id="businesses">
@@ -18,9 +19,9 @@ const tone: Record<string, string> = { 'Pending approval': 'wait', 'Requires act
 				{registrations.map((row) => (
 					<tr data-item>
 						<th scope="row">{row.name}</th>
-						<td class="category"><span class="cat-pill">{row.category}</span></td>
+						<td class="category"><span class:list={['cat-pill', hue[row.category]]}>{row.category}</span></td>
 						<td class="area">{row.location}</td>
-						<td class="date"><Day from={row.from} format="day" /></td>
+						<td class="date"><Day from={row.from} format="year" /></td>
 						<td class="state"><span class:list={['pill', tone[row.status]]}>{row.status}</span></td>
 						<td class="go"><a href={row.slug ? `/business/${row.slug}` : `/admin-dashboard/businesses?q=${encodeURIComponent(row.name)}`} aria-label={`${row.action} ${row.name}`}>{row.action}</a><span class="more" aria-hidden="true">···</span></td>
 					</tr>
@@ -36,20 +37,31 @@ const tone: Record<string, string> = { 'Pending approval': 'wait', 'Requires act
 	#businesses .text-link { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }
 	#businesses .text-link:hover { border-color: var(--blue-text); }
 	table { width: 100%; margin-top: 20px; border-collapse: collapse; font-size: 14px; }
-	thead th { padding: 10px 12px; background: var(--soft); color: var(--ink); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
+	thead th { padding: 10px 8px; background: var(--off-tint); color: var(--ink); font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; }
 	thead th:first-child { border-radius: 8px 0 0 8px; }
 	thead th:last-child { border-radius: 0 8px 8px 0; }
-	tbody :is(th, td) { height: 56px; padding: 0 12px; border-top: 1px solid var(--line); text-align: left; }
+	tbody :is(th, td) { height: 46px; padding: 0 8px; border-top: 1px solid var(--line); text-align: left; }
 	tbody tr:first-child :is(th, td) { border-top: 0; }
-	tbody th { font-weight: 500; letter-spacing: -.01em; }
-	td { color: var(--muted); white-space: nowrap; }
-	.cat-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px; background: var(--tint); color: var(--blue-text); font-size: 12px; font-weight: 500; }
+	tbody th { font-weight: 500; letter-spacing: -.01em; white-space: nowrap; }
+	td { color: var(--muted); font-size: 13px; white-space: nowrap; }
+	.cat-pill { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 5px; background: var(--tint); color: var(--blue-text); font-size: 12px; font-weight: 500; }
+	.cat-pill.pink { background: #fde7f1; color: #b4236b; }
+	.cat-pill.purple { background: #f1e8fd; color: #7a35c9; }
+	.cat-pill.orange { background: #fff0dc; color: #b45c09; }
+	.cat-pill.green { background: #e2f5ea; color: #17804a; }
+	.state .pill { min-height: 24px; padding: 0 8px; border-radius: 5px; font-size: 12px; }
+	@media (prefers-color-scheme: dark) {
+		.cat-pill.pink { background: #4a1f37; color: #f7a8cc; }
+		.cat-pill.purple { background: #3b2660; color: #cfb0ff; }
+		.cat-pill.orange { background: #4a3014; color: #ffc27a; }
+		.cat-pill.green { background: #15372f; color: #7fdca7; }
+	}
 	tr > :last-child { text-align: right; }
-	.go a { display: inline-flex; min-height: 30px; align-items: center; padding: 0 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--blue-text); font-size: 13px; font-weight: 500; }
+	.go a { display: inline-flex; min-height: 26px; align-items: center; padding: 0 10px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); color: var(--blue-text); font-size: 12px; font-weight: 500; }
 	.go a:hover { border-color: var(--blue); background: var(--blue); color: #fff; text-decoration: none; }
-	.more { margin-left: 10px; color: var(--muted); letter-spacing: 2px; }
+	.more { margin-left: 8px; color: var(--muted); letter-spacing: 1px; }
 	.empty { margin-top: 16px !important; }
-	@media (min-width: 1151px) and (max-width: 1360px) { thead th:nth-child(3), .area { display: none; } }
+	@media (min-width: 1151px) and (max-width: 1480px) { thead th:nth-child(3), .area { display: none; } }
 	@media (max-width: 1100px), (pointer: coarse) { .go a { min-height: 44px; } }
 	@media (max-width: 900px) { thead th:nth-child(3), .area { display: none; } }
 	@media (max-width: 780px) {

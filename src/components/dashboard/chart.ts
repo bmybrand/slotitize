@@ -1,13 +1,13 @@
 import { daily, format, type Period, type Series } from '../../data/admin';
 import { dayText } from '../../data/dates';
 
-const edge = { top: 12, right: 24, bottom: 30, left: 34 };
+const edge = { top: 12, right: 24, bottom: 30, left: 46 };
 const height = 264;
 
 const measure = (series: Series, period: Period, width: number) => {
   const values = daily[series].slice(-period);
   const steps = [5, 10, 20, 50, 100, 200, 500, 1000, 2000];
-  const step = steps.find((size) => Math.max(...values) / size <= 4) ?? 5000;
+  const step = steps.find((size) => Math.max(...values) / size <= 8) ?? 5000;
   const top = Math.ceil(Math.max(...values) / step) * step;
   const x = (index: number) => edge.left + (index / (values.length - 1)) * (width - edge.left - edge.right);
   const y = (value: number) => edge.top + (1 - value / top) * (height - edge.top - edge.bottom);
@@ -27,7 +27,8 @@ export const chartSvg = (series: Series, period: Period, width: number) => {
   const ticks = Array.from({ length: top / step + 1 }, (_, index) => index * step);
   return `<svg viewBox="0 0 ${width} ${height}" width="100%" aria-hidden="true">
     ${ticks.map((tick) => `<path class="grid" d="M${edge.left} ${y(tick)}H${width - edge.right}"/><text x="${edge.left - 10}" y="${y(tick) + 4}" text-anchor="end">${series === 'value' && tick ? `$${tick / 1000}k` : tick}</text>`).join('')}
-    ${values.map((_, index) => ((last - index) % every ? '' : `<text x="${x(index)}" y="${height - 6}" text-anchor="middle">${day(index)}</text>`)).join('')}
+    ${values.map((_, index) => ((last - index) % every ? '' : `<path class="grid" d="M${x(index)} ${edge.top}V${y(0)}"/><text x="${x(index)}" y="${height - 6}" text-anchor="middle">${day(index)}</text>`)).join('')}
+    <defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="fill-top"/><stop offset="1" class="fill-bottom"/></linearGradient></defs>
     <path class="area" d="${line}V${y(0)}H${x(0)}Z"/><path class="line" d="${line}"/>
     <path class="cross" d=""/><circle class="dot" cx="${x(last)}" cy="${y(values[last])}" r="5"/>
   </svg>`;

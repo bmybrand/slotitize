@@ -30,10 +30,19 @@ const { bookings } = metrics(30);
 	.chart :global(svg) { display: block; }
 	.chart :global(text) { fill: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 	.chart :global(.grid) { fill: none; stroke: var(--line); }
-	.chart :global(.area) { fill: var(--part-1); opacity: .1; }
+	.chart :global(.area) { fill: url(#chart-fill); }
+	.chart :global(.fill-top) { stop-color: var(--part-1); stop-opacity: .28; }
+	.chart :global(.fill-bottom) { stop-color: var(--part-1); stop-opacity: .04; }
 	.chart :global(.line) { fill: none; stroke: var(--part-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 	.chart :global(.cross) { fill: none; stroke: var(--field); }
-	.chart :global(.dot) { fill: var(--part-1); stroke: var(--panel); stroke-width: 2; }
+	.chart :global(.dot) { fill: var(--panel); stroke: var(--part-1); stroke-width: 2; }
+	@media (prefers-color-scheme: dark) {
+		.chart :global(.grid) { stroke: #2c3a5a; }
+		.chart :global(.line) { stroke: #8ea6ff; }
+		.chart :global(.dot) { stroke: #8ea6ff; }
+		.chart :global(.fill-top) { stop-color: #8ea6ff; stop-opacity: .3; }
+		.heading .switch button[aria-pressed='true'] { background: #2a3c6e; color: #c9d6ff; }
+	}
 	.tip { position: absolute; display: grid; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 8px 24px rgb(8 20 50 / .16); translate: -50% 0; pointer-events: none; white-space: nowrap; }
 	.tip strong { font-size: 15px; font-weight: 600; }
 	.tip span { color: var(--muted); font-size: 13px; }

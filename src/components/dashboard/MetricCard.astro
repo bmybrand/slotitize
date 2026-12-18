@@ -9,16 +9,17 @@ const { label, value, icon, growth, id, count, variant } = Astro.props;
 <article class:list={['metric', variant]} data-metric={id}>
 	<span class="icon-tile"><Icon name={icon} size={20} /></span>
 	<div><p>{label}</p><strong data-value data-count={count}>{value}</strong></div>
-	{growth && <small><Icon name="up" size={16} /><b data-growth>{growth}</b> <span data-versus>vs. previous 30 days</span></small>}
+	{growth && <small><b><span aria-hidden="true">▲</span> <span data-growth>{growth}</span></b> <span data-versus>vs. previous 30 days</span></small>}
 </article>
 
 <style>
 	.metric { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 14px; padding: 20px; border: 1px solid transparent; border-radius: 16px; background: var(--soft); }
 	p { color: var(--muted); font-size: 15px; font-weight: 500; line-height: 1.3; }
 	strong { display: block; margin-top: 6px; font-size: 34px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
-	small { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 2px 5px; color: var(--muted); font-size: 14px; }
-	small :global(svg) { color: var(--ok); }
-	b { color: var(--ok); font-weight: 600; }
+	small { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--muted); font-size: 12px; }
+	b { color: var(--ok); font-size: 13px; font-weight: 600; }
+	b span[aria-hidden] { font-size: 10px; }
+	@media (prefers-color-scheme: dark) { .metric { background: #1e2943; } }
 	.metric.business-overview { min-height: 85px; grid-template-columns: auto minmax(0, 1fr); align-items: flex-start; gap: 12px; padding: 16px; border-color: transparent; border-radius: 11px; background: var(--dash-surface); }
 	.metric.business-overview .icon-tile { width: 27px; height: 27px; border-radius: 7px; color: var(--dash-confirmed-text); background: var(--dash-confirmed-bg); }
 	.metric.business-overview p { margin: 1px 0 8px; color: var(--dash-muted); font-size: 15px; font-weight: 400; }
