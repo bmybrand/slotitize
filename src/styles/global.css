@@ -54,7 +54,7 @@ a, button { transition: color .2s, background-color .2s, border-color .2s, box-s
 .text-link:hover :is(span, svg) { translate: 4px 0; }
 
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
-.section-heading h2 { margin-bottom: 8px; font-size: 28px; font-weight: 650; line-height: 1.15; letter-spacing: -.026em; }
+.section-heading h2 { margin-bottom: 8px; font-size: 28px; font-weight: 500; line-height: 1.15; letter-spacing: -.026em; }
 .section-heading > .text-link { min-height: 44px; margin-block: -12px; white-space: nowrap; }
 .section-heading p { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
 

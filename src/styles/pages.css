@@ -19,7 +19,7 @@
 .page p { line-height: 1.55; text-wrap: pretty; }
 .page .tint { background: #e9eefc; }
 .page .dark { color: #fff; background: var(--navy); }
-.page .big { margin-bottom: 18px; font-size: clamp(32px, 3.4vw, 48px); font-weight: 600; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+.page .big { margin-bottom: 18px; font-size: clamp(32px, 3.4vw, 48px); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
 
 .card { border: 1px solid var(--line); border-radius: 18px; background: #fff; transition: border-color .2s, box-shadow .2s; }
 a.card:hover { border-color: #b9c5da; box-shadow: 0 10px 24px rgb(13 27 54 / .08); }

@@ -11,7 +11,7 @@ interface Props { workspace: WorkspaceName; title: string; description?: string;
 const { workspace, title, lead, description = lead, search, bare = false } = Astro.props;
 ---
 
-<Layout title={`${title} | Slotitize`} description={description}>
+<Layout title={`${title} | Slotitize`} description={description} favicon={workspace}>
 	<DashboardFrame help={{ customer: '/customer-dashboard/help', admin: '/admin-dashboard/support', business: '#' }[workspace]}>
 		<Sidebar slot="sidebar" workspace={workspace} />
 		<Topbar workspace={workspace} search={search} title={title} />

@@ -5,12 +5,15 @@ import '../styles/app.css';
 interface Props {
 	title?: string;
 	description?: string;
+	favicon?: 'website' | 'customer' | 'admin' | 'business';
 }
 
 const {
 	title = 'Slotitize | Register your business',
 	description = 'Create your Slotitize account and start filling your open slots.',
+	favicon = 'website',
 } = Astro.props;
+const faviconHref = favicon === 'website' ? '/favicon.svg?v=2' : `/favicon-${favicon}.svg?v=2`;
 ---
 
 <!doctype html>
@@ -19,8 +22,8 @@ const {
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
-		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href={faviconHref} type="image/svg+xml" sizes="any" />
+		<link rel="icon" href="/favicon.ico?v=2" type="image/x-icon" sizes="32x32" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>

@@ -11,7 +11,7 @@ const { home, title, items, account: [initials, name, detail] } = workspaces[wor
 <aside class:list={['sidebar', { dark: workspace === 'business', admin: workspace === 'admin' }]} id="sidebar" aria-label={title}>
 	<div class="brand-row">
 		<a class="brand" href={home} aria-label="Slotitize dashboard">
-			<span class="mark"><svg viewBox="0 0 440 354" width="20" aria-hidden="true"><path fill="currentColor" d="M97 0C58 29 26 67 5 107C2 114 0 122 0 130C0 156 21 176.5 46 176.5H145C176 177.5 197 190 197 214C197 233 189 251 179 266C155 304 124 333 84 354H342C382 325 414 284 435 244C438 237 440 229 440 221C440 197 419 176.5 393 176.5H317C272 174 243 158 243 132C243 118 250 103 259 89C283 51 317 21 355 0Z" /></svg></span>
+			<span class="mark"><img src={`/favicon-${workspace}.svg`} alt="" width="36" height="36" /></span>
 			<span class="word">Slot<em>itize.</em></span>
 		</a>
 		<button class="collapse" type="button" aria-label="Collapse menu" aria-expanded="true" aria-controls="sidebar"><Icon name="panel" size={20} /></button>
@@ -102,7 +102,8 @@ const { home, title, items, account: [initials, name, detail] } = workspaces[wor
 	.brand { display: flex; align-items: center; gap: 10px; color: var(--logo); font-size: 25px; font-weight: 600; letter-spacing: -.04em; }
 	.brand em { font-style: normal; color: var(--blue-text); }
 	.sidebar.dark .brand em, :global(:root[data-theme="dark"]) .sidebar:not(.dark) .brand em { color: var(--lime); }
-	.mark { display: grid; width: 36px; height: 36px; flex: none; place-items: center; border-radius: 10px; background: var(--tile); color: var(--tile-mark); }
+	.mark { display: grid; width: 36px; height: 36px; flex: none; overflow: hidden; place-items: center; border-radius: 10px; background: var(--navy); }
+	.mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 	.collapse { display: grid; width: 40px; height: 40px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; }
 	.collapse:hover { background: var(--side-hover); color: var(--side-strong); }
 	.title { margin: 24px 14px 8px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }

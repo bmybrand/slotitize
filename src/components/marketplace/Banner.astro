@@ -11,14 +11,14 @@ const { tag, title, text } = Astro.props;
     {text && <p>{text}</p>}
     <div class="buttons"><slot /></div>
   </div>
-  <img src="/images/home/mark.svg" alt="" width="440" height="354" loading="lazy" />
+  <img src="/images/home/mark.svg" alt="" width="220" height="176" loading="lazy" />
 </section>
 
 <style>
   .banner { position: relative; display: grid; min-height: 320px; align-items: center; margin-block: clamp(60px, 6.6vw, 96px); padding: clamp(32px, 4.6vw, 64px); overflow: hidden; border-radius: 22px; color: #fff; background: var(--blue); }
   .banner > div { position: relative; z-index: 1; max-width: min(620px, 56%); }
   .tag { margin-bottom: 20px; background: #fff; color: var(--blue); }
-  h2 { margin-bottom: 14px; font-size: clamp(32px, 3.6vw, 50px); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+  h2 { margin-bottom: 14px; font-size: clamp(36px, 4vw, 58px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
   p { max-width: 44ch; margin-bottom: 0; color: #e3e9ff; font-size: 18px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .buttons :global(.button) { min-height: 52px; padding-inline: 24px; }
