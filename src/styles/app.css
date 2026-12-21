@@ -45,7 +45,7 @@
 .app body, .app :is(button, input, select, textarea) { font-family: 'Google Sans Flex', Arial, sans-serif; }
 .app body { color: var(--ink); background: var(--soft); }
 .app .button-outline { border-color: var(--field); }
-.app .button-outline:hover { border-color: var(--ink); }
+.app .button-outline:not(:disabled):hover { border-color: var(--blue-text); background: var(--blue-text); color: var(--panel); }
 .app .text-link { color: var(--blue-text); }
 .app :is(a, button, summary, input, select, textarea):focus-visible { outline-color: var(--blue-text); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

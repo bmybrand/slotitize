@@ -23,7 +23,7 @@ const isActive = (href: string) => href === '/explore-services'
       {navigation.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}
     </nav>
     <div class="nav-actions">
-      <a class="login" href="/login">Login</a>
+      <a class="button button-outline login" href="/login">Login</a>
       <a class="button button-blue" href="/register">Sign Up</a>
     </div>
     <button class="menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-navigation">
@@ -49,6 +49,7 @@ const isActive = (href: string) => href === '/explore-services'
 </header>
 
 <script>
+  const siteHeader = document.querySelector<HTMLElement>('.site-header');
   const menuButton = document.querySelector<HTMLButtonElement>('.menu-button');
   const closeButton = document.querySelector<HTMLButtonElement>('.drawer-close');
   const backdrop = document.querySelector<HTMLButtonElement>('.nav-backdrop');
@@ -56,6 +57,7 @@ const isActive = (href: string) => href === '/explore-services'
 
   const setMenu = (open: boolean) => {
     document.body.classList.toggle('nav-drawer-open', open);
+    siteHeader?.classList.remove('header-hidden');
     menuButton?.setAttribute('aria-expanded', String(open));
     drawer?.setAttribute('aria-hidden', String(!open));
     if (open) window.setTimeout(() => closeButton?.focus(), 60);
@@ -78,10 +80,33 @@ const isActive = (href: string) => href === '/explore-services'
     (event.shiftKey ? stops[stops.length - 1] : stops[0]).focus();
   });
   window.matchMedia('(min-width: 1101px)').addEventListener('change', () => setMenu(false));
+
+  let lastScrollY = window.scrollY;
+  let scrollFrame = 0;
+  const updateHeader = () => {
+    scrollFrame = 0;
+    const currentScrollY = window.scrollY;
+    const distance = currentScrollY - lastScrollY;
+    const menuOpen = document.body.classList.contains('nav-drawer-open');
+
+    if (currentScrollY <= 80 || menuOpen || siteHeader?.matches(':focus-within')) {
+      siteHeader?.classList.remove('header-hidden');
+    } else if (distance > 7) {
+      siteHeader?.classList.add('header-hidden');
+    } else if (distance < -7) {
+      siteHeader?.classList.remove('header-hidden');
+    }
+
+    if (Math.abs(distance) > 7 || currentScrollY <= 80) lastScrollY = currentScrollY;
+  };
+  window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateHeader);
+  }, { passive: true });
 </script>
 
 <style>
-  .site-header { position: fixed; z-index: 100; top: 30px; left: 0; width: 100%; pointer-events: none; }
+  .site-header { position: fixed; z-index: 100; top: 30px; left: 0; width: 100%; pointer-events: none; transition: transform .32s var(--ease), opacity .24s ease; will-change: transform; }
+  .site-header.header-hidden { opacity: 0; transform: translateY(calc(-100% - 40px)); }
   .nav-shell { display: flex; min-height: 80px; align-items: center; padding: 0 12px 0 32px; border-radius: 18px; background: #fff; box-shadow: 0 10px 32px rgb(8 20 50 / .12); pointer-events: auto; }
   .brand { display: inline-flex; min-height: 44px; flex: none; align-items: center; color: var(--blue); font-family: inherit; font-size: 28px; font-weight: 500; letter-spacing: -.01em; }
   .desktop-nav { display: flex; justify-content: center; gap: 2px; margin-inline: auto; }
@@ -90,7 +115,7 @@ const isActive = (href: string) => href === '/explore-services'
   .desktop-nav a[aria-current] { color: var(--blue); background: #eaeeff; }
   .nav-actions { display: flex; align-items: center; gap: 14px; }
   .login { color: #3d4a66; font-family: inherit; font-size: 14px; font-weight: 500; letter-spacing: .01em; }
-  .login:hover { color: var(--ink); }
+  .nav-actions .login:hover { border-color: var(--navy); background: var(--navy); color: #fff; }
   .nav-actions .button { min-height: 44px; padding-inline: 20px; border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 500; letter-spacing: .01em; }
   .menu-button { display: none; width: 44px; height: 44px; align-content: center; justify-items: center; gap: 5px; margin-left: auto; padding: 0; border: 0; border-radius: 10px; background: none; }
   .menu-button span { width: 22px; height: 2px; border-radius: 2px; background: var(--ink); }

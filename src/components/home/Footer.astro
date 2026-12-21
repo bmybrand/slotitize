@@ -26,7 +26,7 @@ const columns = [
     <div class="bottom"><span>© 2026 Slotitize. All rights reserved.</span><span>Made for better timing.</span></div>
   </div>
   <div class="watermark" aria-hidden="true">
-    <img src="/images/footer-watermark.svg" alt="" width="1411" height="281" />
+    <img src="/images/footer-watermark.svg" alt="" width="1411" height="281" draggable="false" />
   </div>
 </footer>
 
@@ -46,8 +46,8 @@ const columns = [
   .social { display: grid; gap: 6px; margin: 0; color: #8e9bb3; font-size: clamp(14px, 1vw, 16px); }
   .social a { display: inline; }
   .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 24px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .08); color: #8e9bb3; font-size: clamp(12px, .9vw, 14px); }
-  .watermark { width: min(1492px, 100% - 2 * var(--gutter)); margin: 8px auto 0; overflow: hidden; height: clamp(118px, 13.2vw, 190px); }
-  .watermark img { display: block; width: 100%; height: auto; }
+  .watermark { width: min(1492px, 100% - 2 * var(--gutter)); margin: 32px auto 0; }
+  .watermark img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; }
   .site-footer a:focus-visible { outline-color: var(--lime); }
   @media (max-width: 1100px) { .brand { font-size: 26px; } .columns { column-gap: 18px; } }
   @media (max-width: 930px) {
@@ -60,6 +60,6 @@ const columns = [
     .columns { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
     ul a, .social a { min-height: 36px; }
     .bottom { margin-top: 32px; }
-    .watermark { height: 84px; margin-top: 16px; }
+    .watermark { margin-top: 24px; }
   }
 </style>
