@@ -11,24 +11,26 @@ const { tag, title, text } = Astro.props;
     {text && <p>{text}</p>}
     <div class="buttons"><slot /></div>
   </div>
-  <img src="/images/home/mark.svg" alt="" width="220" height="176" loading="lazy" />
+  <img src="/images/home/mark.svg" alt="" width="220" height="176" loading="lazy" draggable="false" />
 </section>
 
 <style>
-  .banner { position: relative; display: grid; min-height: 320px; align-items: center; margin-block: clamp(60px, 6.6vw, 96px); padding: clamp(32px, 4.6vw, 64px); overflow: hidden; border-radius: 22px; color: #fff; background: var(--blue); }
-  .banner > div { position: relative; z-index: 1; max-width: min(620px, 56%); }
+  .banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30vw, 440px); min-height: 320px; align-items: center; margin-block: clamp(60px, 6.6vw, 96px); padding: clamp(32px, 4.6vw, 64px); overflow: hidden; border-radius: 22px; color: #fff; background: var(--blue); }
+  .banner > div { position: relative; z-index: 1; min-width: 0; max-width: 620px; padding-right: 24px; }
   .tag { margin-bottom: 20px; background: #fff; color: var(--blue); }
   h2 { margin-bottom: 14px; font-size: clamp(36px, 4vw, 58px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
   p { max-width: 44ch; margin-bottom: 0; color: #e3e9ff; font-size: 18px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .buttons :global(.button) { min-height: 52px; padding-inline: 24px; }
-  .banner img { position: absolute; top: -8%; right: -1%; width: auto; height: 116%; }
+  .banner img { position: absolute; top: -8%; right: -1%; width: auto; height: 116%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
   .banner :global(a:focus-visible) { outline-color: var(--lime); }
-  @media (max-width: 900px) { .banner img { right: -14%; } }
+  @media (max-width: 900px) {
+    .banner { grid-template-columns: minmax(0, 1fr); }
+    .banner > div { max-width: none; padding-right: 0; }
+    .banner img { display: none; }
+  }
   @media (max-width: 600px) {
     .banner { min-height: 0; }
-    .banner > div { max-width: none; }
-    .banner img { right: -48%; filter: brightness(0); opacity: .13; }
     .buttons :global(.button) { width: 100%; }
   }
 </style>

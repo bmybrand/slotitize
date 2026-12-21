@@ -82,7 +82,7 @@ const faqs = [
 
 <section class="cta page-shell" id="businesses">
   <div><h2>Your Business. More Bookings. <em>Fewer Empty Slots.</em></h2><p>Connect with local customers, manage your availability and grow your business with Slotitize.</p><a class="button button-lime" href="/for-businesses">List Your Business</a></div>
-  <img src="/images/home/mark.svg" alt="" width="220" height="176" loading="lazy" />
+  <img src="/images/home/mark.svg" alt="" width="220" height="176" loading="lazy" draggable="false" />
 </section>
 
 <section class="faq band page-shell">
@@ -155,13 +155,13 @@ const faqs = [
   .city h2, .faq h2 { margin-bottom: 12px; font-size: clamp(26px, 2.4vw, 34px); font-weight: 500; line-height: 1.18; letter-spacing: -.026em; }
   .city p { margin: 0; color: #43506b; font-size: 14px; }
 
-  .cta { position: relative; display: grid; overflow: hidden; min-height: 352px; align-items: center; margin-top: 28px; padding: 64px 72px; border-radius: 24px; color: #fff; background: var(--blue); }
-  .cta > div { position: relative; z-index: 1; max-width: min(920px, 64%); }
+  .cta { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 460px); overflow: hidden; min-height: 352px; align-items: center; margin-top: 28px; padding: 64px 72px; border-radius: 24px; color: #fff; background: var(--blue); }
+  .cta > div { position: relative; z-index: 1; min-width: 0; padding-right: 24px; }
   .cta h2 { margin-bottom: 10px; font-size: clamp(30px, 2.5vw, 46px); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; }
   .cta em { color: var(--lime); font-style: normal; }
   .cta p { max-width: none; margin-bottom: 28px; color: #e3e9ff; font-size: 15px; line-height: 1.45; }
   .cta .button { min-height: 46px; padding-inline: 20px; border-radius: 10px; font-size: 14px; }
-  .cta img { position: absolute; top: -6%; right: -7%; width: auto; height: 114%; }
+  .cta img { position: absolute; top: -6%; right: -7%; width: auto; height: 114%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 
   .faq { display: grid; grid-template-columns: 4fr 7fr; gap: 28px 48px; padding-block: 64px 72px; }
   .faq h2 { font-size: 28px; }
@@ -175,34 +175,28 @@ const faqs = [
   details[open] summary :global(svg) { rotate: 45deg; }
   details p { max-width: 62ch; margin: 0; padding: 0 16px 16px; font-size: 14px; }
 
-  @media (min-width: 1260px) {
-    .cta h2, .cta p { white-space: nowrap; }
-  }
-  @media (max-width: 1259px) {
-    .cta > div { max-width: min(560px, 58%); }
-    .cta h2, .cta p { white-space: normal; }
-  }
   @media (max-width: 1100px) {
     .slots, .places, ol, .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .why > div, .faq { grid-template-columns: minmax(0, 1fr); }
     .cta { min-height: 0; padding: 48px 40px; }
-    .cta > div { max-width: min(520px, 62%); }
+  }
+  @media (max-width: 900px) {
+    .cta { grid-template-columns: minmax(0, 1fr); }
+    .cta > div { padding-right: 0; }
+    .cta img { display: none; }
   }
   @media (max-width: 820px) {
     .city { grid-template-columns: minmax(0, 1fr); }
     .city img, .city > div { height: auto; min-height: 0; }
     .city img { aspect-ratio: 16 / 10; }
-    .cta img { right: -18%; }
   }
   @media (max-width: 640px) {
     .slots, .places, ol, .reasons { grid-template-columns: minmax(0, 1fr); }
     .places article { grid-template-columns: 120px minmax(0, 1fr); height: auto; min-height: 132px; }
     .places .photo, .places img { height: 100%; min-height: 132px; }
     .cta { padding: 28px 22px; border-radius: 20px; }
-    .cta > div { max-width: none; }
     .cta h2 { font-size: 30px; }
     .cta p { margin-bottom: 20px; font-size: 15px; }
     .cta .button { width: 100%; }
-    .cta img { right: -42%; opacity: .35; }
   }
 </style>
