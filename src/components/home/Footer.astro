@@ -11,8 +11,8 @@ const columns = [
   <div class="page-shell">
     <div class="columns">
       <div class="lead">
-        <a class="brand" href="/" aria-label="Slotitize home">Slotitize.</a>
-        <p>Your time. Your Terms.</p>
+        <a class="brand" href="/" aria-label="Slotitize home">Slot<em>itize.</em></a>
+        <p>Your Time. Your Terms.</p>
       </div>
       {columns.map(([title, links]) => <div><h2>{title}</h2><ul>{links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul></div>)}
       <div class="follow">
@@ -31,22 +31,30 @@ const columns = [
 </footer>
 
 <style>
-  .site-footer { overflow: hidden; padding-top: 72px; color: #fff; background: #0b1733; }
-  .columns { display: grid; grid-template-columns: 1.2fr repeat(4, auto) 1fr; justify-content: space-between; gap: 28px 32px; align-items: start; }
-  .brand { display: inline-flex; min-height: 32px; align-items: center; color: var(--lime); font-family: inherit; font-size: 24px; font-weight: 500; letter-spacing: -.01em; }
-  .lead p { margin: 6px 0 0; color: #b7c1d6; font-size: 13px; }
-  ul { margin: 0; padding: 0; list-style: none; }
-  h2 { margin-bottom: 12px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
-  ul a, .social a { display: inline-flex; min-height: 26px; align-items: center; color: #b7c1d6; font-size: 13px; }
+  .site-footer { overflow: hidden; padding-top: 48px; color: #fff; background: #0b1733; }
+  .site-footer > .page-shell { width: min(1492px, 100% - 2 * var(--gutter)); }
+  .columns { display: grid; grid-template-columns: repeat(6, max-content); justify-content: space-between; gap: 28px; align-items: start; }
+  .brand { display: inline-flex; min-height: 32px; align-items: center; color: #fff; font-family: inherit; font-size: 28px; font-weight: 500; letter-spacing: -.01em; }
+  .brand em { color: var(--lime); font-style: normal; }
+  .lead p { margin: 6px 0 0; color: #b7c1d6; font-size: clamp(13px, .95vw, 15px); }
+  ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  ul li { font-size: clamp(14px, 1vw, 16px); }
+  h2 { margin-bottom: 12px; font-size: clamp(15px, 1.1vw, 18px); font-weight: 500; letter-spacing: -.01em; }
+  ul a, .social a { display: inline-flex; min-height: 28px; align-items: center; color: #b7c1d6; font-size: clamp(14px, 1vw, 16px); font-weight: 400; }
   ul a:hover, .social a:hover { color: var(--lime); }
   .follow { grid-column: auto; }
-  .social { display: grid; gap: 2px; margin: 0; color: #8e9bb3; }
+  .social { display: grid; gap: 6px; margin: 0; color: #8e9bb3; font-size: clamp(14px, 1vw, 16px); }
   .social a { display: inline; }
-  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 40px; color: #8e9bb3; font-size: 12px; }
-  .watermark { width: min(1411px, 100% - 2 * var(--gutter)); margin: 8px auto 0; overflow: hidden; height: clamp(118px, 14.8vw, 214px); }
+  .bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 24px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .08); color: #8e9bb3; font-size: clamp(12px, .9vw, 14px); }
+  .watermark { width: min(1492px, 100% - 2 * var(--gutter)); margin: 8px auto 0; overflow: hidden; height: clamp(118px, 13.2vw, 190px); }
   .watermark img { display: block; width: 100%; height: auto; }
   .site-footer a:focus-visible { outline-color: var(--lime); }
-  @media (max-width: 1020px) { .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lead { grid-column: 1 / -1; } }
+  @media (max-width: 1100px) { .brand { font-size: 26px; } .columns { column-gap: 18px; } }
+  @media (max-width: 930px) {
+    .site-footer > .page-shell, .watermark { width: calc(100% - 2 * var(--gutter)); }
+    .columns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lead { grid-column: 1 / -1; }
+  }
   @media (max-width: 620px) {
     .site-footer { padding-top: 44px; }
     .columns { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
