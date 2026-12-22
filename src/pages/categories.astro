@@ -29,7 +29,11 @@ const search = (service: string) => `/search-results?service=${encodeURIComponen
         <p class="intro">Explore Austin’s local service scene, from everyday essentials to the rituals that help you feel your best.</p>
       </div>
       <div class="art">
-        {[['nails', '50% 40%'], ['massage', '50% 30%'], ['yoga', '50% 45%']].map(([image, focus]) => <img src={`/images/hero/${image}.jpg`} alt="" width="720" height="1080" style={`object-position:${focus}`} />)}
+        {[
+          '/images/home/category-nails.svg',
+          '/images/home/category-massage.svg',
+          '/images/home/category-yoga.svg',
+        ].map((image) => <img src={image} alt="" width="146" height="114" />)}
         <span>{categories.length} ways to spend time well</span>
       </div>
     </div>

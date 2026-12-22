@@ -6,9 +6,9 @@ import SearchPanel from '../components/marketplace/SearchPanel.astro';
 import { bookUrl, businesses, categories, earliest } from '../data/marketplace';
 
 const photos = [
-  ['hair-extensions', 'Hair & beauty', '38 openings today', '50% 30%'],
-  ['spa', 'Wellness', '24 nearby', '50% 60%'],
-  ['fitness', 'Fitness', 'From 9 AM', '50% 30%'],
+  ['/images/home/category-hair.svg', 'Hair & beauty', '38 openings today', '50% 50%'],
+  ['/images/home/category-spa.svg', 'Wellness', '24 nearby', '50% 50%'],
+  ['/images/home/category-fitness.svg', 'Fitness', 'From 9 AM', '50% 50%'],
 ];
 const stats = [['120+', 'local businesses'], ['400+', 'open slots this week'], ['9', 'service categories'], ['2 min', 'average booking time']];
 const steps = [
@@ -33,7 +33,7 @@ const serviceIcons = ['scissors', 'brush', 'drop', 'leaf'] as const;
       </div>
       <div class="collage">
         {photos.map(([image, title, note, focus]) => (
-          <figure><img src={`/images/hero/${image}.jpg`} alt="" width="720" height="1080" style={`object-position:${focus}`} /><figcaption><strong>{title}</strong><span>{note}</span></figcaption></figure>
+          <figure><img src={image} alt="" width="146" height="114" style={`object-position:${focus}`} /><figcaption><strong>{title}</strong><span>{note}</span></figcaption></figure>
         ))}
         <a class="next" href={bookUrl(earliest, { time: earliest.next })}><span>Next opening</span><strong>{earliest.next}</strong><small>{earliest.name}</small></a>
       </div>

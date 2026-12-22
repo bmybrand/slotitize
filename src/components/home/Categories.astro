@@ -2,15 +2,15 @@
 import Icon from './Icon.astro';
 
 const categories = [
-  ['Hair', '/images/home/cat-hair.webp'],
-  ['Barbers', '/images/home/cat-barbers.webp'],
-  ['Nails', '/images/home/cat-nails.webp'],
-  ['Beauty', '/images/home/cat-beauty.webp'],
-  ['Spa', '/images/home/cat-spa.webp'],
-  ['Massage', '/images/home/cat-massage.webp'],
-  ['Wellness', '/images/home/glow.webp'],
-  ['Fitness', '/images/home/cat-fitness.webp'],
-  ['Yoga & Pilates', '/images/home/cat-yoga.webp'],
+  ['Hair', '/images/home/category-hair.svg'],
+  ['Barbers', '/images/home/category-barbers.svg'],
+  ['Nails', '/images/home/category-nails.svg'],
+  ['Beauty', '/images/home/category-beauty.svg'],
+  ['Spa', '/images/home/category-spa.svg'],
+  ['Massage', '/images/home/category-massage.svg'],
+  ['Wellness', '/images/home/category-wellness.svg'],
+  ['Fitness', '/images/home/category-fitness.svg'],
+  ['Yoga & Pilates', '/images/home/category-yoga.svg'],
 ];
 ---
 
@@ -18,7 +18,7 @@ const categories = [
   <div class="section-heading" data-reveal><div><h2>Explore Categories</h2><p>Find the service you need, then choose a time that works.</p></div><a class="text-link" href="/categories">View all categories <Icon name="arrow" size={16} /></a></div>
   <div class="grid" data-reveal>
     {categories.map(([name, image]) => (
-      <a class="card" href={`/search-results?service=${encodeURIComponent(name)}`}><span><img src={image} alt="" width="420" height="420" loading="lazy" /></span><strong>{name}</strong></a>
+      <a class="card" href={`/search-results?service=${encodeURIComponent(name)}`}><span><img src={image} alt="" width="146" height="114" loading="lazy" /></span><strong>{name}</strong></a>
     ))}
   </div>
 </section>
@@ -33,7 +33,7 @@ const categories = [
   .card { overflow: hidden; padding: 8px 8px 10px; border: 1px solid #e7ecf4; border-radius: 16px; background: #fff; text-align: center; box-shadow: 0 1px 2px rgb(13 27 54 / .04); }
   .card:hover { border-color: #c9d3e4; box-shadow: 0 10px 24px rgb(13 27 54 / .08); }
   .card span { display: block; overflow: hidden; border-radius: 12px; }
-  img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; transition: scale .5s var(--ease); }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 146 / 114; object-fit: cover; transition: scale .5s var(--ease); }
   .card:hover img { scale: 1.04; }
   strong { display: block; padding: 10px 2px 2px; font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
   @media (max-width: 1100px) {

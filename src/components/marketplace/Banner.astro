@@ -11,7 +11,7 @@ const { tag, title, text } = Astro.props;
     {text && <p>{text}</p>}
     <div class="buttons"><slot /></div>
   </div>
-  <img src="/images/home/mark.svg" alt="" width="220" height="176" loading="lazy" draggable="false" />
+  <img src="/images/home/brand-shape.svg" alt="" width="291" height="310" loading="lazy" draggable="false" />
 </section>
 
 <style>
@@ -22,7 +22,7 @@ const { tag, title, text } = Astro.props;
   p { max-width: 44ch; margin-bottom: 0; color: #e3e9ff; font-size: 18px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .buttons :global(.button) { min-height: 52px; padding-inline: 24px; }
-  .banner img { position: absolute; top: -8%; right: -1%; width: auto; height: 116%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .banner img { position: absolute; top: 50%; right: -1%; width: auto; height: 94%; max-width: 30%; translate: 0 -50%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
   .banner :global(a:focus-visible) { outline-color: var(--lime); }
   @media (max-width: 900px) {
     .banner { grid-template-columns: minmax(0, 1fr); }

@@ -5,10 +5,10 @@ import { bookUrl, businesses, pageUrl } from '../../data/marketplace';
 // [business, photo, which part of the photo to show]
 const cards = [
   ['sunday-studio', '/images/home/sunday.webp', '58% 48%'],
-  ['luma-wellness', '/images/hero/spa.jpg', '100% 38%'],
-  ['eastside-barber', '/images/home/cat-barbers.webp', '42% 48%'],
+  ['luma-wellness', '/images/home/category-spa.svg', '50% 50%'],
+  ['eastside-barber', '/images/home/category-barbers.svg', '50% 50%'],
   ['polished-studio', '/images/gallery/polished-studio-5.webp', '50% 48%'],
-  ['glow-house', '/images/home/glow.webp', '48% 46%'],
+  ['glow-house', '/images/home/category-beauty.svg', '50% 50%'],
   ['form-and-flow', '/images/gallery/form-and-flow-6.webp', '62% 72%'],
 ].map(([slug, photo, focus]) => ({ ...businesses.find((business) => business.slug === slug)!, photo, focus }));
 ---
