@@ -1,14 +1,10 @@
 <a class="brand" href="/" aria-label="Slotitize home">
-	<span class="mark"><img src="/images/brand-mark.png" alt="" width="36" height="36" /></span>
 	<span>Slot<em>itize.</em></span>
 </a>
 
 <style>
-	.brand { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; padding-block: 4px; color: var(--ink); font-family: inherit; font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -.01em; }
-	.brand em { font-style: normal; color: var(--blue-text); }
-	.mark { display: grid; width: 36px; height: 36px; flex: none; overflow: hidden; place-items: center; border-radius: 10px; background: var(--navy); }
-	.mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+	.brand { display: inline-flex; align-items: center; align-self: flex-start; padding-block: 4px; color: var(--blue-text); font-family: inherit; font-size: 34px; font-weight: 500; line-height: 1.1; letter-spacing: -.01em; }
+	.brand em { color: inherit; font-style: normal; }
 	:global(:root[data-theme="dark"]) .brand { color: #fff; }
 	:global(:root[data-theme="dark"]) .brand em { color: var(--lime); }
-	:global(:root[data-theme="dark"]) .mark { background: var(--lime); color: var(--navy); }
 </style>
