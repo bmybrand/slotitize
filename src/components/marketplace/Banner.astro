@@ -1,10 +1,10 @@
 ---
 // The blue closing panel with the brand mark. Buttons go in the slot.
-interface Props { tag?: string; title: string; text?: string }
-const { tag, title, text } = Astro.props;
+interface Props { tag?: string; title: string; text?: string; tall?: boolean }
+const { tag, title, text, tall = false } = Astro.props;
 ---
 
-<section class="banner page-shell">
+<section class:list={['banner', 'page-shell', { 'banner-tall': tall }]}>
   <div>
     {tag && <span class="tag">{tag}</span>}
     <h2>{title}</h2>
@@ -15,22 +15,25 @@ const { tag, title, text } = Astro.props;
 </section>
 
 <style>
-  .banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30vw, 440px); min-height: 320px; align-items: center; margin-block: clamp(60px, 6.6vw, 96px); padding: clamp(32px, 4.6vw, 64px); overflow: hidden; border-radius: 22px; color: #fff; background: var(--blue); }
+  .banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30vw, 440px); min-height: 320px; align-items: center; margin-block: clamp(60px, 6.6vw, 96px); padding: 22px clamp(32px, 4.6vw, 64px); overflow: hidden; border-radius: 22px; color: #fff; background: var(--blue); }
   .banner > div { position: relative; z-index: 1; min-width: 0; max-width: 620px; padding-right: 24px; }
   .tag { margin-bottom: 20px; background: #fff; color: var(--blue); }
   h2 { margin-bottom: 14px; font-size: clamp(36px, 4vw, 58px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
   p { max-width: 44ch; margin-bottom: 0; color: #e3e9ff; font-size: 18px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   .buttons :global(.button) { min-height: 52px; padding-inline: 24px; }
-  .banner img { position: absolute; top: 50%; right: -1%; width: auto; height: 94%; max-width: 30%; translate: 0 -50%; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .banner img { display: block; width: 100%; height: auto; max-height: 310px; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .banner-tall { min-height: 400px; }
   .banner :global(a:focus-visible) { outline-color: var(--lime); }
   @media (max-width: 900px) {
     .banner { grid-template-columns: minmax(0, 1fr); }
     .banner > div { max-width: none; padding-right: 0; }
     .banner img { display: none; }
+    .banner-tall { min-height: 320px; }
   }
   @media (max-width: 600px) {
     .banner { min-height: 0; }
+    .banner-tall { min-height: 0; }
     .buttons :global(.button) { width: 100%; }
   }
 </style>

@@ -34,7 +34,7 @@ const search = (service: string) => `/search-results?service=${encodeURIComponen
           '/images/home/category-massage.svg',
           '/images/home/category-yoga.svg',
         ].map((image) => <img src={image} alt="" width="146" height="114" />)}
-        <span>{categories.length} ways to spend time well</span>
+        <a class="category-jump" href="#category-options">{categories.length} ways to spend time well</a>
       </div>
     </div>
     <div class="page-shell"><SearchPanel title="Know what you need?" text="Search all services and open times." /></div>
@@ -42,7 +42,7 @@ const search = (service: string) => `/search-results?service=${encodeURIComponen
 
   <section class="section page-shell">
     <div class="section-heading" data-reveal><div><h2>Services for every part of your day</h2><p>Choose a category to compare local businesses and see their next available times.</p></div><span class="total">{categories.length} categories, {total} local businesses</span></div>
-    <div class="grid" data-reveal>
+    <div class="grid" id="category-options" data-reveal>
       {categories.map((category) => (
         <a class="card" href={search(category.name)}>
           <span class="photo"><img src={category.image} alt="" width="720" height="1080" loading="lazy" style={`object-position:${category.focus}`} /></span>
@@ -86,7 +86,8 @@ const search = (service: string) => `/search-results?service=${encodeURIComponen
   .art img:nth-child(1) { translate: 0 32px; }
   .art img:nth-child(3) { translate: 0 -12px; }
   .art img:nth-child(2) { translate: 0 12px; }
-  .art span { position: absolute; right: 16%; bottom: 10px; padding: 12px 20px; border-radius: 99px; color: #07132c; background: var(--lime); font-size: 16px; font-weight: 600; box-shadow: 0 14px 30px rgb(4 10 28 / .3); }
+  .art .category-jump { position: absolute; right: 16%; bottom: 10px; padding: 12px 20px; border-radius: 99px; color: #07132c; background: var(--lime); font-size: 16px; font-weight: 600; text-decoration: none; box-shadow: 0 14px 30px rgb(4 10 28 / .3); }
+  .art .category-jump:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
   .total { flex: none; padding: 9px 16px; border-radius: 99px; color: var(--blue); background: #e6ebff; font-size: 15px; font-weight: 500; }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
