@@ -4,17 +4,17 @@ import Icon from './Icon.astro';
 // Three columns of photos that drift past each other in a loop.
 const columns = [
   [
-    { image: 'hair-extensions-supplied.png', title: 'Beauty & hair', service: 'Beauty', focus: '50% 28%' },
-    { image: 'yoga-supplied.png', title: 'Yoga & pilates', service: 'Yoga & Pilates', size: 'tall', focus: '50% 44%' },
+    { image: 'hair-extensions-cropped.png', title: 'Beauty & hair', service: 'Beauty', focus: '50% 28%' },
+    { image: 'yoga-cropped.png', title: 'Yoga & pilates', service: 'Yoga & Pilates', focus: '50% 44%' },
   ],
   [
-    { image: 'restaurant-supplied.png', title: 'Restaurant', service: 'Restaurant', size: 'short', focus: '55% 38%' },
-    { image: 'spa-supplied.png', title: 'Spa', service: 'Spa', size: 'tall', focus: '50% 42%' },
-    { image: 'studio-supplied.png', title: 'Creative studio', service: 'Photography', size: 'short', focus: '50% 36%' },
+    { image: 'restaurant-cropped.png', title: 'Restaurant', service: 'Restaurant', focus: '55% 38%' },
+    { image: 'spa-cropped.png', title: 'Spa', service: 'Spa', focus: '50% 42%' },
+    { image: 'studio-cropped.png', title: 'Creative studio', service: 'Photography', focus: '50% 36%' },
   ],
   [
-    { image: 'barbershop-supplied.png', title: 'Barbershop', service: 'Barbers', focus: '50% 48%' },
-    { image: 'fitness-supplied.png', title: 'Fitness', service: 'Fitness', size: 'tall', focus: '50% 28%' },
+    { image: 'barbershop-cropped.png', title: 'Barbershop', service: 'Barbers', focus: '50% 48%' },
+    { image: 'fitness-cropped.png', title: 'Fitness', service: 'Fitness', focus: '50% 28%' },
   ],
 ];
 const filters = [['next', 'Next available'], ['today', 'Available today'], ['near', 'Near me'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']];
@@ -29,7 +29,7 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
           <div class="set" aria-hidden={copy === 1 ? 'true' : undefined}>
             {tiles.map((tile) => (
               <a class:list={['tile', tile.size]} href={`/search-results?service=${encodeURIComponent(tile.service)}`} tabindex={copy === 1 ? -1 : undefined}>
-                <img src={`/images/hero/${tile.image}`} alt="" width="340" height="500" style={`object-position:${tile.focus}`} />
+                <img src={`/images/hero/${tile.image}`} alt="" width="282" height="457" style={`object-position:${tile.focus}`} />
                 <span class="caption"><strong>{tile.title}</strong><span>Make tonight happen</span></span>
               </a>
             ))}
@@ -125,9 +125,7 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
   .column:hover .track, .column:focus-within .track { animation-play-state: paused; }
   @keyframes drift { to { transform: translateY(-50%); } }
   .set { display: grid; gap: 16px; padding-bottom: 16px; }
-  .tile { position: relative; display: block; height: 350px; overflow: hidden; margin: 0; border-radius: 18px; color: #fff; background: #162445; }
-  .tile.tall { height: 480px; }
-  .tile.short { height: 300px; }
+  .tile { position: relative; display: block; height: 350px; overflow: hidden; margin: 0; border-radius: 18px; color: #fff; background: transparent; }
   .tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .45s var(--ease); }
   .tile:hover img { scale: 1.04; }
   .tile::after { position: absolute; inset: 46% 0 0; background: linear-gradient(transparent, rgb(8 15 34 / .78)); content: ''; opacity: 0; transition: opacity .25s; }
@@ -171,8 +169,6 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
     .column:nth-child(3) { display: none; }
     .set { gap: 10px; padding-bottom: 10px; }
     .tile { height: 230px; border-radius: 14px; }
-    .tile.tall { height: 310px; }
-    .tile.short { height: 200px; }
     .caption { right: 12px; bottom: 10px; left: 12px; }
     .search { padding: 14px; border-radius: 18px; }
     .filters { margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
