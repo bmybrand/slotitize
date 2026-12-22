@@ -1,6 +1,6 @@
 /* Shared by every public page except the home page. Each page keeps its own layout styles. */
 .page-hero { padding-block: 148px 88px; color: #fff; background: var(--navy); }
-.page-hero h1 { margin: 22px 0 20px; font-size: clamp(40px, 4.9vw, 70px); font-weight: 600; line-height: 1.08; letter-spacing: -.034em; text-wrap: balance; }
+.page-hero h1 { margin: 22px 0 20px; font-size: clamp(40px, 4.9vw, 70px); font-weight: 400; line-height: 1.08; letter-spacing: 0; text-wrap: balance; }
 .page-hero h1 em { display: block; color: var(--lime); font-style: normal; }
 .page-hero .intro { max-width: 34em; margin: 0; color: var(--on-navy); font-size: 18px; line-height: 1.6; }
 .page-hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 30px; }
