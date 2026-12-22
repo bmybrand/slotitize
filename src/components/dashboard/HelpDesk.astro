@@ -1,0 +1,88 @@
+---
+import FormField from '../auth/FormField.astro';
+import Icon from './Icon.astro';
+
+// Common questions, and a form that reaches the Slotitize team (not a business).
+// `store` is where this browser keeps the requests sent from this page.
+interface Props { questions: [question: string, answer: string][]; topics: string[]; heading?: string; hint: string; store: string }
+const { questions, topics, heading = 'Ask us', hint, store } = Astro.props;
+---
+
+<div class="help" data-help={store}>
+	<div class="layout">
+		<section>
+			<h2>Common questions</h2>
+			<div class="questions">{questions.map(([question, answer]) => <details><summary>{question}<Icon name="chevron" size={20} /></summary><p>{answer}</p></details>)}</div>
+		</section>
+		<section class="dash-card" id="ask">
+			<h2>{heading}</h2>
+			<p class="lead">{hint}</p>
+			<form>
+				<FormField id="topic" label="Topic"><select id="topic" name="topic">{topics.map((topic) => <option>{topic}</option>)}</select></FormField>
+				<FormField id="message" label="Message"><textarea id="message" name="message" maxlength="600" required></textarea></FormField>
+				<button class="button button-blue" type="submit">Send request</button>
+			</form>
+		</section>
+	</div>
+	<section class="sent" id="requests" hidden>
+		<h2>Your requests</h2>
+		<ul></ul>
+		<template><li><div><strong></strong><p></p></div><span class="pill">Received</span></li></template>
+	</section>
+</div>
+
+<script>
+	import { toast } from './toast';
+	import { load, save } from '../../data/store';
+
+	interface Request { topic: string; message: string; date: string }
+	const root = document.querySelector<HTMLElement>('[data-help]');
+	if (root) {
+		const store = root.dataset.help!;
+		// There is no server yet, so requests are only kept in this browser.
+		let requests = load<Request[]>(store, []);
+		const section = root.querySelector<HTMLElement>('.sent')!;
+		const form = root.querySelector<HTMLFormElement>('form')!;
+
+		const show = () => {
+			section.hidden = !requests.length;
+			section.querySelector('ul')!.replaceChildren(...requests.map(({ topic, message, date }) => {
+				const item = (section.querySelector('template')!.content.cloneNode(true) as DocumentFragment).querySelector('li')!;
+				item.querySelector('strong')!.textContent = `${topic}, ${new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+				item.querySelector('p')!.textContent = message;
+				return item;
+			}));
+		};
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			const data = new FormData(form);
+			requests = [{ topic: String(data.get('topic')), message: String(data.get('message')).trim(), date: new Date().toISOString() }, ...requests];
+			save(store, requests);
+			form.reset();
+			show();
+			toast('Request received');
+		});
+		show();
+	}
+</script>
+
+<style>
+	.help { display: grid; gap: 28px; }
+	.layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 28px 40px; }
+	.questions { margin-top: 8px; }
+	details { border-top: 1px solid var(--line); }
+	details:first-child { border-top: 0; }
+	summary { display: flex; min-height: 60px; align-items: center; justify-content: space-between; gap: 16px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+	summary::-webkit-details-marker { display: none; }
+	summary:hover { color: var(--blue-text); }
+	summary :global(svg) { flex: none; color: var(--muted); transition: rotate .2s; }
+	[open] > summary :global(svg) { rotate: 180deg; }
+	details p { max-width: 62ch; padding: 0 36px 20px 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+	.dash-card { padding: 24px; }
+	form { display: grid; gap: 18px; margin-top: 20px; }
+	ul { display: grid; gap: 12px; margin: 16px 0 0; padding: 0; list-style: none; }
+	li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; }
+	li strong { font-size: 15px; font-weight: 600; }
+	li p { margin-top: 2px; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+	@media (max-width: 1000px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+</style>
