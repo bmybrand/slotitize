@@ -106,7 +106,7 @@ const { home, title, items, account: [initials, name, detail] } = workspaces[wor
 	.mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 	.collapse { display: grid; width: 40px; height: 40px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; }
 	.collapse:hover { background: var(--side-hover); color: var(--side-strong); }
-	.title { margin: 24px 14px 8px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+	.title { margin: 24px 14px 8px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 	nav:not(.tabbar) { display: grid; gap: 2px; }
 	.sidebar a:not(.brand) { display: flex; min-height: 44px; align-items: center; gap: 12px; padding: 0 14px; border-radius: 11px; font-size: 15px; font-weight: 500; white-space: nowrap; }
 	.sidebar a:not(.brand):hover { background: var(--side-hover); color: var(--side-strong); }
@@ -146,13 +146,14 @@ const { home, title, items, account: [initials, name, detail] } = workspaces[wor
 		.brand-row { padding-left: 6px; }
 		.brand { gap: 10px; font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
 		.mark { width: 32px; height: 32px; border-radius: 9px; }
-		.title { margin: 20px 4px 14px; font-size: 11px; font-weight: 400; letter-spacing: .01em; }
+		.title { margin: 20px 4px 14px; font-size: 13px; font-weight: 400; letter-spacing: .01em; }
 		nav:not(.tabbar) { gap: clamp(2px, (100dvh / var(--dash-zoom, 1) - 835px) / 9 + 10px, 10px); }
 		.sidebar a:not(.brand) { min-height: 45px; gap: 14px; padding: 0 10px; border-radius: 8px; font-size: 16px; font-weight: 400; }
 		.sidebar a:not(.brand) :global(svg) { width: 25px; height: 25px; stroke-width: 1.5; }
 		.sidebar.dark { --side-text: #eef2fa; }
 		.account { margin-top: 22px; padding-top: 14px; }
 	}
+	@media (max-width: 1100px), (pointer: coarse) { .collapse { width: 44px; height: 44px; } .brand { min-height: 44px; } }
 
 	@media (max-width: 1100px) {
 		.sidebar { width: 76px; }
@@ -169,8 +170,10 @@ const { home, title, items, account: [initials, name, detail] } = workspaces[wor
 		.sidebar, :global(.menu-narrow) .sidebar, :global(.menu-open) .sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; border-radius: 0 18px 18px 0; translate: -102% 0; visibility: hidden; transition: translate .3s var(--ease), visibility .3s; }
 		:global(.menu-open) .sidebar { translate: 0; visibility: visible; }
 		.collapse { width: 44px; height: 44px; }
-		.tabbar { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
-		.tabbar :is(a, button) { display: grid; min-width: 0; min-height: 52px; align-content: center; justify-items: center; gap: 4px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 12px; font-weight: 500; }
+		.tabbar { position: fixed; z-index: 20; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(5, minmax(min-content, 1fr)); column-gap: 4px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
+		.tabbar :is(a, button) { display: grid; min-width: 0; min-height: 52px; align-content: center; justify-items: center; gap: 4px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 13px; font-weight: 500; }
 		.tabbar a[aria-current] { color: var(--blue-text); }
 	}
+	/* The narrowest phones: a size smaller, so the five labels keep a gap between them. */
+	@media (max-width: 359px) { .tabbar :is(a, button) { font-size: 12px; } }
 </style>
