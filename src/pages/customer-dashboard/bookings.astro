@@ -5,6 +5,6 @@ import { visits } from '../../data/customer';
 ---
 
 <Workspace workspace="customer" title="My bookings" lead="Cancel for free up to 24 hours before your visit." search="Search your bookings">
-	<button slot="actions" class="button button-blue" type="button">Book a visit</button>
+	<a slot="actions" class="button button-blue" href="/explore-services">Book a visit</a>
 	<VisitList visits={visits} tabs={[['upcoming', 'Upcoming', 'confirmed'], ['past', 'Past', 'completed'], ['cancelled', 'Cancelled', 'cancelled']]} empty="No bookings here." />
 </Workspace>

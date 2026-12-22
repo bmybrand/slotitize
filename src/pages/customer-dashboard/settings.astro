@@ -44,7 +44,7 @@ import Workspace from '../../components/dashboard/Workspace.astro';
 	rememberForms();
 	document.querySelector('[data-delete]')!.addEventListener('click', () => {
 		['saved', 'booked', 'reviews', 'requests', 'status-visits', 'customer-profile', 'customer-settings'].forEach((name) => localStorage.removeItem(`slotitize-${name}`));
-		window.location.href = '/customer-dashboard';
+		window.location.href = '/';
 	});
 </script>
 

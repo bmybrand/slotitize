@@ -1,7 +1,7 @@
 ---
 import Icon from '../../components/dashboard/Icon.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
-import { area, businesses } from '../../data/marketplace';
+import { area, businesses, pageUrl } from '../../data/marketplace';
 
 const byRating = [...businesses].sort((one, two) => Number(two.rating) - Number(one.rating) || two.reviews - one.reviews);
 ---
@@ -13,7 +13,7 @@ const byRating = [...businesses].sort((one, two) => Number(two.rating) - Number(
 			<span class="icon-tile"><Icon name="heart" size={22} /></span>
 			<h2>Nothing saved yet</h2>
 			<p>Tap the heart on a business to keep it here.</p>
-			<button class="button button-blue" type="button">Explore services</button>
+			<a class="button button-blue" href="/explore-services">Explore services</a>
 		</div>
 	</section>
 	<section>
@@ -21,10 +21,10 @@ const byRating = [...businesses].sort((one, two) => Number(two.rating) - Number(
 		<div class="cards" id="popular">
 			{byRating.map((business) => (
 				<article data-item>
-					<span class="photo"><img src={business.image} alt="" width="900" height="600" loading="lazy" style={`object-position:${business.focus}`} /></span>
+					<a class="photo" href={pageUrl(business)} tabindex="-1" aria-hidden="true"><img src={business.image} alt="" width="900" height="600" loading="lazy" style={`object-position:${business.focus}`} /></a>
 					<button type="button" data-save={business.slug} aria-pressed="false" aria-label={`Save ${business.name}`}><Icon name="heart" size={20} /></button>
 					<div class="text">
-						<h3>{business.name}</h3>
+						<h3><a href={pageUrl(business)}>{business.name}</a></h3>
 						<p>{business.category}, {area(business)}</p>
 						<p class="rating"><Icon name="star" size={16} /><strong>{business.rating}</strong> ({business.reviews}) <span>{business.price}</span></p>
 					</div>
@@ -78,6 +78,7 @@ const byRating = [...businesses].sort((one, two) => Number(two.rating) - Number(
 	article button[aria-pressed='true'] :global(svg) { fill: currentColor; }
 	.text { padding: 16px 18px 18px; }
 	h3 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+	h3 a:hover { color: var(--blue-text); }
 	.text p { margin-top: 4px; color: var(--muted); font-size: 15px; }
 	.text .rating { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
 	.rating :global(svg) { color: #e39a00; fill: currentColor; }

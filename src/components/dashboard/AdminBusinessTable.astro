@@ -23,7 +23,7 @@ const hue: Record<string, string> = { 'Nail Services': 'pink', Beauty: 'purple',
 						<td class="area">{row.location}</td>
 						<td class="date"><Day from={row.from} format="year" /></td>
 						<td class="state"><span class:list={['pill', tone[row.status]]}>{row.status}</span></td>
-						<td class="go"><a href={`/admin-dashboard/businesses?q=${encodeURIComponent(row.name)}`} aria-label={`${row.action} ${row.name}`}>{row.action}</a><span class="more" aria-hidden="true">···</span></td>
+						<td class="go"><a href={row.slug ? `/business/${row.slug}` : `/admin-dashboard/businesses?q=${encodeURIComponent(row.name)}`} aria-label={`${row.action} ${row.name}`}>{row.action}</a><span class="more" aria-hidden="true">···</span></td>
 					</tr>
 				))}
 			</tbody>

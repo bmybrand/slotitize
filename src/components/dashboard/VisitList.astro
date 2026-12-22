@@ -21,7 +21,7 @@ const shown = only ?? tabs?.[0][2];
 <script>
 	import { bookedVisits } from '../../data/booking';
 	import { dayFromNow, dayText } from '../../data/dates';
-	import { findBusiness } from '../../data/marketplace';
+	import { bookUrl, findBusiness, pageUrl } from '../../data/marketplace';
 	import { startLists } from './list';
 
 	const daysFromNow = (date: string) => Math.round((new Date(date).setHours(12, 0, 0, 0) - dayFromNow(0).setHours(12, 0, 0, 0)) / 864e5);
@@ -34,11 +34,15 @@ const shown = only ?? tabs?.[0][2];
 			if (root.dataset.only && root.dataset.only !== status) return;
 			const business = findBusiness(slug);
 			const card = (root.querySelector('template')!.content.cloneNode(true) as DocumentFragment).querySelector<HTMLElement>('article')!;
+			const link = (name: string, address: string) => card.querySelector(`[data-link="${name}"]`)!.setAttribute('href', address);
 			Object.assign(card.dataset, { id, status, from, name: `Visit to ${business.name}` });
 			card.querySelector('img')!.src = business.image;
 			card.querySelector('h3')!.textContent = business.name;
 			card.querySelector('.about p')!.textContent = service;
 			card.querySelector('.when span')!.textContent = `${dayText(from, 'long')} · ${time}`;
+			link('details', `/confirmation?${new URLSearchParams({ business: slug, service, time, day: String(from) })}`);
+			link('move', `${bookUrl(business, { service })}&moves=${id}`);
+			link('page', pageUrl(business));
 			cards.append(card);
 		});
 		// Coming visits from the nearest on, then past ones from the newest back.

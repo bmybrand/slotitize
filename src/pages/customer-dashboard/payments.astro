@@ -4,12 +4,13 @@ import Dialog from '../../components/dashboard/Dialog.astro';
 import MetricCard from '../../components/dashboard/MetricCard.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { payments } from '../../data/customer';
+import { pageUrl } from '../../data/marketplace';
 import { amount, dollars } from '../../data/text';
 
 const total = payments.reduce((sum, { price }) => sum + amount(price), 0);
 const rows = payments.map(({ id, business, service, from, method, price }) => ({
 	id, name: business.name, status: 'paid',
-	cells: [{ title: business.name, detail: service, image: business.image }, { day: from }, method, price],
+	cells: [{ title: business.name, detail: service, image: business.image, href: pageUrl(business) }, { day: from }, method, price],
 }));
 ---
 
