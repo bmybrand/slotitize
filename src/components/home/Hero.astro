@@ -4,17 +4,17 @@ import Icon from './Icon.astro';
 // Three columns of photos that drift past each other in a loop.
 const columns = [
   [
-    { image: 'hair-extensions', title: 'Beauty & hair', service: 'Beauty', focus: '50% 28%' },
-    { image: 'yoga', title: 'Yoga & pilates', service: 'Yoga & Pilates', size: 'tall', focus: '50% 44%' },
+    { image: 'hair-extensions-supplied.png', title: 'Beauty & hair', service: 'Beauty', focus: '50% 28%' },
+    { image: 'yoga-supplied.png', title: 'Yoga & pilates', service: 'Yoga & Pilates', size: 'tall', focus: '50% 44%' },
   ],
   [
-    { image: 'restaurant', title: 'Restaurant', service: 'Restaurant', size: 'short', focus: '55% 38%' },
-    { image: 'spa', title: 'Spa', service: 'Spa', size: 'tall', focus: '50% 42%' },
-    { image: 'wellness-studio', title: 'Wellness studio', service: 'Wellness', size: 'short', focus: '50% 36%' },
+    { image: 'restaurant-supplied.png', title: 'Restaurant', service: 'Restaurant', size: 'short', focus: '55% 38%' },
+    { image: 'spa-supplied.png', title: 'Spa', service: 'Spa', size: 'tall', focus: '50% 42%' },
+    { image: 'studio-supplied.png', title: 'Creative studio', service: 'Photography', size: 'short', focus: '50% 36%' },
   ],
   [
-    { image: 'barbershop', title: 'Barbershop', service: 'Barbers', focus: '50% 48%' },
-    { image: 'fitness', title: 'Fitness', service: 'Fitness', size: 'tall', focus: '50% 28%' },
+    { image: 'barbershop-supplied.png', title: 'Barbershop', service: 'Barbers', focus: '50% 48%' },
+    { image: 'fitness-supplied.png', title: 'Fitness', service: 'Fitness', size: 'tall', focus: '50% 28%' },
   ],
 ];
 const filters = [['next', 'Next available'], ['today', 'Available today'], ['near', 'Near me'], ['tomorrow', 'Tomorrow'], ['weekend', 'This weekend']];
@@ -29,7 +29,7 @@ const suggestions = ['Haircut & Styling', 'Massage', 'Nail Service', 'Facial & S
           <div class="set" aria-hidden={copy === 1 ? 'true' : undefined}>
             {tiles.map((tile) => (
               <a class:list={['tile', tile.size]} href={`/search-results?service=${encodeURIComponent(tile.service)}`} tabindex={copy === 1 ? -1 : undefined}>
-                <img src={`/images/hero/${tile.image}.jpg`} alt="" width="720" height="1080" style={`object-position:${tile.focus}`} />
+                <img src={`/images/hero/${tile.image}`} alt="" width="340" height="500" style={`object-position:${tile.focus}`} />
                 <span class="caption"><strong>{tile.title}</strong><span>Make tonight happen</span></span>
               </a>
             ))}
