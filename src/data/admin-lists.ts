@@ -35,8 +35,13 @@ export const businesses = [...known, ...others].sort((one, two) => two.from - on
 export const customers = Array.from({ length: 40 }, (_, index) => {
   const name = person(index);
   const visits = (index * 7) % 6 + (index > 12 ? 1 : 0);
-  return { id: `C-${2840 - index}`, name, email: `${name.toLowerCase().replace(' ', '.')}@example.com`, from: -Math.floor(index * .9), visits, spent: visits * (45 + (index * 11) % 40), status: index === 17 || index === 31 ? 'blocked' : 'active' };
+  // The businesses this customer has booked with: up to three, never more than their bookings.
+  const places = Array.from({ length: Math.min(visits, 1 + (index % 3)) }, (_, step) => listed[(index * 5 + step * 4) % listed.length]);
+  return { id: `C-${2840 - index}`, name, email: `${name.toLowerCase().replace(' ', '.')}@example.com`, from: -Math.floor(index * .9), visits, spent: visits * (45 + (index * 11) % 40), places, status: index === 17 || index === 31 ? 'blocked' : 'active' };
 });
+
+// The part of town a business is in, like "East Austin" from "East Austin, Austin, TX".
+export const areaOf = (business: (typeof listed)[number]) => business.location.split(',')[0];
 
 export const bookings = Array.from({ length: 40 }, (_, index) => {
   const business = listed[(index * 4) % listed.length];

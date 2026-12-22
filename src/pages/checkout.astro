@@ -33,7 +33,7 @@ import CustomerPage from '../components/marketplace/CustomerPage.astro';
         <label>Expiry<input inputmode="numeric" required autocomplete="cc-exp" placeholder="MM / YY" /></label>
         <label>Security code<input inputmode="numeric" required autocomplete="cc-csc" placeholder="CVC" /></label>
       </fieldset>
-      <label class="terms"><input type="checkbox" required /><span>I agree to the cancellation policy and Slotitize terms.</span></label>
+      <label class="terms"><input type="checkbox" required /><span>I agree to the cancellation policy and <a href="/terms" target="_blank" rel="noopener">Slotitize terms</a>.</span></label>
       <button class="button button-blue" type="submit">Confirm booking</button>
     </form>
     <aside class="card">
@@ -102,6 +102,7 @@ import CustomerPage from '../components/marketplace/CustomerPage.astro';
   .options :global(svg) { flex: none; color: var(--blue); }
   :is(.options, .terms) input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--blue); }
   .terms { display: flex; min-height: 44px; align-items: center; gap: 12px; margin-block: 26px 18px; font-size: 16px; cursor: pointer; }
+  .terms a { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   form > .button { width: 100%; min-height: 54px; }
 
   aside { position: sticky; top: 112px; padding: 26px; }

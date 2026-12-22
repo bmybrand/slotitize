@@ -1,0 +1,62 @@
+---
+import CustomerPage from './CustomerPage.astro';
+
+// A legal page: a short header, a list of its parts, then the parts.
+// In a part, a string is a paragraph and a list of strings is a bullet list.
+// They are written as HTML so they can hold links.
+type Block = string | string[];
+interface Props { title: string; description: string; intro: string; updated: string; parts: { id: string; title: string; blocks: Block[] }[] }
+const { title, description, intro, updated, parts } = Astro.props;
+---
+
+<CustomerPage title={title} description={description}>
+  <section class="page-hero">
+    <div class="page-shell">
+      <span class="tag">Legal</span>
+      <h1>{title}</h1>
+      <p class="intro">{intro}</p>
+      <p class="updated">Last updated {updated}</p>
+    </div>
+  </section>
+
+  <div class="section page-shell legal">
+    <nav aria-labelledby="contents-title">
+      <h2 id="contents-title">On this page</h2>
+      <ol>{parts.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}</ol>
+    </nav>
+    <div class="parts">
+      {parts.map(({ id, title, blocks }) => (
+        <section id={id} aria-labelledby={`${id}-title`}>
+          <h2 id={`${id}-title`}>{title}</h2>
+          {blocks.map((block) => typeof block === 'string' ? <p set:html={block} /> : <ul>{block.map((item) => <li set:html={item} />)}</ul>)}
+        </section>
+      ))}
+    </div>
+  </div>
+</CustomerPage>
+
+<style>
+  .updated { margin: 22px 0 0; color: var(--on-navy); font-size: 15px; }
+  .legal { display: grid; grid-template-columns: 260px minmax(0, 760px); align-items: start; gap: clamp(40px, 7vw, 112px); }
+  nav { position: sticky; top: 128px; }
+  nav h2 { margin-bottom: 12px; color: var(--muted); font-size: 15px; font-weight: 500; }
+  nav ol { display: grid; margin: 0; padding: 0; border-left: 1px solid var(--line); list-style: none; }
+  nav a { display: flex; min-height: 40px; align-items: center; margin-left: -1px; padding: 6px 0 6px 16px; border-left: 2px solid transparent; color: var(--muted); font-size: 15px; line-height: 1.35; }
+  nav a:hover { border-left-color: var(--blue); color: var(--ink); }
+  .parts { display: grid; gap: 48px; }
+  .parts h2 { margin-bottom: 14px; font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -.022em; }
+  .parts p, .parts li { color: #2e3a55; font-size: 17px; line-height: 1.7; }
+  .parts p { margin: 0 0 14px; }
+  .parts ul { display: grid; gap: 8px; margin: 0 0 14px; padding-left: 22px; }
+  .parts li::marker { color: var(--blue); }
+  .parts :global(a) { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .parts :global(a:hover) { color: var(--blue-deep); }
+  .parts section > :last-child { margin-bottom: 0; }
+  @media (max-width: 1100px), (pointer: coarse) { nav a { min-height: 44px; } }
+  @media (max-width: 900px) {
+    .legal { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+    nav { position: static; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+    .parts h2 { font-size: 24px; }
+  }
+  @media (max-width: 600px) { .parts p, .parts li { font-size: 16px; } }
+</style>

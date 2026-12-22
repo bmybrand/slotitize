@@ -12,7 +12,7 @@ const { workspace, title, lead, description = lead, search, bare = false } = Ast
 ---
 
 <Layout title={`${title} | Slotitize`} description={description} favicon={workspace}>
-	<DashboardFrame help={{ customer: '/customer-dashboard/help', admin: '/admin-dashboard/support', business: '/how-it-works' }[workspace]}>
+	<DashboardFrame help={{ customer: '/customer-dashboard/help', admin: '/admin-dashboard/support', business: '/dashboard/help' }[workspace]}>
 		<Sidebar slot="sidebar" workspace={workspace} />
 		<Topbar workspace={workspace} search={search} title={title} />
 		{bare ? <slot /> : (

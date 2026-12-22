@@ -1,0 +1,77 @@
+---
+import LegalPage from '../components/marketplace/LegalPage.astro';
+
+// Plain-language policy that matches what the site does today.
+// It still needs a legal review before launch: company name, address and the law that applies.
+const help = '<a href="/customer-dashboard/help#ask">Help &amp; support</a>';
+const settings = '<a href="/customer-dashboard/settings">Settings</a>';
+
+const parts = [
+  { id: 'summary', title: 'The short version', blocks: [
+    'We collect what we need to book your appointments and remind you about them.',
+    [
+      'The business you book with sees your name, your contact details and the booking.',
+      'We don’t sell your personal information.',
+      'You can change your details, turn off messages or delete your account at any time.',
+    ],
+  ] },
+  { id: 'what-we-collect', title: 'What we collect', blocks: [
+    'When you use Slotitize, we keep:',
+    [
+      '<strong>Account details:</strong> your name, email address and password, and your phone number if you add it.',
+      '<strong>Preferences:</strong> your neighborhood, how far you’ll travel, and notes for businesses, such as being sensitive to strong scents.',
+      '<strong>Bookings:</strong> the business, the service, the day and time, the price and any note you add.',
+      '<strong>Payments:</strong> if you pay online, the amount and whether the payment went through. Your card details are handled by our payment provider, and we don’t keep your full card number.',
+      '<strong>Reviews and saved places:</strong> the reviews you publish and the businesses you save.',
+      `<strong>Requests:</strong> what you send to the Slotitize team from ${help}.`,
+    ],
+    'If you list a business, we also keep its name, address, services, prices, opening hours and photos. These are shown on the business page so customers can book.',
+  ] },
+  { id: 'how-we-use-it', title: 'How we use it', blocks: [
+    [
+      'To make, move and cancel your bookings.',
+      'To send booking confirmations, and the reminders you ask for by email or text message.',
+      'To show your bookings, receipts and saved places in your account.',
+      'To answer the requests you send us.',
+      'To keep Slotitize safe, for example by stopping false bookings and blocking accounts that break our <a href="/terms">terms</a>.',
+    ],
+    `We only send news and offers if you turn them on in ${settings}.`,
+  ] },
+  { id: 'who-sees-it', title: 'Who sees your details', blocks: [
+    `<strong>The business you book with.</strong> It gets your name, your contact details, the booking and your notes, so it can serve you. In ${settings} you choose whether a business can see your earlier visits to it.`,
+    '<strong>People reading reviews.</strong> Your reviews show your first name and the first letter of your last name, unless you choose to show your full last name.',
+    '<strong>Companies that help us run Slotitize,</strong> such as our payment provider and the services that send our emails and text messages. They may only use your details to do that work for us.',
+    '<strong>Authorities,</strong> when the law requires it.',
+  ] },
+  { id: 'cookies', title: 'Cookies and browser storage', blocks: [
+    'Slotitize uses cookies and your browser’s storage to keep you signed in and to remember things between pages, such as your saved places and the booking you’re in the middle of making.',
+    'We don’t use advertising cookies. You can clear cookies and storage at any time in your browser’s settings, but Slotitize will then sign you out and forget those choices.',
+  ] },
+  { id: 'how-long', title: 'How long we keep it', blocks: [
+    'We keep your details while your account is open. When you delete your account, your bookings, reviews and saved places are removed for good. We keep payment records for as long as the law requires.',
+  ] },
+  { id: 'your-choices', title: 'Your choices', blocks: [
+    [
+      'Change your name, email address or phone number in <a href="/customer-dashboard/profile">Profile</a>.',
+      `Choose when reminders come and how, or turn them off, in ${settings}.`,
+      'Turn news and offers on or off in Settings.',
+      'Delete your account in Settings. This can’t be undone.',
+      `Ask for a copy of your details by sending us a request from ${help}.`,
+    ],
+  ] },
+  { id: 'changes', title: 'Changes to this policy', blocks: [
+    'If we change this policy in a way that affects you, we’ll email you before the change takes effect. The date at the top shows when it last changed.',
+  ] },
+  { id: 'questions', title: 'Questions', blocks: [
+    `Send us a request from ${help} and choose “My account” as the topic. Businesses can write to us from <a href="/dashboard/help#ask">their own help page</a>.`,
+  ] },
+];
+---
+
+<LegalPage
+  title="Privacy policy"
+  description="What Slotitize collects when you book or list a business, why, and the choices you have."
+  intro="What we collect when you use Slotitize, why we need it, and the choices you have."
+  updated="December 23, 2026"
+  parts={parts}
+/>

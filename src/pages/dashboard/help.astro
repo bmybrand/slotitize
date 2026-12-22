@@ -1,0 +1,22 @@
+---
+import HelpDesk from '../../components/dashboard/HelpDesk.astro';
+import Workspace from '../../components/dashboard/Workspace.astro';
+
+const questions: [string, string][] = [
+	['How do I change my opening hours?', 'Open Availability. Switch a day off to close it, or change its times. Bookings you already have stay in your calendar.'],
+	['How do I block out a holiday?', 'Open Availability and add time off. Nobody can book you on those dates.'],
+	['How do I add or change a service?', 'Open Services. Add a service, or change its price, length and what is included.'],
+	['How do I change my photos?', 'Open Business Profile. Add photos, put them in order or remove them. The first photo is your cover.'],
+	['What happens when I cancel a booking?', 'Open Bookings and select Cancel. The customer gets an email right away, and anything they paid in advance goes back to their card.'],
+];
+---
+
+<Workspace workspace="business" title="Help & support" lead="Quick answers, and a way to reach the Slotitize team.">
+	<HelpDesk
+		questions={questions}
+		topics={['Report a problem', 'Request a feature', 'Billing', 'My account', 'Something else']}
+		heading="Report a problem or ask for a feature"
+		hint="Say which page it is about. For a problem, tell us what you did and what you expected to happen."
+		store="business-requests"
+	/>
+</Workspace>

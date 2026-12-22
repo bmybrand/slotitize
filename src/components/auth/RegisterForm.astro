@@ -9,6 +9,16 @@ const categories = [...marketplace.map(({ name }) => name), 'Other'];
 
 <form class="register-form">
 	<AccountTypeToggle />
+	<!-- Why a customer would sign up. Each line is something the customer dashboard already does. -->
+	<section class="perks" data-register-fields="customer" aria-labelledby="perks-title">
+		<h2 id="perks-title">With an account you can</h2>
+		<ul>
+			{['Save the places you like', 'Book again from a past visit', 'Get a reminder before every visit', 'See bookings and receipts in one place'].map((perk) => (
+				<li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{perk}</li>
+			))}
+		</ul>
+		<p>Nothing to keep up with: we send the reminders. You can still book as a guest.</p>
+	</section>
 	<div class="pair">
 		<FormField id="first-name" label="First name" autocomplete="given-name" />
 		<FormField id="last-name" label="Last name" autocomplete="family-name" />
@@ -84,3 +94,13 @@ const categories = [...marketplace.map(({ name }) => name), 'Other'];
 		window.location.href = account === 'business' ? '/dashboard' : '/customer-dashboard';
 	});
 </script>
+
+<style>
+	.perks { padding: 16px 18px; border-radius: 14px; background: var(--soft); }
+	h2 { margin: 0; font-size: 15px; font-weight: 600; }
+	ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 12px 0 0; padding: 0; list-style: none; }
+	li { display: flex; align-items: flex-start; gap: 8px; color: var(--ink); font-size: 15px; line-height: 1.35; }
+	svg { flex: none; margin-top: 1px; fill: none; stroke: var(--blue-text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+	p { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+	@media (max-width: 420px) { ul { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -16,7 +16,7 @@ export const workspaces = {
     title: 'Business workspace',
     items: [
       ['Overview', 'grid', '/dashboard'], ['Calendar', 'calendar', '/dashboard/calendar'], ['Bookings', 'bookings', '/dashboard/bookings'], ['Services', 'briefcase', '/dashboard/services'],
-      ['Availability', 'clock', '/dashboard/availability'], ['Business Profile', 'building', '/dashboard/profile'], ['Integrations', 'plug', '/dashboard/integrations'], ['Settings', 'settings', '/dashboard/settings'],
+      ['Availability', 'clock', '/dashboard/availability'], ['Business Profile', 'building', '/dashboard/profile'], ['Integrations', 'plug', '/dashboard/integrations'], ['Help & Support', 'help', '/dashboard/help'], ['Settings', 'settings', '/dashboard/settings'],
     ],
     settings: '/dashboard/settings',
     account: ['SS', 'The Sunday Studio', 'Business account'],

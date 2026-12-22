@@ -21,12 +21,6 @@ const searchLabel = search ?? mainSearch;
 		</label>
 	</form>
 	<div class="actions">
-		{workspace !== 'admin' && (
-		<details>
-			<summary aria-label="Messages"><Icon name="chat" size={22} /></summary>
-			<div class="menu"><h2>Messages</h2><p class="none">You have no messages.</p></div>
-		</details>
-		)}
 		<details>
 			<summary aria-label={`Notifications, ${notes.length} new`} class="has-new"><Icon name="bell" size={22} /></summary>
 			<div class="menu">
@@ -82,7 +76,6 @@ const searchLabel = search ?? mainSearch;
 	.name { font-size: 15px; font-weight: 500; white-space: nowrap; }
 	.menu { position: absolute; z-index: 25; top: calc(100% + 10px); right: 0; width: 320px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 16px 40px rgb(8 20 50 / .16); }
 	.menu h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
-	.none { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
 	ul { margin: 6px 0 -8px; padding: 0; list-style: none; }
 	li { padding-block: 12px; border-top: 1px solid var(--line); }
 	li:first-child { border-top: 0; }
@@ -117,5 +110,4 @@ const searchLabel = search ?? mainSearch;
 		.account summary :global(svg) { display: none; }
 		.menu { position: fixed; top: 84px; right: 16px; left: 16px; width: auto; }
 	}
-	@media (max-width: 380px) { details:first-child { display: none; } }
 </style>

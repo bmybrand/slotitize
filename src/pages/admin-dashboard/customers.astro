@@ -2,20 +2,40 @@
 import DataTable from '../../components/dashboard/DataTable.astro';
 import Workspace from '../../components/dashboard/Workspace.astro';
 import { metrics } from '../../data/admin';
-import { customers } from '../../data/admin-lists';
+import { areaOf, customers } from '../../data/admin-lists';
+import { businesses } from '../../data/marketplace';
 import { dollars, initials } from '../../data/text';
 
-const rows = customers.map(({ id, name, email, from, visits, spent, status }) => ({
-	id, name, status,
-	cells: [{ title: name, detail: email, initials: initials(name) }, { day: from }, String(visits), dollars(spent)],
-}));
+const slugOf = (area: string) => area.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const byName = (one: [string, string], two: [string, string]) => one[1].localeCompare(two[1]);
+
+const rows = customers.map(({ id, name, email, from, visits, spent, places, status }) => {
+	const areas = [...new Set(places.map(areaOf))];
+	return {
+		id, name, status,
+		cells: [
+			{ title: name, detail: email, initials: initials(name) },
+			places.length ? { title: places[0].name, detail: places.length > 1 ? places.slice(1).map((place) => place.name).join(', ') : areas[0] } : 'Not yet',
+			{ day: from }, String(visits), dollars(spent),
+		],
+		tags: { business: places.map((place) => place.slug), area: areas.map(slugOf) },
+		csv: [id, name, email, { day: from }, visits, spent, places.map((place) => place.name).join('; '), areas.join('; ')],
+	};
+});
+const businessChoices = businesses.map(({ slug, name }): [string, string] => [slug, name]).sort(byName);
+const areaChoices = [...new Set(businesses.map(areaOf))].map((area): [string, string] => [slugOf(area), area]).sort(byName);
 ---
 
 <Workspace workspace="admin" title="Customers" lead="People who book on Slotitize, the newest first." search="Search customers">
 	<DataTable
-		list="customers" label="Customers" columns={['Customer', 'Joined', 'Bookings', 'Spent']} rows={rows} empty="No customers match."
+		list="customers" label="Customers" columns={['Customer', 'Booked at', 'Joined', 'Bookings', 'Spent']} rows={rows} empty="No customers match."
 		note={`The ${customers.length} newest of ${metrics(30).customers.value} customers.`}
 		tabs={[['all', 'All'], ['active', 'Active', 'active'], ['blocked', 'Blocked', 'blocked']]}
+		pickers={[
+			{ name: 'business', label: 'Show customers of', all: 'All businesses', options: businessChoices },
+			{ name: 'area', label: 'Show customers in', all: 'All areas', options: areaChoices },
+		]}
+		exportAs={{ file: 'slotitize-customers', head: ['Customer ID', 'Name', 'Email', 'Joined', 'Bookings', 'Spent (USD)', 'Businesses', 'Areas'] }}
 		statuses={{
 			active: { label: 'Active', moves: [['Block', 'blocked', 'blocked']] },
 			blocked: { label: 'Blocked', tone: 'alert', moves: [['Unblock', 'active', 'unblocked']] },

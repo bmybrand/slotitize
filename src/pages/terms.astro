@@ -1,0 +1,86 @@
+---
+import LegalPage from '../components/marketplace/LegalPage.astro';
+
+// Plain-language terms that match what the site does today.
+// They still need a legal review before launch: company name, address and the law that applies.
+const help = '<a href="/customer-dashboard/help#ask">Help &amp; support</a>';
+const settings = '<a href="/customer-dashboard/settings">Settings</a>';
+
+const parts = [
+  { id: 'about', title: 'About these terms', blocks: [
+    'These terms apply when you use Slotitize to find and book appointments, or to list your business. By creating an account or making a booking, you agree to them.',
+    'Our <a href="/privacy">privacy policy</a> explains how we handle your details.',
+  ] },
+  { id: 'what-slotitize-does', title: 'What Slotitize does', blocks: [
+    'Slotitize shows open appointment times at independent local businesses and lets you book them. Each business sets its own services, prices, lengths and policies, and provides the service itself. Slotitize makes the booking, and the appointment is between you and the business.',
+  ] },
+  { id: 'your-account', title: 'Your account', blocks: [
+    [
+      'Keep your details accurate, so businesses can reach you about your bookings.',
+      'Keep your password to yourself. You’re responsible for what happens in your account.',
+      'You don’t need an account to book. You can book as a guest.',
+    ],
+  ] },
+  { id: 'bookings', title: 'Bookings', blocks: [
+    [
+      'A booking is confirmed when you see the confirmation page and get the confirmation email.',
+      'The price, the length and what is included are set by the business and shown before you book.',
+      'Each business can have its own cancellation policy. It is shown when you book, and you agree to it at checkout.',
+      'If you can’t make it, move or cancel the booking so someone else can have the time.',
+    ],
+  ] },
+  { id: 'moving-and-cancelling', title: 'Moving or cancelling', blocks: [
+    [
+      'You can move or cancel a booking from <a href="/customer-dashboard/bookings">your bookings</a>, within the business’s cancellation policy.',
+      'If a business cancels, we email you right away and refund anything you paid in advance.',
+    ],
+  ] },
+  { id: 'payments', title: 'Payments', blocks: [
+    [
+      'You can pay at the appointment, or pay online when you book.',
+      'Online payments are handled by our payment provider.',
+      'Refunds follow the business’s cancellation policy, except when the business cancels. Then you get back everything you paid.',
+    ],
+  ] },
+  { id: 'reviews', title: 'Reviews', blocks: [
+    [
+      'A review should be honest and about a visit you made.',
+      'Leave out other people’s personal details, insults and anything unlawful.',
+      'A business can report a review for us to check. We remove reviews that break these rules.',
+    ],
+  ] },
+  { id: 'for-businesses', title: 'For businesses', blocks: [
+    [
+      'We check each new business before it appears on Slotitize.',
+      'Keep your opening hours, services and prices up to date, and honor the bookings made through Slotitize.',
+      'Only upload photos you took or have permission to use.',
+      'If you cancel a booking, the customer is told and anything they paid in advance is refunded.',
+    ],
+  ] },
+  { id: 'fair-use', title: 'Using Slotitize fairly', blocks: [
+    'Don’t make bookings you don’t mean to keep, pretend to be someone else, copy listings in bulk, or try to break or overload the site. We may block an account that does, or that breaks these terms in another way.',
+  ] },
+  { id: 'closing-your-account', title: 'Closing your account', blocks: [
+    `You can delete your account at any time in ${settings}. We may close an account that breaks these terms, and we’ll tell you when we do.`,
+  ] },
+  { id: 'our-responsibility', title: 'Our responsibility', blocks: [
+    'We work to keep every opening and price accurate, but a business may change its times or cancel. Slotitize is not responsible for the service a business provides.',
+    `If something goes wrong at an appointment, talk to the business first. If you still need help, send us a request from ${help}.`,
+    'Nothing in these terms takes away rights you have by law.',
+  ] },
+  { id: 'changes', title: 'Changes to these terms', blocks: [
+    'If we change these terms in a way that affects you, we’ll email you before the change takes effect. The date at the top shows when they last changed.',
+  ] },
+  { id: 'questions', title: 'Questions', blocks: [
+    `Send us a request from ${help}. Businesses can write to us from <a href="/dashboard/help#ask">their own help page</a>.`,
+  ] },
+];
+---
+
+<LegalPage
+  title="Terms of service"
+  description="The rules for booking appointments, listing a business and using Slotitize."
+  intro="The rules for booking appointments, listing a business and using Slotitize."
+  updated="December 23, 2026"
+  parts={parts}
+/>
