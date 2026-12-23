@@ -44,37 +44,36 @@ const hue: Record<string, string> = { 'Nail Services': 'pink', Beauty: 'purple',
 	tbody tr:first-child :is(th, td) { border-top: 0; }
 	tbody th { font-weight: 500; letter-spacing: -.01em; white-space: nowrap; }
 	td { color: var(--muted); font-size: 13px; white-space: nowrap; }
-	.cat-pill { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 5px; background: var(--tint); color: var(--blue-text); font-size: 12px; font-weight: 500; }
+	.cat-pill { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 5px; background: var(--tint); color: var(--blue-text); font-size: 13px; font-weight: 500; }
 	.cat-pill.pink { background: #fde7f1; color: #b4236b; }
 	.cat-pill.purple { background: #f1e8fd; color: #7a35c9; }
 	.cat-pill.orange { background: #fff0dc; color: #b45c09; }
 	.cat-pill.green { background: #e2f5ea; color: #17804a; }
-	.state .pill { min-height: 24px; padding: 0 8px; border-radius: 5px; font-size: 12px; }
+	.state .pill { min-height: 24px; padding: 0 8px; border-radius: 5px; font-size: 13px; }
 	:global(:root[data-theme="dark"]) .cat-pill.pink { background: #4a1f37; color: #f7a8cc; }
 	:global(:root[data-theme="dark"]) .cat-pill.purple { background: #3b2660; color: #cfb0ff; }
 	:global(:root[data-theme="dark"]) .cat-pill.orange { background: #4a3014; color: #ffc27a; }
 	:global(:root[data-theme="dark"]) .cat-pill.green { background: #15372f; color: #7fdca7; }
 	tr > :last-child { text-align: right; }
-	.go a { display: inline-flex; min-height: 26px; align-items: center; padding: 0 10px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); color: var(--blue-text); font-size: 12px; font-weight: 500; }
+	.go a { display: inline-flex; min-height: 26px; align-items: center; padding: 0 10px; border: 1px solid var(--field); border-radius: 6px; background: var(--panel); color: var(--blue-text); font-size: 13px; font-weight: 500; }
 	.go a:hover { border-color: var(--blue); background: var(--blue); color: #fff; text-decoration: none; }
 	.more { margin-left: 8px; color: var(--muted); letter-spacing: 1px; }
 	.empty { margin-top: 16px !important; }
 	@media (min-width: 1101px) {
-		#businesses .text-link { min-height: 28px; margin: 0; padding: 0 12px; border-color: var(--field); border-radius: 6px; font-size: 11px; font-weight: 400; }
+		#businesses .text-link { min-height: 32px; margin: 0; padding: 0 12px; border-color: var(--field); border-radius: 6px; font-weight: 400; }
 		#businesses .text-link :global(svg) { width: 14px; height: 14px; }
-		table { margin-top: 13px; font-size: 11.5px; }
-		thead th { height: 28px; padding: 0 8px; font-size: 11.5px; font-weight: 500; }
-		tbody :is(th, td) { height: 32px; padding: 0 8px; }
+		table { margin-top: 13px; font-size: 13px; }
+		thead th { height: 32px; padding: 0 8px; font-weight: 500; }
+		tbody :is(th, td) { height: 40px; padding: 0 8px; }
 		tbody th { font-weight: 400; }
-		td { font-size: 11.5px; }
-		.cat-pill { padding: 2px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 400; }
-		.state .pill { min-height: 19px; padding: 0 8px; border-radius: 4px; font-size: 10.5px; font-weight: 400; }
-		.go a { min-height: 21px; padding: 0 12px; border-radius: 4px; font-size: 10.5px; font-weight: 400; }
+		.cat-pill { padding: 2px 8px; border-radius: 4px; font-weight: 400; }
+		.state .pill { min-height: 24px; padding: 0 8px; border-radius: 4px; font-weight: 400; }
+		.go a { min-height: 26px; padding: 0 12px; border-radius: 4px; font-weight: 400; }
 		.more { margin-left: 12px; }
 	}
-	@media (max-width: 1100px), (pointer: coarse) { .go a { min-height: 44px; } }
-	@media (max-width: 900px) { thead th:nth-child(3), .area { display: none; } }
-	@media (max-width: 780px) {
+	@media (max-width: 1100px), (pointer: coarse) { .go a, #businesses .text-link { min-height: 44px; } }
+	@media (max-width: 980px) { thead th:nth-child(3), .area { display: none; } }
+	@media (max-width: 880px) {
 		thead { display: none; }
 		table, tbody { display: block; }
 		tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding-block: 16px; border-top: 1px solid var(--line); }
