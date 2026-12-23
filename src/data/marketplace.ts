@@ -1,13 +1,13 @@
 export const categories = [
-  { name: 'Hair & Styling', slug: 'hair', image: '/images/home/category-hair.svg', focus: '50% 50%', description: 'Cuts, color, styling and treatments', icon: 'scissors', count: 24 },
-  { name: 'Barbers', slug: 'barbers', image: '/images/home/category-barbers.svg', focus: '50% 50%', description: 'Cuts, fades, beard care and grooming', icon: 'chair', count: 16 },
-  { name: 'Nail Services', slug: 'nails', image: '/images/home/category-nails.svg', focus: '50% 50%', description: 'Manicures, pedicures and nail art', icon: 'brush', count: 15 },
-  { name: 'Beauty', slug: 'beauty', image: '/images/home/category-beauty.svg', focus: '50% 50%', description: 'Makeup, brows, lashes and more', icon: 'drop', count: 14 },
-  { name: 'Spa', slug: 'spa', image: '/images/home/category-spa.svg', focus: '50% 50%', description: 'Restorative treatments and spa days', icon: 'flower', count: 10 },
-  { name: 'Massage', slug: 'massage', image: '/images/home/category-massage.svg', focus: '50% 50%', description: 'Relaxation, deep tissue and sports massage', icon: 'hand', count: 13 },
-  { name: 'Wellness', slug: 'wellness', image: '/images/home/category-wellness.svg', focus: '50% 50%', description: 'Holistic care for body and mind', icon: 'leaf', count: 11 },
-  { name: 'Fitness', slug: 'fitness', image: '/images/home/category-fitness.svg', focus: '50% 50%', description: 'Personal training and group sessions', icon: 'dumbbell', count: 14 },
-  { name: 'Yoga & Pilates', slug: 'yoga', image: '/images/home/category-yoga.svg', focus: '50% 50%', description: 'Classes for strength, balance and calm', icon: 'lotus', count: 11 },
+  { name: 'Hair & Styling', slug: 'hair', image: '/images/home/cat-hair.webp', focus: '50% 32%', description: 'Cuts, color, styling and treatments', icon: 'scissors', count: 24 },
+  { name: 'Barbers', slug: 'barbers', image: '/images/home/cat-barbers.webp', focus: '50% 55%', description: 'Cuts, fades, beard care and grooming', icon: 'chair', count: 16 },
+  { name: 'Nail Services', slug: 'nails', image: '/images/home/cat-nails.webp', focus: '50% 48%', description: 'Manicures, pedicures and nail art', icon: 'brush', count: 15 },
+  { name: 'Beauty', slug: 'beauty', image: '/images/home/cat-beauty.webp', focus: '50% 32%', description: 'Makeup, brows, lashes and more', icon: 'drop', count: 14 },
+  { name: 'Spa', slug: 'spa', image: '/images/home/cat-spa.webp', focus: '48% 50%', description: 'Restorative treatments and spa days', icon: 'flower', count: 10 },
+  { name: 'Massage', slug: 'massage', image: '/images/home/cat-massage.webp', focus: '42% 28%', description: 'Relaxation, deep tissue and sports massage', icon: 'hand', count: 13 },
+  { name: 'Wellness', slug: 'wellness', image: '/images/home/cat-wellness.webp', focus: '50% 52%', description: 'Holistic care for body and mind', icon: 'leaf', count: 11 },
+  { name: 'Fitness', slug: 'fitness', image: '/images/home/cat-fitness.webp', focus: '50% 28%', description: 'Personal training and group sessions', icon: 'dumbbell', count: 14 },
+  { name: 'Yoga & Pilates', slug: 'yoga', image: '/images/home/cat-yoga.webp', focus: '48% 32%', description: 'Classes for strength, balance and calm', icon: 'lotus', count: 11 },
 ] as const;
 
 export interface Service { name: string; duration: string; price: string; description: string }

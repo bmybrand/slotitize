@@ -30,10 +30,10 @@ const search = (service: string) => `/search-results?service=${encodeURIComponen
       </div>
       <div class="art">
         {[
-          '/images/home/category-nails.svg',
-          '/images/home/category-massage.svg',
-          '/images/home/category-yoga.svg',
-        ].map((image) => <img src={image} alt="" width="146" height="114" />)}
+          ['/images/home/cat-nails.webp', '50% 48%'],
+          ['/images/home/cat-massage.webp', '42% 28%'],
+          ['/images/home/cat-yoga.webp', '48% 32%'],
+        ].map(([image, focus]) => <img src={image} alt="" width="720" height="1080" style={`object-position:${focus}`} />)}
         <a class="category-jump" href="#category-options">{categories.length} ways to spend time well</a>
       </div>
     </div>
